@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1777,7 +1777,7 @@
         if (showFeedback) showToast('클라우드 DB에서 최신 거래 이력을 불러왔습니다.');
         return true;
       } catch (err) {
-        if (showFeedback) showToast('DB 조회 오류: yarn_transactions 테이블을 확인하세요.');
+        if (showFeedback) showToast('DB 연결 오류: ' + (err?.message || '테이블/키를 확인하세요.'));
         return false;
       }
     }
