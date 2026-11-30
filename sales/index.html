@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>(주)라온이앤지 · 매출장 관리</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f1f5f9; color: #0f172a; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-xs font-medium text-white shadow-xl">
+    <i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-400"></i>
+    <span id="toastMsg">완료</span>
+  </div>
+
+  <nav class="bg-slate-900 text-slate-200 border-b border-slate-800">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+      <div class="flex items-center gap-2">
+        <a href="../" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-white hover:bg-slate-700 transition">
+          <i data-lucide="layout-grid" class="h-3.5 w-3.5 text-blue-400"></i>
+          <span>라온이앤지 홈</span>
+        </a>
+        <span class="text-xs font-semibold text-slate-400 hidden sm:inline">RAON ENG OPERATIONS</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <a href="../yarn/" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="package" class="h-3.5 w-3.5 text-blue-400"></i><span>원사 단가·수입</span>
+        </a>
+        <a href="../cost/" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="calculator" class="h-3.5 w-3.5 text-emerald-400"></i><span>제품 원가 산출</span>
+        </a>
+        <span class="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-slate-900 shadow-sm">
+          <i data-lucide="receipt" class="h-3.5 w-3.5 text-amber-600"></i><span>매출장 관리</span>
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+      <div>
+        <div class="text-xs font-semibold text-amber-700">MOD-03 · 거래처별 매출 · 원가 · 미수금 관리</div>
+        <h1 class="mt-0.5 text-lg font-bold text-slate-900">라온이앤지 매출장 대시보드</h1>
+        <p class="text-xs text-slate-500">매출 전표를 등록하고 제품 원가표와 연동해 실제 매출총이익과 미수금 현황을 추적합니다.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="salesSearchInput" type="text" placeholder="거래처·품목 검색..." class="rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-500 focus:outline-none" />
+        <button id="exportSalesCsvBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition">
+          <i data-lucide="download" class="h-3.5 w-3.5"></i><span>매출장 CSV</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 tabular-nums">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">총 매출액 (공급가)</div>
+        <div id="salesKpiRev" class="mt-1.5 text-2xl font-bold text-slate-900">-</div>
+        <div id="salesKpiRevVat" class="mt-0.5 text-xs text-slate-500">-</div>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">총 매출원가</div>
+        <div id="salesKpiCost" class="mt-1.5 text-2xl font-bold text-slate-700">-</div>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">매출총이익 (이익률)</div>
+        <div id="salesKpiProfit" class="mt-1.5 text-2xl font-bold text-emerald-600">-</div>
+        <div id="salesKpiMargin" class="mt-0.5 text-xs font-semibold text-emerald-700">-</div>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">미수금 합계 (VAT포함)</div>
+        <div id="salesKpiUnpaid" class="mt-1.5 text-2xl font-bold text-rose-600">-</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <h2 class="text-sm font-bold text-slate-900">매출 전표 등록</h2>
+          <div class="flex items-center gap-1.5">
+            <select id="salesPresetProduct" class="rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-semibold"></select>
+            <button id="applyProductToSalesBtn" type="button" class="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100">원가표 불러오기</button>
+          </div>
+        </div>
+        <form id="salesForm" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 text-xs">
+          <div><label class="block text-[11px] font-medium text-slate-600">거래일자</label><input id="sDate" type="date" value="2026-11-30" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5" required /></div>
+          <div><label class="block text-[11px] font-medium text-slate-600">거래처명</label><input id="sClient" type="text" placeholder="예: (주)대성건설자재" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5" required /></div>
+          <div><label class="block text-[11px] font-medium text-slate-600">품목</label><input id="sItem" type="text" value="보강 필름 A형 (1000mm)" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5" required /></div>
+          <div><label class="block text-[11px] font-medium text-slate-600">수량</label><input id="sQty" type="number" step="1" value="50" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required /></div>
+          <div><label class="block text-[11px] font-medium text-slate-600">판매단가 (원/공급가)</label><input id="sPrice" type="number" step="100" value="93000" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right font-semibold tabular-nums" required /></div>
+          <div><label class="block text-[11px] font-medium text-slate-600">단위 제조원가 (원)</label><input id="sCost" type="number" step="100" value="76227" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required /></div>
+          <div><label class="block text-[11px] font-medium text-slate-600">수금 상태</label><select id="sStatus" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold"><option value="입금완료">입금완료</option><option value="미수금">미수금</option></select></div>
+          <div class="col-span-1 sm:col-span-2 flex items-end justify-end"><button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 transition"><i data-lucide="plus" class="h-3.5 w-3.5"></i><span>매출장 등록</span></button></div>
+        </form>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
+        <h2 class="text-sm font-bold text-slate-900 mb-2">거래별 매출 · 이익 현황</h2>
+        <div class="relative h-56"><canvas id="salesChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[900px] text-left text-xs tabular-nums">
+          <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <tr>
+              <th class="px-3 py-3 font-semibold">거래일</th><th class="px-3 py-3 font-semibold">거래처</th><th class="px-3 py-3 font-semibold">품목</th>
+              <th class="px-3 py-3 font-semibold text-right">수량</th><th class="px-3 py-3 font-semibold text-right">공급가액</th>
+              <th class="px-3 py-3 font-semibold text-right">합계(VAT포함)</th><th class="px-3 py-3 font-semibold text-right">매출이익</th>
+              <th class="px-3 py-3 font-semibold text-center">수금상태</th><th class="px-3 py-3 font-semibold text-center">삭제</th>
+            </tr>
+          </thead>
+          <tbody id="salesTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const COST_KEY = 'raon_product_costs_v1';
+    const SALES_KEY = 'raon_sales_ledger_v1';
+    const DEFAULT_COSTS = [
+      { id: 'c1', name: '보강 필름 A형 (1000mm)', unit: '1롤 (Roll)', yarnUnit: 2399.9, yarnKg: 18.5, lossPct: 3.0, subMat: 12000, process: 15000, pack: 3500, marginPct: 18 },
+      { id: 'c2', name: '산업용 보강 원단 B형', unit: '1롤 (Roll)', yarnUnit: 2399.9, yarnKg: 24.0, lossPct: 2.5, subMat: 8500, process: 18000, pack: 4000, marginPct: 20 }
+    ];
+    const DEFAULT_SALES = [
+      { id: 's1', date: '2026-11-25', client: '(주)대성건설자재', item: '보강 필름 A형 (1000mm)', qty: 60, price: 93000, cost: 76227, status: '입금완료' },
+      { id: 's2', date: '2026-11-28', client: '한빛콘크리트(주)', item: '산업용 보강 원단 B형', qty: 40, price: 112000, cost: 89548, status: '미수금' }
+    ];
+    let salesChart = null;
+    const fmt = (n, d = 0) => Number(n || 0).toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
+    function showToast(msg) { const el = document.getElementById('toast'); document.getElementById('toastMsg').textContent = msg; el.classList.remove('hidden'); el.classList.add('flex'); clearTimeout(window.__t); window.__t = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 2400); }
+    let costs = (() => { try { const r = localStorage.getItem(COST_KEY); if (r) { const p = JSON.parse(r); if (Array.isArray(p) && p.length) return p; } } catch (e) {} return DEFAULT_COSTS; })();
+    let sales = (() => { try { const r = localStorage.getItem(SALES_KEY); if (r) { const p = JSON.parse(r); if (Array.isArray(p) && p.length) return p; } } catch (e) {} return DEFAULT_SALES.map(x => ({ ...x })); })();
+    function saveSales() { try { localStorage.setItem(SALES_KEY, JSON.stringify(sales)); } catch (e) {} }
+    function calcProductCost(c) {
+      const yarnCost = c.yarnUnit * c.yarnKg * (1 + c.lossPct / 100);
+      const totalCost = yarnCost + c.subMat + c.process + c.pack;
+      const sellPrice = c.marginPct < 100 ? totalCost / (1 - c.marginPct / 100) : totalCost * 1.2;
+      return { totalCost, sellPrice };
+    }
+    function renderSalesModule() {
+      document.getElementById('salesPresetProduct').innerHTML = costs.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      const q = (document.getElementById('salesSearchInput').value || '').trim().toLowerCase();
+      const filtered = sales.filter(s => !q || s.client.toLowerCase().includes(q) || s.item.toLowerCase().includes(q));
+      let rev = 0, cost = 0, unpaid = 0;
+      sales.forEach(s => { const amt = s.qty * s.price; rev += amt; cost += s.qty * s.cost; if (s.status === '미수금') unpaid += Math.round(amt * 1.1); });
+      const profit = rev - cost, margin = rev > 0 ? (profit / rev) * 100 : 0;
+      document.getElementById('salesKpiRev').textContent = `${fmt(rev)}원`;
+      document.getElementById('salesKpiRevVat').textContent = `VAT포함 ${fmt(rev * 1.1)}원`;
+      document.getElementById('salesKpiCost').textContent = `${fmt(cost)}원`;
+      document.getElementById('salesKpiProfit').textContent = `${fmt(profit)}원`;
+      document.getElementById('salesKpiMargin').textContent = `평균 이익률 ${margin.toFixed(1)}%`;
+      document.getElementById('salesKpiUnpaid').textContent = `${fmt(unpaid)}원`;
+      document.getElementById('salesTableBody').innerHTML = filtered.map(s => {
+        const sup = s.qty * s.price, tot = Math.round(sup * 1.1), prof = sup - s.qty * s.cost, isPaid = s.status === '입금완료';
+        return `<tr class="hover:bg-slate-50"><td class="px-3 py-2.5 text-slate-600">${s.date}</td><td class="px-3 py-2.5 font-bold text-slate-900">${s.client}</td><td class="px-3 py-2.5 text-slate-700">${s.item}</td><td class="px-3 py-2.5 text-right">${fmt(s.qty)}</td><td class="px-3 py-2.5 text-right font-semibold">${fmt(sup)}원</td><td class="px-3 py-2.5 text-right text-slate-600">${fmt(tot)}원</td><td class="px-3 py-2.5 text-right font-semibold text-emerald-700">+${fmt(prof)}원</td><td class="px-3 py-2.5 text-center"><button type="button" data-toggle-status="${s.id}" class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${isPaid ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${s.status}</button></td><td class="px-3 py-2.5 text-center"><button type="button" data-del-sale="${s.id}" class="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button></td></tr>`;
+      }).join('');
+      document.querySelectorAll('[data-toggle-status]').forEach(btn => btn.addEventListener('click', e => { const item = sales.find(x => x.id === e.currentTarget.dataset.toggleStatus); if (item) { item.status = item.status === '입금완료' ? '미수금' : '입금완료'; saveSales(); renderSalesModule(); } }));
+      document.querySelectorAll('[data-del-sale]').forEach(btn => btn.addEventListener('click', e => { sales = sales.filter(x => x.id !== e.currentTarget.dataset.delSale); saveSales(); renderSalesModule(); }));
+      const ctx = document.getElementById('salesChart').getContext('2d');
+      if (salesChart) salesChart.destroy();
+      salesChart = new Chart(ctx, { type: 'bar', data: { labels: filtered.map(s => `${s.date} (${s.client})`), datasets: [{ label: '공급가액', data: filtered.map(s => s.qty * s.price), backgroundColor: '#f59e0b' }, { label: '매출이익', data: filtered.map(s => s.qty * (s.price - s.cost)), backgroundColor: '#10b981' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }, scales: { y: { ticks: { callback: v => fmt(v) + '원', font: { size: 10 } }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false }, ticks: { font: { size: 10 } } } } } });
+      lucide.createIcons();
+    }
+    document.getElementById('salesSearchInput').addEventListener('input', renderSalesModule);
+    document.getElementById('applyProductToSalesBtn').addEventListener('click', () => {
+      const c = costs.find(x => x.id === document.getElementById('salesPresetProduct').value);
+      if (!c) return;
+      const r = calcProductCost(c);
+      document.getElementById('sItem').value = c.name; document.getElementById('sPrice').value = Math.round(r.sellPrice); document.getElementById('sCost').value = Math.round(r.totalCost);
+      showToast('제품 원가표의 단가·원가를 불러왔습니다.');
+    });
+    document.getElementById('salesForm').addEventListener('submit', e => {
+      e.preventDefault();
+      sales.unshift({ id: 's_' + Date.now(), date: document.getElementById('sDate').value, client: document.getElementById('sClient').value.trim(), item: document.getElementById('sItem').value.trim(), qty: parseFloat(document.getElementById('sQty').value) || 0, price: parseFloat(document.getElementById('sPrice').value) || 0, cost: parseFloat(document.getElementById('sCost').value) || 0, status: document.getElementById('sStatus').value });
+      saveSales(); renderSalesModule(); showToast('매출장에 전표가 등록되었습니다.');
+    });
+    document.getElementById('exportSalesCsvBtn').addEventListener('click', () => {
+      const headers = ['거래일', '거래처', '품목', '수량', '판매단가', '공급가액', '합계(VAT포함)', '단위제조원가', '매출이익', '수금상태'];
+      const rows = sales.map(s => { const sup = s.qty * s.price; return [s.date, s.client, s.item, s.qty, s.price, sup, Math.round(sup * 1.1), s.cost, sup - s.qty * s.cost, s.status].join(','); });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = '매출장_내역.csv'; a.click();
+      showToast('매출장 CSV가 다운로드되었습니다.');
+    });
+    window.addEventListener('DOMContentLoaded', () => { renderSalesModule(); });
+  </script>
+</body>
+</html>

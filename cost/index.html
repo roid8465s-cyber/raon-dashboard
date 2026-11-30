@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>(주)라온이앤지 · 제품 원가 산출</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f1f5f9; color: #0f172a; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-xs font-medium text-white shadow-xl">
+    <i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-400"></i>
+    <span id="toastMsg">완료</span>
+  </div>
+
+  <nav class="bg-slate-900 text-slate-200 border-b border-slate-800">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+      <div class="flex items-center gap-2">
+        <a href="../" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-white hover:bg-slate-700 transition">
+          <i data-lucide="layout-grid" class="h-3.5 w-3.5 text-blue-400"></i>
+          <span>라온이앤지 홈</span>
+        </a>
+        <span class="text-xs font-semibold text-slate-400 hidden sm:inline">RAON ENG OPERATIONS</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <a href="../yarn/" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="package" class="h-3.5 w-3.5 text-blue-400"></i><span>원사 단가·수입</span>
+        </a>
+        <span class="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-slate-900 shadow-sm">
+          <i data-lucide="calculator" class="h-3.5 w-3.5 text-emerald-600"></i><span>제품 원가 산출</span>
+        </span>
+        <a href="../sales/" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="receipt" class="h-3.5 w-3.5 text-amber-400"></i><span>매출장 관리</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+      <div>
+        <div class="text-xs font-semibold text-emerald-700">MOD-02 · 제조 원가 시뮬레이터</div>
+        <h1 class="mt-0.5 text-lg font-bold text-slate-900">제품 원가 산출 대시보드</h1>
+        <p class="text-xs text-slate-500">원사 투입량, 로스율, 부자재·가공비를 반영해 단위당 제조원가와 적정 판매단가를 산출합니다.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="syncYarnCostBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition">
+          <i data-lucide="link" class="h-3.5 w-3.5"></i><span>원사 모듈 최저단가 불러오기</span>
+        </button>
+        <button id="exportCostCsvBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition">
+          <i data-lucide="download" class="h-3.5 w-3.5"></i><span>원가표 CSV</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7">
+        <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5">신규 제품 원가 계산 · 등록</h2>
+        <form id="costForm" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 text-xs">
+          <div class="col-span-2">
+            <label class="block text-[11px] font-medium text-slate-600">제품명 / 규격</label>
+            <input id="cName" type="text" value="보강 필름 A형 (1000mm)" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600">산출 기준 단위</label>
+            <input id="cUnitLabel" type="text" value="1롤 (Roll)" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600">원사 단가 (원/kg)</label>
+            <input id="cYarnUnit" type="number" step="0.1" value="2399.9" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right font-semibold tabular-nums" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600">단위당 원사 소요량 (kg)</label>
+            <input id="cYarnKg" type="number" step="0.1" value="18.5" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right font-semibold tabular-nums" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600">원사 로스율 (%)</label>
+            <input id="cLossPct" type="number" step="0.5" value="3.0" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600">부자재·필름 등 (원)</label>
+            <input id="cSubMat" type="number" step="100" value="12000" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600">가공·인건·전력비 (원)</label>
+            <input id="cProcess" type="number" step="100" value="15000" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600">포장·출하 물류비 (원)</label>
+            <input id="cPack" type="number" step="100" value="3500" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600">목표 마진율 (%)</label>
+            <input id="cMarginPct" type="number" step="1" value="18" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right font-semibold tabular-nums" required />
+          </div>
+          <div class="col-span-2 flex items-end justify-end">
+            <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition">
+              <i data-lucide="plus" class="h-3.5 w-3.5"></i><span>제품 원가표에 저장</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5 flex flex-col justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5">실시간 원가 산출 결과</h2>
+          <div class="mt-3 grid grid-cols-2 gap-3 tabular-nums">
+            <div class="rounded-xl bg-slate-50 p-3">
+              <div class="text-[11px] text-slate-500">총 제조원가 (단위당)</div>
+              <div id="costPreviewTotal" class="mt-1 text-xl font-bold text-slate-900">-</div>
+            </div>
+            <div class="rounded-xl bg-emerald-50 p-3">
+              <div class="text-[11px] text-emerald-700 font-semibold">권장 판매단가 (마진 반영)</div>
+              <div id="costPreviewSell" class="mt-1 text-xl font-bold text-emerald-700">-</div>
+            </div>
+          </div>
+          <div id="costPreviewBreakdown" class="mt-3 space-y-1.5 text-xs tabular-nums text-slate-600"></div>
+        </div>
+        <div class="relative h-44 mt-3"><canvas id="costDonutChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div class="border-b border-slate-200 px-5 py-3.5"><h2 class="text-sm font-bold text-slate-900">저장된 제품별 원가표</h2></div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[820px] text-left text-xs tabular-nums">
+          <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <tr>
+              <th class="px-4 py-3 font-semibold">제품명</th><th class="px-3 py-3 font-semibold">단위</th>
+              <th class="px-3 py-3 font-semibold text-right">원사비(로스포함)</th><th class="px-3 py-3 font-semibold text-right">부자재+가공+포장</th>
+              <th class="px-3 py-3 font-semibold text-right">총 제조원가</th><th class="px-3 py-3 font-semibold text-right">마진율</th>
+              <th class="px-3 py-3 font-semibold text-right text-emerald-800 bg-emerald-50/50">권장 판매가</th><th class="px-3 py-3 font-semibold text-center">삭제</th>
+            </tr>
+          </thead>
+          <tbody id="costTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const COST_KEY = 'raon_product_costs_v1';
+    const DEFAULT_COSTS = [
+      { id: 'c1', name: '보강 필름 A형 (1000mm)', unit: '1롤 (Roll)', yarnUnit: 2399.9, yarnKg: 18.5, lossPct: 3.0, subMat: 12000, process: 15000, pack: 3500, marginPct: 18 },
+      { id: 'c2', name: '산업용 보강 원단 B형', unit: '1롤 (Roll)', yarnUnit: 2399.9, yarnKg: 24.0, lossPct: 2.5, subMat: 8500, process: 18000, pack: 4000, marginPct: 20 }
+    ];
+    let costDonutChart = null;
+    let costs = (() => { try { const r = localStorage.getItem(COST_KEY); if (r) { const p = JSON.parse(r); if (Array.isArray(p) && p.length) return p; } } catch (e) {} return DEFAULT_COSTS.map(x => ({ ...x })); })();
+    const fmt = (n, d = 0) => Number(n || 0).toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
+    function showToast(msg) { const el = document.getElementById('toast'); document.getElementById('toastMsg').textContent = msg; el.classList.remove('hidden'); el.classList.add('flex'); clearTimeout(window.__t); window.__t = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 2400); }
+    function saveCosts() { try { localStorage.setItem(COST_KEY, JSON.stringify(costs)); } catch (e) {} }
+    function calcProductCost(c) {
+      const yarnCost = c.yarnUnit * c.yarnKg * (1 + c.lossPct / 100);
+      const otherCost = c.subMat + c.process + c.pack;
+      const totalCost = yarnCost + otherCost;
+      const sellPrice = c.marginPct < 100 ? totalCost / (1 - c.marginPct / 100) : totalCost * 1.2;
+      return { yarnCost, otherCost, totalCost, sellPrice };
+    }
+    function updateCostPreview() {
+      const d = {
+        yarnUnit: parseFloat(document.getElementById('cYarnUnit').value) || 0, yarnKg: parseFloat(document.getElementById('cYarnKg').value) || 0,
+        lossPct: parseFloat(document.getElementById('cLossPct').value) || 0, subMat: parseFloat(document.getElementById('cSubMat').value) || 0,
+        process: parseFloat(document.getElementById('cProcess').value) || 0, pack: parseFloat(document.getElementById('cPack').value) || 0,
+        marginPct: parseFloat(document.getElementById('cMarginPct').value) || 0
+      };
+      const res = calcProductCost(d);
+      document.getElementById('costPreviewTotal').textContent = `${fmt(res.totalCost)}원`;
+      document.getElementById('costPreviewSell').textContent = `${fmt(res.sellPrice)}원`;
+      document.getElementById('costPreviewBreakdown').innerHTML = `
+        <div class="flex justify-between"><span>원사비 (로스 ${d.lossPct}% 포함)</span><strong>${fmt(res.yarnCost)}원</strong></div>
+        <div class="flex justify-between"><span>부자재 + 가공 + 포장</span><strong>${fmt(res.otherCost)}원</strong></div>
+        <div class="flex justify-between text-emerald-700"><span>예상 단위 이익 (마진 ${d.marginPct}%)</span><strong>+${fmt(res.sellPrice - res.totalCost)}원</strong></div>`;
+      const ctx = document.getElementById('costDonutChart').getContext('2d');
+      if (costDonutChart) costDonutChart.destroy();
+      costDonutChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels: ['원사비', '부자재', '가공·인건비', '포장·물류'], datasets: [{ data: [Math.round(res.yarnCost), d.subMat, d.process, d.pack], backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#6366f1'] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11 } } } } }
+      });
+    }
+    function renderCostModule() {
+      updateCostPreview();
+      document.getElementById('costTableBody').innerHTML = costs.map(c => {
+        const r = calcProductCost(c);
+        return `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-bold text-slate-900">${c.name}</td><td class="px-3 py-3 text-slate-600">${c.unit}</td><td class="px-3 py-3 text-right">${fmt(r.yarnCost)}원</td><td class="px-3 py-3 text-right">${fmt(r.otherCost)}원</td><td class="px-3 py-3 text-right font-semibold text-slate-900">${fmt(r.totalCost)}원</td><td class="px-3 py-3 text-right">${c.marginPct}%</td><td class="px-3 py-3 text-right font-bold text-emerald-700 bg-emerald-50/40">${fmt(r.sellPrice)}원</td><td class="px-3 py-3 text-center"><button type="button" data-del-cost="${c.id}" class="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button></td></tr>`;
+      }).join('');
+      document.querySelectorAll('[data-del-cost]').forEach(btn => btn.addEventListener('click', e => { costs = costs.filter(x => x.id !== e.currentTarget.dataset.delCost); saveCosts(); renderCostModule(); }));
+      lucide.createIcons();
+    }
+    ['cYarnUnit', 'cYarnKg', 'cLossPct', 'cSubMat', 'cProcess', 'cPack', 'cMarginPct'].forEach(id => document.getElementById(id).addEventListener('input', updateCostPreview));
+    document.getElementById('syncYarnCostBtn').addEventListener('click', () => {
+      let best = 2399.9;
+      try { const v = localStorage.getItem('raon_best_yarn_unit_v1'); if (v) best = parseFloat(v) || best; } catch (e) {}
+      document.getElementById('cYarnUnit').value = best.toFixed(1);
+      updateCostPreview();
+      showToast(`원사 단가(${fmt(best, 1)}원/kg)를 불러왔습니다.`);
+    });
+    document.getElementById('costForm').addEventListener('submit', e => {
+      e.preventDefault();
+      costs.unshift({ id: 'c_' + Date.now(), name: document.getElementById('cName').value.trim(), unit: document.getElementById('cUnitLabel').value.trim(), yarnUnit: parseFloat(document.getElementById('cYarnUnit').value) || 0, yarnKg: parseFloat(document.getElementById('cYarnKg').value) || 0, lossPct: parseFloat(document.getElementById('cLossPct').value) || 0, subMat: parseFloat(document.getElementById('cSubMat').value) || 0, process: parseFloat(document.getElementById('cProcess').value) || 0, pack: parseFloat(document.getElementById('cPack').value) || 0, marginPct: parseFloat(document.getElementById('cMarginPct').value) || 0 });
+      saveCosts(); renderCostModule(); showToast('제품 원가표에 저장되었습니다.');
+    });
+    document.getElementById('exportCostCsvBtn').addEventListener('click', () => {
+      const headers = ['제품명', '단위', '원사단가(원/kg)', '소요량(kg)', '로스율(%)', '원사비(원)', '기타비용(원)', '총제조원가(원)', '목표마진율(%)', '권장판매가(원)'];
+      const rows = costs.map(c => { const r = calcProductCost(c); return [c.name, c.unit, c.yarnUnit, c.yarnKg, c.lossPct, Math.round(r.yarnCost), Math.round(r.otherCost), Math.round(r.totalCost), c.marginPct, Math.round(r.sellPrice)].join(','); });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = '제품_원가표.csv'; a.click();
+      showToast('제품 원가표 CSV가 다운로드되었습니다.');
+    });
+    window.addEventListener('DOMContentLoaded', () => { renderCostModule(); });
+  </script>
+</body>
+</html>
