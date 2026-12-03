@@ -22,13 +22,13 @@
     input[type="range"] { accent-color: #0f172a; }
     input[type="number"]::-webkit-inner-spin-button { opacity: 0.5; }
     @media print {
-      @page { size: A4 landscape; margin: 8mm; }
+      @page { size: A4 portrait; margin: 8mm; }
       body { background: #fff !important; }
       body > :not(#printReport) { display: none !important; }
       #printReport { display: block !important; color: #111827; font-family: 'Noto Sans KR', sans-serif; font-size: 8pt; }
-      #printReport .report-head { display: grid; grid-template-columns: 1fr 76mm; align-items: start; gap: 8mm; border-bottom: 1.2pt solid #111827; padding-bottom: 3mm; }
+      #printReport .report-head { display: grid; grid-template-columns: 1fr 53mm; align-items: start; gap: 5mm; border-bottom: 1.2pt solid #111827; padding-bottom: 3mm; }
       #printReport .report-brand { margin: 0 0 1mm; color: #475569; font-size: 8pt; font-weight: 600; }
-      #printReport h1 { margin: 0; font-size: 19pt; line-height: 1.25; letter-spacing: -0.04em; }
+      #printReport h1 { margin: 0; font-size: 15pt; line-height: 1.25; letter-spacing: -0.04em; }
       #printReport .report-meta { margin-top: 2mm; color: #475569; font-size: 8pt; }
       #printReport .report-approval { width: 100%; border-collapse: collapse; font-size: 8pt; }
       #printReport .report-approval th, #printReport .report-approval td { border: 0.6pt solid #9ca3af; padding: 1.5mm; text-align: center; }
@@ -40,8 +40,8 @@
       #printReport .report-kpi-value { margin: 0.5mm 0; font-size: 16pt; font-weight: 700; }
       #printReport .report-kpi-note { color: #475569; font-size: 7pt; }
       #printReport .report-section-title { margin: 2mm 0 1mm; font-size: 9pt; font-weight: 700; }
-      #printReport table.report-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 7pt; }
-      #printReport .report-table th, #printReport .report-table td { border: 0.55pt solid #9ca3af; padding: 1.25mm 1mm; text-align: right; vertical-align: middle; overflow-wrap: anywhere; }
+      #printReport table.report-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 6.2pt; }
+      #printReport .report-table th, #printReport .report-table td { border: 0.55pt solid #9ca3af; padding: 1.1mm 0.7mm; text-align: right; vertical-align: middle; overflow-wrap: anywhere; }
       #printReport .report-table th { background: #f3f4f6 !important; color: #1f2937; font-weight: 700; }
       #printReport .report-table th:first-child, #printReport .report-table td:first-child { text-align: left; }
       #printReport .report-table .report-total { background: #f3f4f6 !important; font-weight: 700; }
@@ -565,9 +565,30 @@
             <input id="hPriceUsd" type="number" step="0.000001" value="1.600000" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-right tabular-nums text-slate-600" readonly />
           </div>
           <div>
-            <label class="block text-[11px] font-medium text-slate-600">결제환율 (원)</label>
-            <input id="hPayFx" type="number" step="0.1" value="1329.4" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+            <label class="block text-[11px] font-medium text-slate-600">결제조건</label>
+            <input id="hPayTerm" type="text" value="T/T 30/70" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5" placeholder="예: T/T 30/70" />
           </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600">1차 결제 비율 (%)</label>
+            <input id="hPayPct1" type="number" step="0.1" min="0" max="100" value="30" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600">1차 결제환율 (원/USD)</label>
+            <input id="hPayFx1" type="number" step="0.1" value="1329.4" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600">2차 결제 비율 (%)</label>
+            <input id="hPayPct2" type="number" step="0.1" min="0" max="100" value="70" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600">2차 결제환율 (원/USD)</label>
+            <input id="hPayFx2" type="number" step="0.1" value="1329.4" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600">가중평균 결제환율</label>
+            <input id="hPayFx" type="number" step="0.01" value="1329.4" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-right tabular-nums text-slate-600" readonly />
+          </div>
+          <p class="col-span-2 sm:col-span-4 lg:col-span-6 text-[10px] text-slate-500">결제 환율은 비율 가중 계산합니다. 예: 30%를 1,330원, 70%를 1,350원에 결제하면 원사대에는 1,344원/USD가 적용됩니다. 세부 분할은 이 브라우저와 CSV에 보존되고, 클라우드에는 가중평균 환율이 저장됩니다.</p>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">관세 (원)</label>
             <input id="hDuty" type="number" step="10" value="2065780" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
@@ -1776,13 +1797,13 @@
       const best = quotes[0];
       const actual = state.history.find(h => h.date === '2026-11-17') || state.history[0] || DEFAULT_HISTORY[0];
       const actualUsd = actual.yarnTotalUsd ?? actual.kg * actual.priceUsd;
-      const actualYarnKrw = actualUsd * actual.payFx;
+      const actualYarnKrw = weightedPaymentKrw(actual);
       const actualCash = actualYarnKrw + actual.duty + actual.vat + actual.doCost + actual.inland + actual.clearance;
       const actualSettlement = actual.duty + actual.vat + actual.doCost + actual.inland + actual.clearance;
       const candidates = quotes.slice(0, Math.min(2, quotes.length));
       const won = n => `${fmt(n)}원`;
       const unit = n => `${fmt(n / (actual.kg || totalKg), 1)}원/kg`;
-      const firstTable = `<table class="report-table"><thead><tr><th>순위</th><th>업체 / 조건</th><th>원사($/kg)</th><th>해상·부대($)</th><th>국내항·내륙·통관</th><th>관세(4%)</th><th>순원가 총액</th><th>최종단가(원/kg)</th><th>국내 대비</th></tr></thead><tbody>${quotes.map(({q,e},i)=>`<tr class="${i===0?'report-recommended':''}"><td>${i+1}</td><td>${q.name} (${PORT_PRESETS[q.preset]?.label || '견적'})</td><td>$${Number(q.yarnUsd).toFixed(2)}</td><td>$${fmt(e.r.freightUsdTotal,0)}</td><td>${won(q.krwPort*state.cntrCount+e.inlandCost+e.clearanceCost)}</td><td>${won(e.duty)}</td><td>${won(e.netCostExclImportVat)}</td><td>${fmt(e.netUnitPerKg,1)}</td><td>${fmt(e.netUnitPerKg-state.domesticPrice,1)}원</td></tr>`).join('')}</tbody></table>`;
+      const firstTable = `<table class="report-table"><thead><tr><th>순위</th><th>업체 / 결제조건</th><th>원사($/kg)</th><th>해상·부대($)</th><th>국내항·내륙·통관</th><th>관세(4%)</th><th>순원가 총액</th><th>최종단가(원/kg)</th><th>국내 대비</th></tr></thead><tbody>${quotes.map(({q,e},i)=>`<tr class="${i===0?'report-recommended':''}"><td>${i+1}</td><td><strong>${q.name}</strong><br><span>${PORT_PRESETS[q.preset]?.label || '직접 입력'}</span></td><td>$${Number(q.yarnUsd).toFixed(2)}</td><td>$${fmt(e.r.freightUsdTotal,0)}</td><td>${won(q.krwPort*state.cntrCount+e.inlandCost+e.clearanceCost)}</td><td>${won(e.duty)}</td><td>${won(e.netCostExclImportVat)}</td><td>${fmt(e.netUnitPerKg,1)}</td><td>${fmt(e.netUnitPerKg-state.domesticPrice,1)}원</td></tr>`).join('')}</tbody></table>`;
       const actualCell = v => `${won(v)} <small>(${unit(v)})</small>`;
       const rows = [
         ['원사 결제금액 (KRW)',actualYarnKrw,e=>e.yarnKrw],
@@ -1795,7 +1816,7 @@
         ['총 지출 합계 (원사대+정산서)',actualCash,e=>e.grandTotalCash,true],
         ['수입부가세 제외 순원가',actualCash-actual.vat,e=>e.netCostExclImportVat,true]
       ];
-      const actualTable = `<table class="report-table"><thead><tr><th>정산서 항목</th><th>실제 정산 (${actual.date})</th>${candidates.map(({q})=>`<th>예상 ${q.name} (${PORT_PRESETS[q.preset]?.label || '견적'})</th>`).join('')}</tr></thead><tbody>${rows.map(([label,av,getter,total])=>`<tr class="${total?'report-total':''}"><td>${label}</td><td>${actualCell(av)}</td>${candidates.map(({e})=>`<td>${actualCell(getter(e))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      const actualTable = `<table class="report-table"><thead><tr><th>정산서 항목</th><th><div>실제 정산</div><small>${actual.supplier}<br>${actual.term} · ${actual.payTerm || '결제조건 미입력'}<br>${actual.payTerm ? `${fmt(actual.payPct1,1)}%@${fmt(actual.payFx1,1)}원 + ${fmt(actual.payPct2,1)}%@${fmt(actual.payFx2,1)}원` : `가중환율 ${fmt(weightedPaymentFx(actual),2)}원`}<br>${actual.date}</small></th>${candidates.map(({q},i)=>`<th><div>예상 ${i===0?'A':'B'} · ${q.name}</div><small>${PORT_PRESETS[q.preset]?.label || '직접 입력'}<br>원사 $${Number(q.yarnUsd).toFixed(2)}/kg</small></th>`).join('')}</tr></thead><tbody>${rows.map(([label,av,getter,total])=>`<tr class="${total?'report-total':''}"><td>${label}</td><td>${actualCell(av)}</td>${candidates.map(({e})=>`<td>${actualCell(getter(e))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
       const fx = best.e.r.fx;
       const fxUnit = delta => calcQuote(best.q, fx+delta).unitKrw;
       document.getElementById('printReport').innerHTML = `
@@ -1823,7 +1844,8 @@
         vat: 5371050,
         doCost: 2443163,
         inland: 1106710,
-        clearance: 113608
+        clearance: 113608,
+        payTerm: 'T/T 100%', payPct1: 100, payFx1: 1344.5, payPct2: 0, payFx2: 1344.5
       }
     ];
 
@@ -1889,7 +1911,10 @@
           .order('trade_date', { ascending: false });
         if (error) throw error;
         if (Array.isArray(data) && data.length > 0) {
-          state.history = data.map(row => ({
+          const localSplits = readPaymentSplitMap();
+          state.history = data.map(row => {
+            const split = localSplits[`${row.trade_date}|${row.bl_no}`] || {};
+            return ({
             id: row.id,
             date: row.trade_date,
             bl: row.bl_no,
@@ -1899,12 +1924,14 @@
             priceUsd: Number(row.price_usd),
             yarnTotalUsd: Number(row.weight_kg) * Number(row.price_usd),
             payFx: Number(row.pay_fx),
+            ...split,
             duty: Number(row.duty_krw),
             vat: Number(row.vat_krw),
             doCost: Number(row.do_krw),
             inland: Number(row.inland_krw),
             clearance: Number(row.clearance_krw)
-          }));
+          });
+          });
           saveHistory();
           if (state.activeTab === 'history') renderHistorySheet();
         }
@@ -1933,15 +1960,45 @@
       try {
         localStorage.setItem(HIST_STORAGE_KEY, JSON.stringify(state.history));
       } catch (e) {}
+      savePaymentSplitMap(state.history);
     }
 
     function calcHistMetrics(h) {
-      const yarnKrw = (h.yarnTotalUsd ?? h.kg * h.priceUsd) * h.payFx;
+      const yarnKrw = (h.yarnTotalUsd ?? h.kg * h.priceUsd) * weightedPaymentFx(h);
       const nonVatExtras = h.duty + h.doCost + h.inland + h.clearance;
       const netTotal = yarnKrw + nonVatExtras;
       const extrasUnit = h.kg > 0 ? nonVatExtras / h.kg : 0;
       const netUnit = h.kg > 0 ? netTotal / h.kg : 0;
       return { yarnKrw, nonVatExtras, netTotal, extrasUnit, netUnit };
+    }
+
+    function weightedPaymentFx(h) {
+      const p1 = Number(h.payPct1), p2 = Number(h.payPct2);
+      if (Number.isFinite(p1) && Number.isFinite(p2) && p1 + p2 > 0 && Number.isFinite(Number(h.payFx1)) && Number.isFinite(Number(h.payFx2))) {
+        return (p1 * Number(h.payFx1) + p2 * Number(h.payFx2)) / (p1 + p2);
+      }
+      return Number(h.payFx) || 0;
+    }
+    function weightedPaymentKrw(h) {
+      const usd = Number(h.yarnTotalUsd ?? h.kg * h.priceUsd) || 0;
+      const p1 = Number(h.payPct1), p2 = Number(h.payPct2);
+      if (Number.isFinite(p1) && Number.isFinite(p2) && p1 + p2 > 0 && Number.isFinite(Number(h.payFx1)) && Number.isFinite(Number(h.payFx2))) {
+        return usd * (p1 / (p1 + p2) * Number(h.payFx1) + p2 / (p1 + p2) * Number(h.payFx2));
+      }
+      return usd * (Number(h.payFx) || 0);
+    }
+    function readPaymentSplitMap() {
+      try { return JSON.parse(localStorage.getItem('raon_yarn_payment_splits_v1') || '{}'); } catch (e) { return {}; }
+    }
+    function savePaymentSplitMap(history = state.history) {
+      const map = readPaymentSplitMap();
+      history.forEach(h => {
+        if (h.payTerm || Number.isFinite(Number(h.payPct1))) {
+          map[`${h.date}|${h.bl}`] = { payTerm:h.payTerm, payPct1:h.payPct1, payFx1:h.payFx1, payPct2:h.payPct2, payFx2:h.payFx2 };
+        }
+      });
+      try { localStorage.setItem('raon_yarn_payment_splits_v1', JSON.stringify(map)); } catch (e) {}
+      return map;
     }
 
     function renderHistorySheet() {
@@ -1973,7 +2030,7 @@
             <td class="px-3 py-2.5 text-right">${fmt(h.kg)}</td>
             <td class="px-3 py-2.5 text-right">$${fmt(h.yarnTotalUsd ?? (h.kg * h.priceUsd), 2)}</td>
             <td class="px-3 py-2.5 text-right">$${Number(h.priceUsd).toFixed(4)}</td>
-            <td class="px-3 py-2.5 text-right">${fmt(h.payFx, 1)}원</td>
+            <td class="px-3 py-2.5 text-right">${fmt(weightedPaymentFx(h), 2)}원${h.payTerm ? `<br><span class="text-[10px] text-slate-500">${h.payTerm}: ${fmt(h.payPct1,1)}%@${fmt(h.payFx1,1)} + ${fmt(h.payPct2,1)}%@${fmt(h.payFx2,1)}</span>` : ''}</td>
             <td class="px-3 py-2.5 text-right">${fmt(m.nonVatExtras)}원</td>
             <td class="px-3 py-2.5 text-right text-indigo-700 font-semibold">${fmt(m.extrasUnit, 1)}원</td>
             <td class="px-3 py-2.5 text-right bg-blue-50/40 font-bold text-blue-800">${fmt(m.netUnit, 1)}원</td>
@@ -1993,12 +2050,18 @@
         const rec = state.history.find(x => String(x.id) === String(e.currentTarget.dataset.editHist));
         if (!rec) return;
         state.editingHistoryId = rec.id;
-        ['date','bl','supplier','term','kg','payFx','duty','vat','doCost','inland','clearance'].forEach((key, i) => {
-          const fieldId = ['hDate','hBl','hSupplier','hTerm','hKg','hPayFx','hDuty','hVat','hDo','hInland','hClearance'][i];
+        ['date','bl','supplier','term','kg','duty','vat','doCost','inland','clearance'].forEach((key, i) => {
+          const fieldId = ['hDate','hBl','hSupplier','hTerm','hKg','hDuty','hVat','hDo','hInland','hClearance'][i];
           document.getElementById(fieldId).value = rec[key];
         });
         document.getElementById('hYarnTotalUsd').value = Number(rec.yarnTotalUsd ?? (rec.kg * rec.priceUsd)).toFixed(2);
         syncHistoryYarnPrice();
+        document.getElementById('hPayTerm').value = rec.payTerm || 'T/T 100%';
+        document.getElementById('hPayPct1').value = rec.payPct1 ?? 100;
+        document.getElementById('hPayFx1').value = rec.payFx1 ?? rec.payFx;
+        document.getElementById('hPayPct2').value = rec.payPct2 ?? 0;
+        document.getElementById('hPayFx2').value = rec.payFx2 ?? rec.payFx;
+        syncWeightedPaymentFx();
         document.getElementById('historyFormTitle').textContent = '실거래 수정';
         document.getElementById('historySubmitLabel').textContent = '수정 내용 저장';
         document.getElementById('cancelHistoryEditBtn').classList.remove('hidden');
@@ -2057,7 +2120,18 @@
       document.getElementById('historySubmitLabel').textContent = '실거래 저장';
       document.getElementById('cancelHistoryEditBtn').classList.add('hidden');
       syncHistoryYarnPrice();
+      syncWeightedPaymentFx();
     });
+
+    function syncWeightedPaymentFx() {
+      const p1 = parseFloat(document.getElementById('hPayPct1').value) || 0;
+      const p2 = parseFloat(document.getElementById('hPayPct2').value) || 0;
+      const fx1 = parseFloat(document.getElementById('hPayFx1').value) || 0;
+      const fx2 = parseFloat(document.getElementById('hPayFx2').value) || 0;
+      const weighted = p1 + p2 > 0 ? (p1 * fx1 + p2 * fx2) / (p1 + p2) : 0;
+      document.getElementById('hPayFx').value = weighted.toFixed(2);
+    }
+    ['hPayPct1','hPayFx1','hPayPct2','hPayFx2'].forEach(id => document.getElementById(id).addEventListener('input', syncWeightedPaymentFx));
 
     function syncHistoryYarnPrice(fromWeight = false) {
       const kg = parseFloat(document.getElementById('hKg').value) || 0;
@@ -2078,7 +2152,12 @@
       document.getElementById('hKg').value = est.r.totalKg;
       document.getElementById('hYarnTotalUsd').value = (q.yarnUsd * est.r.totalKg).toFixed(2);
       syncHistoryYarnPrice();
-      document.getElementById('hPayFx').value = est.r.fx.toFixed(1);
+      document.getElementById('hPayTerm').value = 'T/T 100%';
+      document.getElementById('hPayPct1').value = 100;
+      document.getElementById('hPayFx1').value = est.r.fx.toFixed(1);
+      document.getElementById('hPayPct2').value = 0;
+      document.getElementById('hPayFx2').value = est.r.fx.toFixed(1);
+      syncWeightedPaymentFx();
       document.getElementById('hDuty').value = Math.round(est.duty);
       document.getElementById('hVat').value = Math.round(est.importVat);
       document.getElementById('hDo').value = Math.round(est.doCost);
@@ -2090,6 +2169,12 @@
     document.getElementById('addHistoryForm').addEventListener('submit', async e => {
       e.preventDefault();
       const editingId = state.editingHistoryId;
+      const payPct1 = parseFloat(document.getElementById('hPayPct1').value) || 0;
+      const payPct2 = parseFloat(document.getElementById('hPayPct2').value) || 0;
+      if (Math.abs(payPct1 + payPct2 - 100) > 0.01) {
+        showToast('1차와 2차 결제 비율의 합을 100%로 입력해주세요.');
+        return;
+      }
       const rec = {
         id: editingId || 'h_' + Date.now(),
         date: document.getElementById('hDate').value,
@@ -2099,6 +2184,11 @@
         kg: parseFloat(document.getElementById('hKg').value) || 0,
         yarnTotalUsd: parseFloat(document.getElementById('hYarnTotalUsd').value) || 0,
         priceUsd: parseFloat(document.getElementById('hPriceUsd').value) || 0,
+        payTerm: document.getElementById('hPayTerm').value.trim() || `T/T ${payPct1}/${payPct2}`,
+        payPct1,
+        payFx1: parseFloat(document.getElementById('hPayFx1').value) || 0,
+        payPct2,
+        payFx2: parseFloat(document.getElementById('hPayFx2').value) || 0,
         payFx: parseFloat(document.getElementById('hPayFx').value) || 0,
         duty: parseFloat(document.getElementById('hDuty').value) || 0,
         vat: parseFloat(document.getElementById('hVat').value) || 0,
@@ -2159,13 +2249,13 @@
     });
 
     document.getElementById('exportHistoryCsvBtn').addEventListener('click', () => {
-      const headers = ['수리일자', 'B/L번호', '업체명', '조건', '중량(kg)', '원사 결제총액(USD)', '원사단가($/kg)', '결제환율', '원사대(원)', '관세(원)', '수입부가세(원)', 'D/O비용(원)', '내륙운송료(원)', '통관수수료(원)', '부대비(원/kg)', '순입고단가(원/kg)'];
+      const headers = ['수리일자', 'B/L번호', '업체명', '조건', '중량(kg)', '원사 결제총액(USD)', '원사단가($/kg)', '가중평균 결제환율', '원사대(원)', '관세(원)', '수입부가세(원)', 'D/O비용(원)', '내륙운송료(원)', '통관수수료(원)', '부대비(원/kg)', '순입고단가(원/kg)', '결제조건', '1차비율(%)', '1차환율', '2차비율(%)', '2차환율'];
       const rows = state.history.map(h => {
         const m = calcHistMetrics(h);
         return [
-          h.date, h.bl, h.supplier, h.term, h.kg, Number(h.yarnTotalUsd ?? h.kg * h.priceUsd).toFixed(2), Number(h.priceUsd).toFixed(6), Number(h.payFx).toFixed(1),
+          h.date, h.bl, h.supplier, h.term, h.kg, Number(h.yarnTotalUsd ?? h.kg * h.priceUsd).toFixed(2), Number(h.priceUsd).toFixed(6), Number(weightedPaymentFx(h)).toFixed(2),
           Math.round(m.yarnKrw), Math.round(h.duty), Math.round(h.vat), Math.round(h.doCost), Math.round(h.inland), Math.round(h.clearance),
-          m.extrasUnit.toFixed(1), m.netUnit.toFixed(1)
+          m.extrasUnit.toFixed(1), m.netUnit.toFixed(1), h.payTerm || '', h.payPct1 ?? '', h.payFx1 ?? '', h.payPct2 ?? '', h.payFx2 ?? ''
         ].join(',');
       });
       const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
@@ -2208,7 +2298,12 @@
             vat: parseFloat(cols[cols.length >= 16 ? 10 : 9]) || 0,
             doCost: parseFloat(cols[cols.length >= 16 ? 11 : 10]) || 0,
             inland: parseFloat(cols[cols.length >= 16 ? 12 : 11]) || 0,
-            clearance: parseFloat(cols[cols.length >= 16 ? 13 : 12]) || 0
+            clearance: parseFloat(cols[cols.length >= 16 ? 13 : 12]) || 0,
+            payTerm: cols.length >= 21 ? cols[16] : '',
+            payPct1: cols.length >= 21 ? (parseFloat(cols[17]) || 0) : undefined,
+            payFx1: cols.length >= 21 ? (parseFloat(cols[18]) || 0) : undefined,
+            payPct2: cols.length >= 21 ? (parseFloat(cols[19]) || 0) : undefined,
+            payFx2: cols.length >= 21 ? (parseFloat(cols[20]) || 0) : undefined
           });
         }
         if (imported.length) {
