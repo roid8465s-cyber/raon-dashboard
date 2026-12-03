@@ -1555,7 +1555,7 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
   <main class="lg-wrap">
     <div id="empty" class="card empty-box" hidden>
       <h3>아직 클라우드 DB에 등록된 장부가 없습니다</h3>
-      <p>「데이터백업」 탭에서 <b>초기 데이터(.json) DB 업로드</b>로 기존 2026년 자료를 한 번에 올리거나, 새 연도를 바로 시작할 수 있습니다.</p>
+      <p>「데이터백업」 탭에서 <b>초기 데이터(.json) DB 업로드</b>로 기존 연도 자료를 올리거나, 새 연도를 바로 시작할 수 있습니다.</p>
       <button class="btn-sm primary" data-goto="data">데이터 올리러 가기</button><p class="note viewer-empty-note" style="display:none;margin-top:8px">우측 상단 <b>관리자 로그인</b> 후 데이터를 등록할 수 있습니다.</p>
     </div>
 
@@ -1739,7 +1739,7 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
       <div class="grid2">
         <div class="card">
           <h3>초기 데이터(.json) DB 업로드 <span class="hint">기존 자료 일괄 이관 및 JSON 백업 복원</span></h3>
-          <p class="note">추출된 <b>raon_2026_seed.json</b> 또는 이 화면에서 받은 전체 백업 JSON 파일을 선택하면 클라우드 DB(Supabase)로 한 번에 올라갑니다. 이미 같은 연도가 있으면 덮어쓰거나 건너뛸 수 있습니다.</p>
+          <p class="note">연도별 초기 데이터 JSON 또는 이 화면에서 받은 전체 백업 JSON 파일을 선택하면 클라우드 DB(Supabase)로 올라갑니다. 이미 같은 연도가 있으면 덮어쓰거나 건너뛸 수 있습니다.</p>
           <input type="file" id="upSeedFile" accept=".json">
           <div id="upSeedPreview"></div>
         </div>
@@ -3235,6 +3235,9 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
     if (error) throw new Error(error.message)
     S.years = data || []
     $('empty').hidden = S.years.length > 0
+    const yearInput = $('newYear')
+    if (yearInput && !yearInput.value) yearInput.value = String(Math.max(new Date().getFullYear(), ...S.years.map((r) => Number(r.year) + 1)))
+    if (yearInput) $('newYearBtn').textContent = `${yearInput.value}년 장부 시작 (전년도 이월 자동 계산)`
   }
   async function selectYear(y) {
     if (S.year && Number(y) !== S.year) S.ovMonth = 0
@@ -3570,6 +3573,9 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
       try { exportPeriodXlsx(a, b); toast('엑셀(.xlsx)을 내려받았습니다') } catch (e) { toast(e.message, 1) }
     })
     $('jsonBackupGo').addEventListener('click', downloadJsonBackup)
+    $('newYear').addEventListener('input', () => {
+      $('newYearBtn').textContent = `${$('newYear').value || '새 연도'}년 장부 시작 (전년도 이월 자동 계산)`
+    })
 
     $('newYearBtn').addEventListener('click', async () => {
       const y = Number($('newYear').value)
