@@ -1562,6 +1562,10 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
     <!-- ═══ 한눈에 ═══ -->
     <section class="tab-panel on" id="tab-overview">
       <div class="monthbar" id="ovMonths"></div>
+      <div id="cumulativeView" hidden>
+        <div class="card"><h2>전체 누적 현황 <span class="hint">연도별 장부를 합산한 전체 기간 기준</span></h2><div class="kpis" id="cumulativeKpis"></div></div>
+        <div class="card"><h3>연도별 누적 내역 <span class="hint">새해 자료는 거래 입력 시 자동으로 이어집니다</span></h3><div class="tbl-wrap" id="cumulativeTable"></div></div>
+      </div>
       <div id="ovYear">
       <div class="kpis" id="kpis"></div>
       <div class="grid2">
@@ -1772,8 +1776,8 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
         <div class="tbl-wrap" id="yearTable"></div>
         <div class="filters">
           <input id="newYear" type="number" min="2000" max="2100" placeholder="예: 2027" style="width:110px">
-          <button class="btn-sm" id="newYearBtn">새 연도 시작 (전년도 이월 자동 계산)</button>
-          <span class="hint">전년도 말 재고와 거래처 미수 잔액이 새 연도 전기이월로 자동 계산됩니다.</span>
+          <button class="btn-sm" id="newYearBtn">빈 연도 미리 만들기</button>
+          <span class="hint">새 연도 자료는 거래 날짜를 입력해 저장하면 자동으로 장부가 생성되고 전년도 재고·미수금이 이월됩니다.</span>
         </div>
       </div>
 
@@ -2118,7 +2122,7 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
   function renderMonthBar() {
     const D = S.D, m = S.ovMonth || 0
     const has = (i) => { const x = D.months[i - 1]; return x && (x.supply || x.paid || x.good || x.qty) }
-    const yopts = S.years.map((r) => `<option value="${r.year}" ${!m && r.year === S.year ? 'selected' : ''}>${r.year}년 전체</option>`).join('')
+    const yopts = `<option value="all" ${S.cumulativeView ? 'selected' : ''}>전체 누적</option>` + S.years.map((r) => `<option value="${r.year}" ${!S.cumulativeView && !m && r.year === S.year ? 'selected' : ''}>${r.year}년 전체</option>`).join('')
     $('ovMonths').innerHTML = `<select id="yearSel" class="${m ? '' : 'on'}" title="연도 고르기">${m ? `<option value="" selected hidden>${S.year}년 ${m}월</option>` : ''}${yopts}</select><span class="sep"></span>`
       + `<button class="nav" data-m="${m - 1}" ${m > 1 ? '' : 'disabled'} title="이전 달">◀</button>`
       + D.months.map((x) => `<button data-m="${x.m}" class="${m === x.m ? 'on' : ''}" ${has(x.m) ? '' : 'disabled'}>${x.m}월</button>`).join('')
@@ -2128,8 +2132,10 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
   function renderOverview() {
     renderMonthBar()
     const month = S.ovMonth || 0
-    $('ovYear').hidden = !!month
-    $('ovMonth').hidden = !month
+    $('cumulativeView').hidden = !S.cumulativeView
+    $('ovYear').hidden = !!month || S.cumulativeView
+    $('ovMonth').hidden = !month || S.cumulativeView
+    if (S.cumulativeView) return renderCumulativeOverview()
     if (month) return renderMonthView(month)
     const D = S.D, T = D.totals
     const custs = Object.values(D.cust)
@@ -2224,6 +2230,24 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
         { k: 'sum', t: '합계', f: (r) => `<b>${mil(r.sum)}</b>` }, { k: 'qty', t: '판매량(㎡)', f: (r) => fmt(r.qty) }, { k: 'good', t: '생산(㎡)', f: (r) => fmt(r.good) }],
       rows2, { sort: ['year', false] })
     }
+  }
+
+  function renderCumulativeOverview() {
+    const years = [...new Set([...(S.compare?.sales || []).map((r) => r.year), ...(S.compare?.prod || []).map((r) => r.year)])].sort((a, b) => a - b)
+    const rows = years.map((year) => {
+      const sales = (S.compare?.sales || []).filter((r) => r.year === year)
+      const prod = (S.compare?.prod || []).filter((r) => r.year === year)
+      return { year, supply: sales.reduce((a, r) => a + r.supply, 0), qty: sales.reduce((a, r) => a + r.qty, 0), paid: sales.reduce((a, r) => a + r.paid, 0), good: prod.reduce((a, r) => a + r.good, 0) }
+    })
+    const total = rows.reduce((t, r) => { for (const k of ['supply', 'qty', 'paid', 'good']) t[k] += r[k]; return t }, { supply: 0, qty: 0, paid: 0, good: 0 })
+    const k = (label, value) => `<div class="kpi"><div class="k">${label}</div><div class="v">${value}</div><div class="s">전체 연도 합계</div></div>`
+    $('cumulativeKpis').innerHTML = [k('누적 매출 (공급가액)', eok(total.supply)), k('누적 수금', eok(total.paid)), k('누적 판매량', fmt(total.qty) + '<small>㎡</small>'), k('누적 생산량 (정품)', fmt(total.good) + '<small>㎡</small>')].join('')
+    table($('cumulativeTable'), [
+      { k: 'year', t: '연도', l: 1, f: (r) => `<button class="link-btn" data-year="${r.year}"><b>${r.year}년 보기</b></button>` },
+      { k: 'supply', t: '매출 공급가액', f: (r) => fmt(r.supply) }, { k: 'paid', t: '수금', f: (r) => fmt(r.paid) },
+      { k: 'qty', t: '판매량(㎡)', f: (r) => fmt(r.qty) }, { k: 'good', t: '생산량(㎡)', f: (r) => fmt(r.good) },
+    ], rows, { foot: { year: '<b>전체 누적</b>', supply: fmt(total.supply), paid: fmt(total.paid), qty: fmt(total.qty), good: fmt(total.good) }, sort: ['year', false] })
+    $('cumulativeTable').querySelectorAll('[data-year]').forEach((b) => b.addEventListener('click', () => { S.cumulativeView = false; S.ovMonth = 0; selectYear(Number(b.dataset.year)) }))
   }
 
   function renderArOverview(custs) {
@@ -3237,16 +3261,16 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
     $('empty').hidden = S.years.length > 0
     const yearInput = $('newYear')
     if (yearInput && !yearInput.value) yearInput.value = String(Math.max(new Date().getFullYear(), ...S.years.map((r) => Number(r.year) + 1)))
-    if (yearInput) $('newYearBtn').textContent = `${yearInput.value}년 장부 시작 (전년도 이월 자동 계산)`
+    if (yearInput) $('newYearBtn').textContent = `${yearInput.value}년 빈 장부 미리 만들기`
   }
   async function selectYear(y) {
+    S.cumulativeView = false
     if (S.year && Number(y) !== S.year) S.ovMonth = 0
     S.year = Number(y)
     try { localStorage.setItem('ledgerYear', S.year) } catch {}
     await reload()
   }
   async function buildCompareData() {
-    if (S.years.length < 2) return { sales: [], prod: [], custRank: {} }
     const [allSales, allProd] = await Promise.all([
       fetchAllRows('ledger_sales', (q) => q.is('deleted_at', null).order('year', { ascending: true })),
       fetchAllRows('ledger_prod', (q) => q.is('deleted_at', null).order('year', { ascending: true })),
@@ -3350,6 +3374,8 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
     })
     $('ovMonths').addEventListener('change', (e) => {
       if (e.target.id !== 'yearSel' || !e.target.value) return
+      if (e.target.value === 'all') { S.cumulativeView = true; S.ovMonth = 0; renderOverview(); return }
+      S.cumulativeView = false
       const y = Number(e.target.value)
       if (y === S.year) showMonth(0); else selectYear(y)
     })
@@ -3451,6 +3477,8 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
       e.preventDefault()
       if (!S.year) return toast('먼저 연도를 선택하거나 시작해 주세요', 1)
       const h = formObj(fs, [])
+      const entryYear = Number(String(h.date).slice(0, 4))
+      if (!entryYear) return toast('거래 날짜를 확인해 주세요', 1)
       const rows = []
       lines.querySelectorAll('tbody tr').forEach((tr) => {
         const v = (c) => num(tr.querySelector(c).value)
@@ -3461,7 +3489,7 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
         if (!vatRate(h.invoice)) { vat = 0; if (supply && !total) total = supply }
         else { if (supply && !vat && !total) { vat = Math.round(supply * 0.1); total = supply + vat } else if (supply && !total) total = supply + vat }
         const r = {
-          year: S.year, date: h.date, customer: h.customer.trim(), cust_code: '',
+          year: entryYear, date: h.date, customer: h.customer.trim(), cust_code: '',
           item_code: itemCode, item_name: itemLabel(itemCode),
           kind: h.kind, qty, price, supply, vat, total, paid: 0,
           memo: h.memo || '', invoice: h.invoice || '', source: 'manual',
@@ -3471,9 +3499,11 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
       if (!rows.length) return toast('넣은 수량·금액이 없습니다', 1)
       if (rows.some((r) => r.kind === 'sale' && !r.qty)) return toast('출고 줄에 수량을 넣어 주세요', 1)
       try {
+        await ensureLedgerYear(entryYear)
         const { error } = await sb.from('ledger_sales').insert(rows)
         if (error) throw new Error(error.message)
-        await logAction(S.year, 'sales.create', rows[0])
+        S.year = entryYear; try { localStorage.setItem('ledgerYear', S.year) } catch {}
+        await logAction(entryYear, 'sales.create', rows[0])
         toast(`저장했습니다 — ${h.customer} ${rows.length}줄${isFreight() ? '' : ` · ${fmt(rows.reduce((a, r) => a + r.qty, 0))}㎡`}`)
         fs.elements.memo.value = ''
         resetLines()
@@ -3491,17 +3521,21 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
       e.preventDefault()
       if (!S.year) return toast('먼저 연도를 선택하거나 시작해 주세요', 1)
       const b = formObj(fp, ['paid'])
+      const entryYear = Number(String(b.date).slice(0, 4))
+      if (!entryYear) return toast('수금 날짜를 확인해 주세요', 1)
       if (!b.paid) return toast('금액을 넣어 주세요', 1)
       const row = {
-        year: S.year, date: b.date, customer: b.customer.trim(), cust_code: '',
+        year: entryYear, date: b.date, customer: b.customer.trim(), cust_code: '',
         item_code: '1', item_name: '수금', kind: 'payment',
         qty: 0, price: 0, supply: 0, vat: 0, total: 0, paid: b.paid,
         memo: b.memo || '', invoice: b.invoice || '', source: 'manual',
       }
       try {
+        await ensureLedgerYear(entryYear)
         const { error } = await sb.from('ledger_sales').insert(row)
         if (error) throw new Error(error.message)
-        await logAction(S.year, 'sales.create', row)
+        S.year = entryYear; try { localStorage.setItem('ledgerYear', S.year) } catch {}
+        await logAction(entryYear, 'sales.create', row)
         toast(`수금 저장 — ${row.customer} ${fmt(row.paid)}원`)
         fp.elements.paid.value = ''; fp.elements.memo.value = ''; $('payBal').textContent = ''
         await reload()
@@ -3523,18 +3557,22 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
       e.preventDefault()
       if (!S.year) return toast('먼저 연도를 선택하거나 시작해 주세요', 1)
       const date = $('fProd').elements.date.value
+      const entryYear = Number(String(date).slice(0, 4))
+      if (!entryYear) return toast('생산 날짜를 확인해 주세요', 1)
       const rows = []
       $('prodInput').querySelectorAll('tr[data-m]').forEach((tr) => {
         const ic = tr.querySelector('select').value
-        const r = { year: S.year, date, machine: tr.dataset.m, item_code: ic, item_name: itemLabel(ic), memo: '', source: 'manual' }
+        const r = { year: entryYear, date, machine: tr.dataset.m, item_code: ic, item_name: itemLabel(ic), memo: '', source: 'manual' }
         tr.querySelectorAll('input').forEach((i) => { r[i.dataset.f] = num(i.value) })
         if (r.good || r.b_grade || r.under || r.defect) rows.push(r)
       })
       if (!rows.length) return toast('넣은 수량이 없습니다', 1)
       try {
+        await ensureLedgerYear(entryYear)
         const { error } = await sb.from('ledger_prod').insert(rows)
         if (error) throw new Error(error.message)
-        await logAction(S.year, 'prod.create', rows[0])
+        S.year = entryYear; try { localStorage.setItem('ledgerYear', S.year) } catch {}
+        await logAction(entryYear, 'prod.create', rows[0])
         toast(`생산 ${rows.length}줄 저장 — 정품 ${fmt(rows.reduce((a, r) => a + r.good, 0))}㎡`)
         $('prodInput').querySelectorAll('input').forEach((i) => { i.value = '' })
         $('prodInput').querySelectorAll('tr.more').forEach((tr) => tr.remove())
@@ -3574,53 +3612,52 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
     })
     $('jsonBackupGo').addEventListener('click', downloadJsonBackup)
     $('newYear').addEventListener('input', () => {
-      $('newYearBtn').textContent = `${$('newYear').value || '새 연도'}년 장부 시작 (전년도 이월 자동 계산)`
+      $('newYearBtn').textContent = `${$('newYear').value || '새 연도'}년 빈 장부 미리 만들기`
     })
 
     $('newYearBtn').addEventListener('click', async () => {
       const y = Number($('newYear').value)
       if (!(y >= 2000 && y <= 2100)) return toast('연도를 넣어 주세요', 1)
-      if (S.years.some((r) => r.year === y)) return toast(`${y}년은 이미 있습니다`, 1)
-      try {
-        let carry_inventory = {}, carry_customers = [], customer_list = []
-        if (S.years.some((r) => r.year === y - 1)) {
-          // 전년도 말 재고와 미수 잔액 자동 이월
-          const [{ data: prevYr }, prevSales, prevProd] = await Promise.all([
-            sb.from('ledger_years').select('*').eq('year', y - 1).single(),
-            fetchAllRows('ledger_sales', (q) => q.eq('year', y - 1).is('deleted_at', null)),
-            fetchAllRows('ledger_prod', (q) => q.eq('year', y - 1).is('deleted_at', null)),
-          ])
-          if (prevYr) {
-            customer_list = prevYr.customer_list || []
-            const inv = { ...(prevYr.carry_inventory || {}) }
-            for (const p of prevProd) {
-              const base = String(p.item_code).replace(/^[bm]/, '')
-              inv[p.item_code] = n0(inv[p.item_code]) + n0(p.good)
-              if (n0(p.b_grade)) inv['b' + base] = n0(inv['b' + base]) + n0(p.b_grade)
-              if (n0(p.under)) inv['m' + base] = n0(inv['m' + base]) + n0(p.under)
-            }
-            for (const s of prevSales) if (s.kind === 'sale') inv[s.item_code] = n0(inv[s.item_code]) - n0(s.qty)
-            carry_inventory = inv
-
-            const cm = {}
-            for (const c of prevYr.carry_customers || []) cm[c.customer] = { customer: c.customer, carry: n0(c.carry), terms: c.terms || '' }
-            for (const s of prevSales) {
-              const x = (cm[s.customer] ??= { customer: s.customer, carry: 0, terms: '' })
-              x.carry += n0(s.total) - n0(s.paid)
-            }
-            carry_customers = Object.values(cm).filter((c) => Math.round(c.carry) !== 0 || c.terms)
-          }
-        }
-        const { error } = await sb.from('ledger_years').insert({
-          year: y, source_file: '', imported_at: today(), carry_inventory, carry_customers, customer_list,
-        })
-        if (error) throw new Error(error.message)
-        await logAction(y, 'year.start', {})
-        await loadYears(); await selectYear(y)
-        toast(`${y}년을 시작했습니다. 거래내역·생산관리 탭에서 입력하세요.`)
-        renderData()
-      } catch (e) { toast(e.message, 1) }
+      try { await ensureLedgerYear(y); await selectYear(y); toast(`${y}년 장부를 준비했습니다`); renderData() } catch (e) { toast(e.message, 1) }
     })
+  }
+
+  async function ensureLedgerYear(y) {
+    if (!(y >= 2000 && y <= 2100)) throw new Error('거래 날짜의 연도를 확인해 주세요')
+    const { data: existing, error: findError } = await sb.from('ledger_years').select('*').eq('year', y).maybeSingle()
+    if (findError) throw new Error(findError.message)
+    if (existing) { if (!S.years.some((r) => Number(r.year) === y)) await loadYears(); return existing }
+    let carry_inventory = {}, carry_customers = [], customer_list = []
+    const { data: prevYr, error: prevError } = await sb.from('ledger_years').select('*').eq('year', y - 1).maybeSingle()
+    if (prevError) throw new Error(prevError.message)
+    if (prevYr) {
+      const [prevSales, prevProd] = await Promise.all([
+        fetchAllRows('ledger_sales', (q) => q.eq('year', y - 1).is('deleted_at', null)),
+        fetchAllRows('ledger_prod', (q) => q.eq('year', y - 1).is('deleted_at', null)),
+      ])
+      customer_list = prevYr.customer_list || []
+      const inv = { ...(prevYr.carry_inventory || {}) }
+      for (const p of prevProd) {
+        const base = String(p.item_code).replace(/^[bm]/, '')
+        inv[p.item_code] = n0(inv[p.item_code]) + n0(p.good)
+        if (n0(p.b_grade)) inv['b' + base] = n0(inv['b' + base]) + n0(p.b_grade)
+        if (n0(p.under)) inv['m' + base] = n0(inv['m' + base]) + n0(p.under)
+      }
+      for (const s of prevSales) if (s.kind === 'sale') inv[s.item_code] = n0(inv[s.item_code]) - n0(s.qty)
+      carry_inventory = inv
+      const cm = {}
+      for (const c of prevYr.carry_customers || []) cm[c.customer] = { customer: c.customer, carry: n0(c.carry), terms: c.terms || '' }
+      for (const s of prevSales) {
+        const c = (cm[s.customer] ??= { customer: s.customer, carry: 0, terms: '' })
+        c.carry += n0(s.total) - n0(s.paid)
+      }
+      carry_customers = Object.values(cm).filter((c) => Math.round(c.carry) !== 0 || c.terms)
+    }
+    const { data, error } = await sb.from('ledger_years').insert({ year: y, source_file: '', imported_at: today(), carry_inventory, carry_customers, customer_list }).select('*').single()
+    if (error) throw new Error(error.message)
+    await logAction(y, 'year.auto', { created_from_date: true })
+    await loadYears()
+    return data
   }
 
   function applyAuthUI(user) {
