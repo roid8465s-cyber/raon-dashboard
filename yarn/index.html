@@ -67,7 +67,7 @@
           </div>
           <div>
             <h1 class="text-base font-bold text-slate-900">원사 구매 단가 시뮬레이터</h1>
-            <p class="text-[11px] text-slate-500">원사단가 · 운반비 · 부대비 · 달러 환율 실시간 변동 반영</p>
+            <p class="text-[11px] text-slate-500">예상 조건은 이 브라우저에 자동 저장 · 실거래 이력은 클라우드 저장</p>
           </div>
         </div>
 
@@ -159,16 +159,16 @@
   <div class="border-b border-slate-200 bg-white">
     <div class="mx-auto flex max-w-7xl items-center gap-2 px-4 sm:px-6">
       <button id="tabBtnMain" type="button" class="tab-switch-btn border-b-2 border-slate-900 px-3 py-2.5 text-xs font-bold text-slate-900 transition">
-        1. 견적 비교 시뮬레이터
+        1. 예상 단가 비교
       </button>
-      <button id="tabBtnExtras" type="button" class="tab-switch-btn border-b-2 border-transparent px-3 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition">
+      <button id="tabBtnExtras" type="button" class="hidden tab-switch-btn border-b-2 border-transparent px-3 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition">
         2. 부대비용 상세 시트 (원사가격 제외)
       </button>
-      <button id="tabBtnSettlement" type="button" class="tab-switch-btn border-b-2 border-transparent px-3 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition">
+      <button id="tabBtnSettlement" type="button" class="hidden tab-switch-btn border-b-2 border-transparent px-3 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition">
         3. 예상 통관정산서 유추 (실제정산 비교)
       </button>
       <button id="tabBtnHistory" type="button" class="tab-switch-btn border-b-2 border-transparent px-3 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition">
-        4. 거래 이력 · 클라우드 DB
+        2. 실거래 입력 · 이력
       </button>
     </div>
   </div>
@@ -215,8 +215,21 @@
       <div id="quoteCardsGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"></div>
     </section>
 
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-200 px-5 py-4">
+        <h2 class="text-sm font-bold text-slate-900 sm:text-base">견적별 원가 구성 한눈에 보기</h2>
+        <p class="mt-1 text-xs text-slate-500">환율·수량을 반영한 금액입니다. 수입 부가세는 현금 지출과 부가세 제외 순원가를 구분해 표시합니다.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[780px] text-right text-xs tabular-nums">
+          <thead id="comparisonTableHead" class="border-b border-slate-200 bg-slate-50 text-slate-600"></thead>
+          <tbody id="comparisonBreakdownBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Analytics: 2D Matrix & FX Chart -->
-    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <section class="hidden grid grid-cols-1 gap-6 lg:grid-cols-12">
       <!-- 2D Sensitivity Matrix -->
       <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -248,7 +261,7 @@
     </section>
 
     <!-- Freight Breakdown Reference Drawer / Section -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section class="hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-sm font-bold text-slate-900">항구별 기본 물류비 프리셋 (IS SEA&AIR 견적 참고)</h3>
@@ -468,7 +481,7 @@
         <div>
           <div class="text-xs font-semibold text-emerald-700">Supabase 클라우드 DB 실시간 연동 · CSV 백업</div>
           <h2 class="mt-0.5 text-base font-bold text-slate-900">실제 원사 수입 거래 이력 · 누적 관리</h2>
-          <p class="text-xs text-slate-500">거래를 기록하면 브라우저에 자동 저장되며, CSV 내보내기/불러오기로 Google Sheets 마스터 시트와 그대로 연동됩니다.</p>
+          <p class="text-xs text-slate-500">실제 거래를 입력하고 아래 이력에서 검색·수정·삭제할 수 있습니다. 클라우드 연결 시 거래가 DB에 저장됩니다.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
@@ -510,7 +523,7 @@
       <!-- Add New History Record Form -->
       <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <h3 class="text-sm font-bold text-slate-900">신규 실적 기입</h3>
+          <h3 id="historyFormTitle" class="text-sm font-bold text-slate-900">실제 거래 입력</h3>
           <div class="flex items-center gap-2">
             <select id="fillFromQuoteSelect" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700"></select>
             <button id="fillFromQuoteBtn" type="button" class="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100">견적값 불러오기</button>
@@ -566,9 +579,10 @@
             <input id="hClearance" type="number" step="10" value="113608" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
           </div>
           <div class="col-span-2 sm:col-span-4 lg:col-span-6 flex justify-end pt-1">
+            <button type="button" id="cancelHistoryEditBtn" class="hidden rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">수정 취소</button>
             <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition">
               <i data-lucide="plus-circle" class="h-3.5 w-3.5"></i>
-              <span>실적 이력에 추가</span>
+              <span id="historySubmitLabel">실거래 저장</span>
             </button>
           </div>
         </form>
@@ -577,8 +591,8 @@
       <!-- History Table -->
       <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div class="border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-900">누적 거래 이력표</h3>
-          <button id="resetHistoryBtn" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800 underline">기본 실적만 남기기</button>
+          <h3 class="text-sm font-bold text-slate-900">누적 거래 이력</h3>
+          <input id="historySearch" type="search" placeholder="업체명 또는 B/L 검색" class="w-56 rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
         </div>
         <div class="overflow-x-auto">
           <table class="w-full min-w-[980px] text-left text-xs tabular-nums">
@@ -767,6 +781,31 @@
       quotes: INITIAL_QUOTES.map(q => ({ ...q }))
     };
 
+    const COMPARISON_STORAGE_KEY = 'raon_yarn_comparison_v2';
+    try {
+      const saved = JSON.parse(localStorage.getItem(COMPARISON_STORAGE_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        ['globalFx', 'customsFx', 'syncCustomsFx', 'domesticPrice', 'kgPerCntr', 'cntrCount'].forEach(key => {
+          if (saved[key] !== undefined) state[key] = saved[key];
+        });
+        if (Array.isArray(saved.quotes) && saved.quotes.length) state.quotes = saved.quotes;
+      }
+    } catch (e) {}
+
+    function saveComparisonState() {
+      try {
+        localStorage.setItem(COMPARISON_STORAGE_KEY, JSON.stringify({
+          globalFx: state.globalFx,
+          customsFx: state.customsFx,
+          syncCustomsFx: state.syncCustomsFx,
+          domesticPrice: state.domesticPrice,
+          kgPerCntr: state.kgPerCntr,
+          cntrCount: state.cntrCount,
+          quotes: state.quotes
+        }));
+      } catch (e) {}
+    }
+
     let fxChart = null;
 
     function showToast(msg) {
@@ -851,6 +890,33 @@
       try { localStorage.setItem('raon_best_yarn_unit_v1', String(r.unitKrw.toFixed(1))); } catch(e) {}
     }
 
+    function renderComparisonBreakdown() {
+      const quotes = state.quotes.map(q => ({ quote: q, estimate: estimateSettlement(q) }));
+      document.getElementById('comparisonTableHead').innerHTML = `
+        <tr>
+          <th class="sticky left-0 bg-slate-50 px-4 py-3 text-left font-semibold">비용 항목</th>
+          ${quotes.map(({ quote: q, estimate: e }) => `<th class="min-w-40 px-4 py-3 font-semibold"><div class="text-slate-900">${q.name}</div><div class="mt-0.5 font-normal text-slate-500">${PORT_PRESETS[q.preset]?.label || '직접 입력'} · ${fmt(e.r.fx, 1)}원/USD</div></th>`).join('')}
+        </tr>`;
+
+      const rows = [
+        { label: '원사 대금', values: e => e.yarnKrw },
+        { label: '해상운임·USD 부대비', values: e => e.r.freightUsdTotal * e.r.fx },
+        { label: '국내항 부대비', values: e => e.q.krwPort * state.cntrCount },
+        { label: '내륙운송료', values: e => e.inlandCost },
+        { label: '통관수수료', values: e => e.clearanceCost },
+        { label: '관세 (견적별 적용률)', values: e => e.duty },
+        { label: '수입 부가세 (현금 납부 · 공제대상)', values: e => e.importVat },
+        { label: '총 현금 지출 (부가세 포함)', values: e => e.grandTotalCash, total: true },
+        { label: '부가세 제외 순원가', values: e => e.netCostExclImportVat, total: true },
+        { label: '부가세 제외 입고단가', values: e => e.netUnitPerKg, unit: true, total: true }
+      ];
+      document.getElementById('comparisonBreakdownBody').innerHTML = rows.map(row => `
+        <tr class="${row.total ? 'bg-slate-50 font-bold text-slate-900' : 'text-slate-700'}">
+          <th class="sticky left-0 ${row.total ? 'bg-slate-50' : 'bg-white'} px-4 py-3 text-left font-semibold">${row.label}</th>
+          ${quotes.map(({ estimate: e }) => `<td class="px-4 py-3 ${row.unit ? 'text-blue-700' : ''}">${fmt(row.values(e), row.unit ? 1 : 0)}${row.unit ? '원/kg' : '원'}</td>`).join('')}
+        </tr>`).join('');
+    }
+
     function renderCards() {
       const grid = document.getElementById('quoteCardsGrid');
       const results = state.quotes.map(q => ({ quote: q, res: calcQuote(q) }));
@@ -858,6 +924,7 @@
 
       document.getElementById('cardCountLabel').textContent = `${state.quotes.length}개 견적 비교 중`;
       renderWinner(results);
+      renderComparisonBreakdown();
 
       grid.innerHTML = results.map(({ quote: q, res: r }) => {
         const isBest = r.unitKrw === minUnit;
@@ -976,6 +1043,7 @@
       }).join('');
 
       bindCardEvents();
+      saveComparisonState();
       renderMatrixSelect();
       renderMatrix();
       renderChart();
@@ -1012,6 +1080,7 @@
             }
             if (field === 'name' || field === 'spec') {
               q[field] = e.target.value;
+              saveComparisonState();
               return;
             }
             const num = parseFloat(e.target.value);
@@ -1065,6 +1134,8 @@
       const results = state.quotes.map(q => ({ quote: q, res: calcQuote(q) }));
       const minUnit = results.length ? Math.min(...results.map(x => x.res.unitKrw)) : 0;
       renderWinner(results);
+      renderComparisonBreakdown();
+      saveComparisonState();
 
       results.forEach(({ quote: q, res: r }) => {
         const card = document.querySelector(`[data-card-id="${q.id}"]`);
@@ -1377,26 +1448,16 @@
       const setEl = document.getElementById('sheetSettlement');
       const histEl = document.getElementById('sheetHistory');
       const btnMain = document.getElementById('tabBtnMain');
-      const btnExt = document.getElementById('tabBtnExtras');
-      const btnSet = document.getElementById('tabBtnSettlement');
       const btnHist = document.getElementById('tabBtnHistory');
 
       [mainEl, extEl, setEl, histEl].forEach(el => el.classList.add('hidden'));
-      [btnMain, btnExt, btnSet, btnHist].forEach(b => {
+      [btnMain, btnHist].forEach(b => {
         b.className = 'tab-switch-btn border-b-2 border-transparent px-3 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition';
       });
 
       if (tab === 'main') {
         mainEl.classList.remove('hidden');
         btnMain.className = 'tab-switch-btn border-b-2 border-slate-900 px-3 py-2.5 text-xs font-bold text-slate-900 transition';
-      } else if (tab === 'extras') {
-        extEl.classList.remove('hidden');
-        btnExt.className = 'tab-switch-btn border-b-2 border-slate-900 px-3 py-2.5 text-xs font-bold text-slate-900 transition';
-        renderExtrasSheet();
-      } else if (tab === 'settlement') {
-        setEl.classList.remove('hidden');
-        btnSet.className = 'tab-switch-btn border-b-2 border-slate-900 px-3 py-2.5 text-xs font-bold text-slate-900 transition';
-        renderSettlementSheet();
       } else {
         histEl.classList.remove('hidden');
         btnHist.className = 'tab-switch-btn border-b-2 border-slate-900 px-3 py-2.5 text-xs font-bold text-slate-900 transition';
@@ -1817,8 +1878,11 @@
       ).join('');
 
       const list = state.history;
-      const totalKg = list.reduce((s, h) => s + Number(h.kg || 0), 0);
       const metrics = list.map(calcHistMetrics);
+      const search = (document.getElementById('historySearch')?.value || '').trim().toLowerCase();
+      const visibleList = list.map((h, idx) => ({ h, m: metrics[idx] }))
+        .filter(({ h }) => !search || `${h.date} ${h.bl} ${h.supplier} ${h.term}`.toLowerCase().includes(search));
+      const totalKg = list.reduce((s, h) => s + Number(h.kg || 0), 0);
       const avgNet = metrics.length ? metrics.reduce((s, m) => s + m.netUnit, 0) / metrics.length : 0;
       const avgExt = metrics.length ? metrics.reduce((s, m) => s + m.extrasUnit, 0) / metrics.length : 0;
 
@@ -1827,8 +1891,7 @@
       document.getElementById('histAvgNetUnit').textContent = `${fmt(avgNet, 1)}원/kg`;
       document.getElementById('histAvgExtrasUnit').textContent = `${fmt(avgExt, 1)}원/kg`;
 
-      document.getElementById('historyTableBody').innerHTML = list.map((h, idx) => {
-        const m = metrics[idx];
+      document.getElementById('historyTableBody').innerHTML = visibleList.map(({ h, m }) => {
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-3 py-2.5 text-slate-700">${h.date}</td>
@@ -1841,6 +1904,9 @@
             <td class="px-3 py-2.5 text-right text-indigo-700 font-semibold">${fmt(m.extrasUnit, 1)}원</td>
             <td class="px-3 py-2.5 text-right bg-blue-50/40 font-bold text-blue-800">${fmt(m.netUnit, 1)}원</td>
             <td class="px-3 py-2.5 text-center">
+              <button type="button" data-edit-hist="${h.id}" class="mr-1 rounded p-1 text-slate-400 hover:bg-blue-50 hover:text-blue-700" title="수정">
+                <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+              </button>
               <button type="button" data-del-hist="${h.id}" class="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
                 <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
               </button>
@@ -1848,6 +1914,20 @@
           </tr>
         `;
       }).join('');
+
+      document.querySelectorAll('[data-edit-hist]').forEach(btn => btn.addEventListener('click', e => {
+        const rec = state.history.find(x => String(x.id) === String(e.currentTarget.dataset.editHist));
+        if (!rec) return;
+        state.editingHistoryId = rec.id;
+        ['date','bl','supplier','term','kg','priceUsd','payFx','duty','vat','doCost','inland','clearance'].forEach((key, i) => {
+          const fieldId = ['hDate','hBl','hSupplier','hTerm','hKg','hPriceUsd','hPayFx','hDuty','hVat','hDo','hInland','hClearance'][i];
+          document.getElementById(fieldId).value = rec[key];
+        });
+        document.getElementById('historyFormTitle').textContent = '실거래 수정';
+        document.getElementById('historySubmitLabel').textContent = '수정 내용 저장';
+        document.getElementById('cancelHistoryEditBtn').classList.remove('hidden');
+        document.getElementById('addHistoryForm').scrollIntoView({behavior:'smooth', block:'center'});
+      }));
 
       document.querySelectorAll('[data-del-hist]').forEach(btn => {
         btn.addEventListener('click', e => {
@@ -1893,6 +1973,14 @@
     }
 
     document.getElementById('tabBtnHistory').addEventListener('click', () => switchTab('history'));
+    document.getElementById('historySearch').addEventListener('input', renderHistorySheet);
+    document.getElementById('cancelHistoryEditBtn').addEventListener('click', () => {
+      state.editingHistoryId = null;
+      document.getElementById('addHistoryForm').reset();
+      document.getElementById('historyFormTitle').textContent = '실제 거래 입력';
+      document.getElementById('historySubmitLabel').textContent = '실거래 저장';
+      document.getElementById('cancelHistoryEditBtn').classList.add('hidden');
+    });
 
     document.getElementById('fillFromQuoteBtn').addEventListener('click', () => {
       const q = state.quotes.find(x => x.id === document.getElementById('fillFromQuoteSelect').value);
@@ -1911,10 +1999,11 @@
       showToast('선택한 견적의 예상 정산값이 입력폼에 채워졌습니다.');
     });
 
-    document.getElementById('addHistoryForm').addEventListener('submit', e => {
+    document.getElementById('addHistoryForm').addEventListener('submit', async e => {
       e.preventDefault();
+      const editingId = state.editingHistoryId;
       const rec = {
-        id: 'h_' + Date.now(),
+        id: editingId || 'h_' + Date.now(),
         date: document.getElementById('hDate').value,
         bl: document.getElementById('hBl').value.trim(),
         supplier: document.getElementById('hSupplier').value.trim(),
@@ -1928,11 +2017,7 @@
         inland: parseFloat(document.getElementById('hInland').value) || 0,
         clearance: parseFloat(document.getElementById('hClearance').value) || 0
       };
-      state.history.unshift(rec);
-      saveHistory();
-      renderHistorySheet();
-      if (sbClient) {
-        sbClient.from('yarn_transactions').insert([{
+      const cloudRow = {
           trade_date: rec.date,
           bl_no: rec.bl,
           supplier: rec.supplier,
@@ -1945,26 +2030,43 @@
           do_krw: rec.doCost,
           inland_krw: rec.inland,
           clearance_krw: rec.clearance
-        }]).select().then(({ data, error }) => {
-          if (!error && data && data[0]) {
-            rec.id = data[0].id;
-            saveHistory();
-            renderHistorySheet();
-            showToast('클라우드 DB에 실적이 저장되었습니다.');
-          } else {
-            showToast('로컬에 저장됨 (클라우드 동기화 실패)');
-          }
-        });
-      } else {
-        showToast('실적 이력이 로컬에 저장되었습니다.');
-      }
-    });
+      };
 
-    document.getElementById('resetHistoryBtn').addEventListener('click', () => {
-      state.history = DEFAULT_HISTORY.map(x => ({ ...x }));
+      if (editingId) {
+        state.history = state.history.map(item => String(item.id) === String(editingId) ? rec : item);
+      } else {
+        state.history.unshift(rec);
+      }
       saveHistory();
       renderHistorySheet();
-      showToast('기본 실적(11/17)으로 초기화되었습니다.');
+      state.editingHistoryId = null;
+      document.getElementById('historyFormTitle').textContent = '실제 거래 입력';
+      document.getElementById('historySubmitLabel').textContent = '실거래 저장';
+      document.getElementById('cancelHistoryEditBtn').classList.add('hidden');
+
+      if (sbClient) {
+        try {
+          if (editingId && !String(editingId).startsWith('h_')) {
+            const { error } = await sbClient.from('yarn_transactions').update(cloudRow).eq('id', editingId);
+            if (error) throw error;
+          } else if (editingId) {
+            const { data, error } = await sbClient.from('yarn_transactions').insert([cloudRow]).select();
+            if (error) throw error;
+            if (data?.[0]) rec.id = data[0].id;
+          } else {
+            const { data, error } = await sbClient.from('yarn_transactions').insert([cloudRow]).select();
+            if (error) throw error;
+            if (data?.[0]) rec.id = data[0].id;
+          }
+          saveHistory();
+          renderHistorySheet();
+          showToast(editingId ? '수정 내용이 클라우드 DB에 저장되었습니다.' : '클라우드 DB에 실적이 저장되었습니다.');
+        } catch (err) {
+          showToast('화면에는 저장했지만 클라우드 동기화에 실패했습니다. 연결 상태를 확인하세요.');
+        }
+      } else {
+        showToast('실적 이력이 이 브라우저에 저장되었습니다.');
+      }
     });
 
     document.getElementById('exportHistoryCsvBtn').addEventListener('click', () => {
@@ -2077,6 +2179,16 @@
 
     
     window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('globalFxSlider').value = state.globalFx;
+      document.getElementById('globalFxInput').value = state.globalFx;
+      document.getElementById('globalFxLabel').textContent = `${fmt(state.globalFx, 1)}원`;
+      document.getElementById('customsFxInput').value = state.customsFx;
+      document.getElementById('customsFxInput').disabled = state.syncCustomsFx;
+      document.getElementById('syncCustomsToggle').checked = state.syncCustomsFx;
+      document.getElementById('domesticInput').value = state.domesticPrice;
+      document.getElementById('kgPerCntrInput').value = state.kgPerCntr;
+      document.getElementById('cntrCountSelect').value = String(state.cntrCount);
+      document.getElementById('totalKgBadge').textContent = `${fmt(state.kgPerCntr * state.cntrCount)} kg`;
       renderCards();
       initSupabase(false);
       
