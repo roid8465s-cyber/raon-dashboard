@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-04T04:33:32.595Z",
+  "updatedAt": "2026-12-04T04:33:52.503Z",
   "fabricMode": "excel",
   "overheadMode": "y2026",
   "customOverheadPerM2": 430,
@@ -905,7 +905,7 @@
         {
           "day": "25",
           "vendor": "세무회계 터",
-          "amount": 660000,
+          "amount": 660400,
           "account": "지급수수료(판)",
           "note": "기업",
           "excluded": false
