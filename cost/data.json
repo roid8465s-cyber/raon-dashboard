@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-04T04:31:31.440Z",
+  "updatedAt": "2026-12-04T04:31:47.268Z",
   "fabricMode": "excel",
   "overheadMode": "y2026",
   "customOverheadPerM2": 430,
@@ -881,7 +881,7 @@
         {
           "day": "25",
           "vendor": "하나카드-9055",
-          "amount": 2039060,
+          "amount": 1038896,
           "account": "카드(판)",
           "note": "방예진",
           "excluded": false
@@ -889,7 +889,7 @@
         {
           "day": "25",
           "vendor": "하이패스-5907",
-          "amount": 68400,
+          "amount": 38200,
           "account": "카드(판)",
           "note": "대표이사",
           "excluded": false
@@ -897,7 +897,7 @@
         {
           "day": "25",
           "vendor": "하이패스-1958",
-          "amount": 28000,
+          "amount": 69140,
           "account": "카드(판)",
           "note": "방예진",
           "excluded": false
