@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-04T04:31:15.667Z",
+  "updatedAt": "2026-12-04T04:31:26.395Z",
   "fabricMode": "excel",
   "overheadMode": "y2026",
   "customOverheadPerM2": 430,
@@ -857,7 +857,7 @@
         {
           "day": "20/23",
           "vendor": "하나은행대출이자",
-          "amount": 199886,
+          "amount": 206625,
           "account": "이자비용",
           "note": "하나은행(신보-5천)",
           "excluded": false
@@ -865,7 +865,7 @@
         {
           "day": "20/23",
           "vendor": "하나은행대출이자",
-          "amount": 1263153,
+          "amount": 1377845,
           "account": "이자비용",
           "note": "하나은행 5/12회차",
           "excluded": false
@@ -873,7 +873,7 @@
         {
           "day": "20/23",
           "vendor": "하나은행대출이자",
-          "amount": 1544707,
+          "amount": 1661667,
           "account": "이자비용",
           "note": "하나은행(토지매입) 5/12회차",
           "excluded": false
