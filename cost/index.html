@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="라온 원가산출" />
+  <meta name="apple-mobile-web-app-title" content="지오그리드 원가" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" id="pwaManifestLink" href="#" />
-  <title>제품 원가 산출 대시보드 · ㈜라온이앤지</title>
+  <title>지오그리드 원가 산출 대시보드 · ㈜라온이앤지</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <style>
     :root {
@@ -447,7 +447,7 @@
         </a>
         <span class="portal-link active">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
-          제품 원가 산출
+          지오그리드 원가 산출
         </span>
         <a href="../sales/" class="portal-link">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
@@ -461,9 +461,9 @@
     <!-- MOD-02 헤더 카드 -->
     <section class="module-header-card">
       <div>
-        <div class="module-eyebrow">MOD-02 · 그리드 원가·BOM·월별 관리비 누적 시뮬레이터</div>
-        <h1>제품 원가 산출 대시보드 (6T · 8T · 10T · 15T · 20T)</h1>
-        <p>BOM 수정 및 엑셀 양식 기반 월관리비 누적 입력(적금·이자비 자동 제외)을 통해 제조원가와 손익분기점(BEP)을 실시간 산출합니다.</p>
+        <div class="module-eyebrow">MOD-02 · 지오그리드 원가·BOM·월별 관리비·운반비 시뮬레이터</div>
+        <h1>지오그리드 원가 산출 대시보드 (6T · 8T · 10T · 15T · 20T)</h1>
+        <p>BOM · 월별 관리비(적금 제외) · 판매운반비(매출장 연동)를 통합해 제조원가 · 최종원가 · 손익분기점(BEP)을 실시간 산출합니다.</p>
       </div>
 
       <div class="header-actions">
@@ -501,39 +501,16 @@
       </div>
     </section>
 
-    <!-- 서브 탭 (6개) -->
+    <!-- 서브 탭 (7개) -->
     <div class="subtabs" id="navTabs">
       <button type="button" class="tab-btn active" data-tab="overview">1. 경영 요약 & 손익 현황</button>
       <button type="button" class="tab-btn" data-tab="simulator">2. 단가 시뮬레이터</button>
       <button type="button" class="tab-btn" data-tab="bom">3. BOM 수정 (원단·코팅·부자재)</button>
       <button type="button" class="tab-btn" data-tab="capacity">4. 가동률·인원 시나리오</button>
       <button type="button" class="tab-btn" data-tab="expenses">5. 월별관리비 입력 & 계정과목 집계 (적금 제외)</button>
-      <button type="button" class="tab-btn" data-tab="materials">6. 원자재 입고현황</button>
+      <button type="button" class="tab-btn" data-tab="freight">6. 월별 운반비 & 판매운반비</button>
+      <button type="button" class="tab-btn" data-tab="materials">7. 원자재 입고현황</button>
     </div>
-
-    <!-- 엑셀 검증 배너 -->
-    <div class="audit-banner">
-      <div>
-        <strong>엑셀 수식 검증 알림:</strong>
-        <span>원단비 부가원사(98원/㎡) 및 10T~20T 로스 10% 누락, 15T·20T 코팅비 추정치, 9월 관리비 차액(124,360원) 등 6건이 반영되어 있습니다.</span>
-      </div>
-      <button type="button" class="btn" id="toggleAuditBtn">검증 내역 보기</button>
-    </div>
-
-    <section class="audit-drawer" id="auditDrawer">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="font-size:14px;">엑셀 원본 데이터 검증 리포트 (6건)</h3>
-        <button type="button" class="btn" id="closeAuditBtn">닫기</button>
-      </div>
-      <div class="audit-list">
-        <div class="audit-item"><h4>1. 원단비 부가원사 누락 (-98.00원/㎡)</h4><p>위사(66.10)·변부(17.14)·역금사(9.73)·버림사(5.04)가 상단 요약표에 미합산됨. 상단 <b>[누락 보정]</b> 스위치로 비교 가능.</p></div>
-        <div class="audit-item"><h4>2. 10T·15T·20T 로스(10%) 누락</h4><p>6T·8T만 경사×1.1 적용되었고 10T·15T·20T는 로스 미적용 상태. <b>[3. BOM 수정]</b> 탭에서 품목별 개별 변경 가능.</p></div>
-        <div class="audit-item"><h4>3. 15T·20T 코팅비 추정치</h4><p>6T(5호기)·8T(4호기)·10T(1호기)는 실측 기반, 15T·20T는 10T 단가에 +100원/+250원 가산 추정.</p></div>
-        <div class="audit-item"><h4>4. 손익표 헤더 오기</h4><p>하단 1~9월 손익표 컬럼명이 <code>관리비(2025)</code>로 표기되어 있으나 실제 값은 2026년 <code>512.94원/㎡</code>임.</p></div>
-        <div class="audit-item"><h4>5. 하단 '총이익율' 정의</h4><p>재고·매출표 총이익율은 품목 매출 대비가 아닌 전체 매출(20.73억) 대비 기여율 합산(1.23%) 기준.</p></div>
-        <div class="audit-item"><h4>6. 9월 관리비 차액 & 제외항목</h4><p>거래처 합계(79,172,017) vs 분류표(79,296,377) 차액 = 124,360원. 5번 탭에서는 요청하신 대로 <b>정기적금·이자비용·대출원금</b>을 원가 산입에서 자동 제외합니다.</p></div>
-      </div>
-    </section>
 
     <!-- ================= TAB 1: 경영 요약 ================= -->
     <section class="tab-panel active" id="tab-overview">
@@ -544,7 +521,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">품목별 ㎡당 원가 구조 vs 판매평균단가</div>
-              <div class="card-subtitle">원단비 · 코팅비 · 부자재 · 관리비 누적 및 판매단가(마름모)</div>
+              <div class="card-subtitle">원단비 · 코팅비 · 부자재 · 관리비 · 판매운반비 누적 및 판매단가(마름모)</div>
             </div>
           </div>
           <div id="costStructureChart"></div>
@@ -553,6 +530,7 @@
             <span class="legend-item"><i class="legend-dot" style="background:#06b6d4"></i>코팅비</span>
             <span class="legend-item"><i class="legend-dot" style="background:#8b5cf6"></i>부자재</span>
             <span class="legend-item"><i class="legend-dot" style="background:#94a3b8"></i>관리비</span>
+            <span class="legend-item"><i class="legend-dot" style="background:#f59e0b"></i>판매운반비</span>
             <span class="legend-item"><i class="legend-dot" style="background:#0f172a; border-radius:50%"></i>판매평균단가</span>
           </div>
         </div>
@@ -628,6 +606,13 @@
           </div>
 
           <div class="sim-group">
+            <div class="sim-group-title">부자재 단가 (지관 · 테이프)</div>
+            <div class="input-row"><label>지관 단가 <small>원/개 (1롤당 1개)</small></label><input type="number" class="input-box" id="simCorePrice" step="10" min="0" /></div>
+            <div class="input-row"><label>투명 테이프 <small>원/개 (40m)</small></label><input type="number" class="input-box" id="simClearTapePrice" step="10" min="0" /></div>
+            <div class="input-row"><label>유색 테이프 <small>원/개 (40m)</small></label><input type="number" class="input-box" id="simColorTapePrice" step="10" min="0" /></div>
+          </div>
+
+          <div class="sim-group">
             <div class="sim-group-title">품목별 목표 판매단가 (원/㎡)</div>
             <div id="sellingPriceInputs"></div>
           </div>
@@ -637,6 +622,20 @@
             <div class="input-row">
               <label>㎡당 관리비 (원)</label>
               <input type="number" class="input-box" id="customOverheadInput" value="430" step="10" />
+            </div>
+          </div>
+
+          <div class="sim-group">
+            <div class="sim-group-title">판매운반비 반영 (원/㎡)</div>
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <div class="segmented" id="freightModeSwitch" style="width:100%;">
+                <button type="button" data-fmode="monthly" id="simFreightMonthlyBtn" class="active" style="flex:1;">운반비 시트 (0.0원)</button>
+                <button type="button" data-fmode="custom" style="flex:1;">직접 입력</button>
+              </div>
+            </div>
+            <div class="input-row" id="simCustomFreightRow" style="display:none; margin-bottom:0;">
+              <label>직접 ㎡당 운반비 (원)</label>
+              <input type="number" class="input-box" id="simCustomFreightInput" value="0" step="5" min="0" />
             </div>
           </div>
         </aside>
@@ -1021,7 +1020,117 @@
       </div>
     </section>
 
-    <!-- ================= TAB 6: 원자재 입고현황 ================= -->
+    <!-- ================= TAB 6: 월별 운반비 & 판매운반비 ================= -->
+    <section class="tab-panel" id="tab-freight">
+      <div class="kpi-grid" id="freightKpis"></div>
+
+      <!-- 월별 운반비 누적 현황표 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">월별 운반비 누적 현황표 (매출장 판매량 연동)</div>
+            <div class="card-subtitle">매출장 대시보드(<code>ledger_sales</code> 매출 기준)의 월별 판매수량(㎡)을 자동 연동해 ㎡당 판매운반비를 계산합니다.</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn" id="syncSalesQtyBtn">매출장 판매량 불러오기</button>
+            <button type="button" class="btn btn-emerald" id="applyCumFreightBtn">누적 판매운반비 원가에 반영</button>
+          </div>
+        </div>
+        <div id="salesQtyStatusBar" style="font-size:12px; color:var(--text-muted); margin-bottom:10px; padding:7px 10px; background:var(--surface-alt); border-radius:8px; border:1px solid var(--border);">매출장 판매량 확인 중...</div>
+        <div class="table-wrap"><table id="monthlyFreightAccumTable"></table></div>
+      </div>
+
+      <!-- 월 선택 및 운반비 입력 시트 -->
+      <div class="card">
+        <div class="month-bar" style="margin-bottom:14px;">
+          <div class="year-month-picker">
+            <div class="year-switcher-row">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+                <div class="year-nav">
+                  <button type="button" class="btn" id="freightYearPrevBtn" style="padding:4px 9px;">◀</button>
+                  <span class="year-label" id="freightYearLabel">2026년</span>
+                  <button type="button" class="btn" id="freightYearNextBtn" style="padding:4px 9px;">▶</button>
+                </div>
+                <span style="font-size:12.5px; font-weight:700; color:#065f46;">월을 클릭해 운반비를 바로 입력하거나 새 월을 시작하세요.</span>
+              </div>
+              <div id="monthlySalesControls" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <label style="font-size:12.5px; font-weight:700; color:#065f46;">월 판매량(㎡):</label>
+                <span class="badge badge-info" id="monthlySalesSourceBadge">수동 입력</span>
+                <input type="number" class="input-box" id="monthlySalesM2Input" style="width:110px;" step="100" min="0" />
+              </div>
+            </div>
+            <div class="month-grid-12" id="freightMonthGrid12"></div>
+          </div>
+        </div>
+
+        <!-- 미생성 월 빠른 시작 안내 -->
+        <div class="new-month-box" id="newFreightMonthBox">
+          <h3 id="newFreightMonthTitle" style="font-size:15px; font-weight:800; color:#065f46; margin-bottom:6px;"></h3>
+          <p id="newFreightMonthSub" style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;"></p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+            <button type="button" class="btn btn-emerald" id="startCopyFreightMonthBtn" style="padding:9px 16px; font-size:13px;"></button>
+            <button type="button" class="btn" id="startEmptyFreightMonthBtn" style="padding:9px 16px; font-size:13px;">빈 시트로 작성 시작 (5행)</button>
+          </div>
+        </div>
+
+        <!-- 선택 월 운반비 직접 입력 시트 -->
+        <div id="activeFreightSheetWrap">
+          <div class="excel-meta-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+              <span><strong>㈜라온이앤지</strong> · <span id="freightSheetMonthTitle"></span> 운반비 내역</span>
+              <span>작성일: <input type="date" class="select-input" id="freightSheetDateInput" style="padding:3px 7px;" /></span>
+              <span>작성자: <input type="text" class="select-input" id="freightSheetAuthorInput" style="width:110px; padding:3px 7px;" placeholder="예: 강민혜 사원" /></span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn" id="toggleFreightPasteBtn">엑셀 복사·붙여넣기 일괄입력</button>
+              <button type="button" class="btn" id="exportFreightCsvBtn">이 월 엑셀(CSV) 저장</button>
+            </div>
+          </div>
+
+          <div class="sheet-save-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <button type="button" class="btn" id="addFreightRowBtn">+ 행 추가</button>
+              <button type="button" class="btn" id="addFreight5RowsBtn">+ 5행 추가</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <span class="draft-status-pill saved" id="freightDraftStatus">✓ 저장됨</span>
+              <button type="button" class="btn btn-emerald" id="saveMonthFreightBtn" style="padding:7px 16px; font-weight:800;">이 월 운반비 저장</button>
+            </div>
+          </div>
+
+          <div class="paste-box" id="freightPasteBox">
+            <div style="font-size:12.5px; font-weight:700; color:var(--text);">엑셀에서 <code>운반일 / 운송사 / 납품처·현장 / 운반비 / 비고</code> 열을 드래그 복사(Ctrl+C)한 뒤 아래에 붙여넣고 [행 일괄 추가]를 누르세요.</div>
+            <textarea id="freightPasteTextarea" placeholder="예)&#10;2026-09-05	대한통운	평택 현장	350000	6T 납품&#10;2026-09-12	라온용차	화성 현장	420000	8T 납품"></textarea>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" class="btn" id="cancelFreightPasteBtn">닫기</button>
+              <button type="button" class="btn btn-emerald" id="applyFreightPasteBtn">행 일괄 추가</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <input type="text" class="search-input" id="freightSearchInput" placeholder="운송사, 납품처, 비고 검색..." />
+            <span style="font-size:12px; color:var(--text-subtle);">※ 표에서 바로 입력·수정한 뒤 <b>[이 월 운반비 저장]</b> 버튼을 누르면 클라우드에 저장되고 ㎡당 판매운반비가 자동 재계산됩니다.</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="excel-table" id="freightLedgerTable"></table>
+          </div>
+
+          <div class="sheet-save-bar bottom">
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <button type="button" class="btn" id="addFreightRowBtnBottom">+ 행 추가</button>
+              <button type="button" class="btn" id="addFreight5RowsBtnBottom">+ 5행 추가</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <span class="draft-status-pill saved" id="freightDraftStatusBottom">✓ 저장됨</span>
+              <button type="button" class="btn btn-emerald" id="saveMonthFreightBtnBottom" style="padding:7px 16px; font-weight:800;">이 월 운반비 저장</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 7: 원자재 입고현황 ================= -->
     <section class="tab-panel" id="tab-materials">
       <div class="kpi-grid" id="materialKpis"></div>
 
@@ -1229,8 +1338,8 @@ create policy "Allow write cost_dashboard_state"
         const iconSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%230f172a'/><text x='96' y='112' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='56' fill='%2310b981'>RAON</text></svg>`;
         const iconUrl = "data:image/svg+xml," + iconSvg;
         const manifest = {
-          name: "㈜라온이앤지 제품 원가 산출",
-          short_name: "라온 원가",
+          name: "㈜라온이앤지 지오그리드 원가 산출",
+          short_name: "지오그리드 원가",
           start_url: "./",
           display: "standalone",
           background_color: "#f1f5f9",
@@ -1373,6 +1482,55 @@ create policy "Allow write cost_dashboard_state"
     let salesProdMonthsCount = 0;
     let salesProdLoaded = false;
     let salesProdError = "";
+
+    let salesQtyByMonth = {};
+    let salesSupplyByMonth = {};
+    let salesQtyTotal = 0;
+    let salesQtyMonthsCount = 0;
+    let salesQtyLoaded = false;
+    let salesQtyError = "";
+
+    function getCumulativeFreightStats(state) {
+      const ledgers = state.freightLedgers || {};
+      const months = Object.keys(ledgers).sort();
+      let cumFreight = 0, cumSalesM2ForCost = 0, cumCount = 0, activeMonthsCount = 0;
+      const rows = months.map((ym) => {
+        const m = ledgers[ym] || {};
+        const entries = Array.isArray(m.entries) ? m.entries : [];
+        const totalFreight = entries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const count = entries.length;
+        const salesFromLedger = Number(salesQtyByMonth[ym]) || 0;
+        const salesM2 = salesFromLedger > 0 ? salesFromLedger : Math.max(0, Number(m.salesM2) || 0);
+        const salesSource = salesFromLedger > 0 ? "sales" : "manual";
+        const unitCost = salesM2 > 0 ? totalFreight / salesM2 : 0;
+        cumCount += count;
+        if (totalFreight > 0) {
+          cumFreight += totalFreight;
+          cumSalesM2ForCost += salesM2;
+          activeMonthsCount += 1;
+        }
+        const cumUnitCost = cumSalesM2ForCost > 0 ? cumFreight / cumSalesM2ForCost : 0;
+        return {
+          ym,
+          count,
+          totalFreight,
+          salesM2,
+          salesSource,
+          unitCost,
+          cumFreight,
+          cumSalesM2: cumSalesM2ForCost,
+          cumUnitCost,
+        };
+      });
+      return {
+        rows,
+        cumFreight,
+        cumCount,
+        cumSalesM2: cumSalesM2ForCost,
+        activeMonthsCount,
+        cumUnitCost: cumSalesM2ForCost > 0 ? cumFreight / cumSalesM2ForCost : 0,
+      };
+    }
 
     function getCumulativeMonthlyStats(state) {
       const months = Object.keys(state.monthlyLedgers).sort();
@@ -1544,6 +1702,11 @@ create policy "Allow write cost_dashboard_state"
         state.overheadMode === "monthly" ? cumStats.cumUnitCost :
         state.customOverheadPerM2;
 
+      const freightStats = getCumulativeFreightStats(state);
+      const freightPerM2 = state.freightMode === "custom"
+        ? Math.max(0, Number(state.customFreightPerM2) || 0)
+        : freightStats.cumUnitCost;
+
       const yarnLossMult = 1 + state.yarnLossPct / 100;
       const coatingLossMult = 1 + state.coatingLossPct / 100;
 
@@ -1566,13 +1729,15 @@ create policy "Allow write cost_dashboard_state"
         const colorTapeCost = ((4.5 * prod.circumference) * (bom.supplies.colorTapePrice / tapeLenM)) / rollM2;
         const suppliesCost = coreCost + wrapCost + clearTapeCost + colorTapeCost;
 
-        const totalUnitCost = fabricCost + coatingCost + suppliesCost + overheadPerM2;
+        const mfgUnitCost = fabricCost + coatingCost + suppliesCost + overheadPerM2;
+        const finalUnitCost = mfgUnitCost + freightPerM2;
+        const totalUnitCost = finalUnitCost;
         const sellingPrice = state.sellingPrices[prod.id];
-        const unitProfit = sellingPrice - totalUnitCost;
+        const unitProfit = sellingPrice - finalUnitCost;
         const unitMarginPct = sellingPrice > 0 ? (unitProfit / sellingPrice) * 100 : 0;
 
         const simRevenue = sellingPrice * prod.salesQty;
-        const cogs = totalUnitCost * prod.salesQty;
+        const cogs = finalUnitCost * prod.salesQty;
         const grossProfit = simRevenue - cogs;
         const productMarginPct = simRevenue > 0 ? (grossProfit / simRevenue) * 100 : 0;
 
@@ -1582,8 +1747,9 @@ create policy "Allow write cost_dashboard_state"
 
         return {
           ...prod, warpLen, warpCost, fabricCost, coatingCost, suppliesCost, overheadPerM2,
+          mfgUnitCost, freightPerM2, finalUnitCost,
           totalUnitCost, sellingPrice, unitProfit, unitMarginPct, simRevenue, cogs, grossProfit, productMarginPct,
-          bepPrice: totalUnitCost,
+          bepPrice: finalUnitCost,
         };
       });
 
@@ -1631,7 +1797,7 @@ create policy "Allow write cost_dashboard_state"
 
       return {
         yarnPricePerM, extraYarnDetails, extraYarnTotal, coatingMixDetails, batchCost, batchWeight,
-        tankVolumeM3, coatingCostPerM3, overheadPerM2, cumStats, productResults,
+        tankVolumeM3, coatingCostPerM3, overheadPerM2, freightPerM2, cumStats, freightStats, productResults,
         dipTank: bom.dipTank, coatingLineStats, coatingProductAverages,
         summary: {
           totalBeginQty, totalEndQty, totalProdQty, totalSalesQty, totalRevenue, totalCogs, totalGrossProfit,
@@ -1683,11 +1849,12 @@ create policy "Allow write cost_dashboard_state"
             { label: "코팅비", val: p.coatingCost, color: "#06b6d4" },
             { label: "부자재", val: p.suppliesCost, color: "#8b5cf6" },
             { label: "관리비", val: p.overheadPerM2, color: "#94a3b8" },
+            { label: "판매운반비", val: p.freightPerM2 || 0, color: "#f59e0b" },
           ].forEach((seg) => {
             const yB = yScale(acc), yT = yScale(acc + seg.val);
             acc += seg.val;
             barsSvg += `<rect x="${x}" y="${yT}" width="${barW}" height="${Math.max(0, yB - yT)}" fill="${seg.color}" rx="1.5" class="chart-hover"
-              data-tip="<b>${p.id} · ${seg.label}</b><br>금액: ${fmt(seg.val, 1)}원/㎡<br>총원가: ${fmt(p.totalUnitCost, 1)}원/㎡<br>판매단가: ${fmt(p.sellingPrice, 1)}원/㎡" />`;
+              data-tip="<b>${p.id} · ${seg.label}</b><br>금액: ${fmt(seg.val, 1)}원/㎡<br>제조원가: ${fmt(p.mfgUnitCost, 1)}원/㎡<br>판매운반비: ${fmt(p.freightPerM2, 1)}원/㎡<br>최종원가: ${fmt(p.finalUnitCost, 1)}원/㎡<br>판매단가: ${fmt(p.sellingPrice, 1)}원/㎡" />`;
           });
           const py = yScale(p.sellingPrice);
           linePoints.push(`${cx},${py}`);
@@ -1872,6 +2039,11 @@ create policy "Allow write cost_dashboard_state"
             },
           },
           expenseFilter: { search: "", account: "ALL", type: "ALL" },
+          freightMode: "monthly",
+          customFreightPerM2: 0,
+          activeFreightMonth: "2026-09",
+          freightLedgers: {},
+          freightFilter: { search: "" },
           materialReceipts: [],
           materialFilter: { month: "ALL", category: "ALL", search: "" },
         };
@@ -1890,6 +2062,8 @@ create policy "Allow write cost_dashboard_state"
             ...saved,
             bom: saved.bom ? { ...def.bom, ...saved.bom } : def.bom,
             monthlyLedgers: saved.monthlyLedgers || def.monthlyLedgers,
+            freightLedgers: saved.freightLedgers || def.freightLedgers,
+            freightFilter: saved.freightFilter || def.freightFilter,
           };
           ensureCoatingBomNormalized(merged.bom);
           return merged;
@@ -1904,6 +2078,12 @@ create policy "Allow write cost_dashboard_state"
       let monthDraft = [];
       let monthDraftMonth = null;
       let monthDraftDirty = false;
+
+      let selectedFreightYear = Number(String(state.activeFreightMonth || "2026-09").slice(0, 4)) || 2026;
+      let pendingNewFreightMonth = null;
+      let freightDraft = [];
+      let freightDraftMonth = null;
+      let freightDraftDirty = false;
       const SB_CFG_KEY = "raon_cost_sb_cfg_v1";
       const DEFAULT_SB_CFG = {
         url: "https://uplyxlqwkjbguctqxzdm.supabase.co",
@@ -2017,6 +2197,10 @@ create policy "Allow write cost_dashboard_state"
           bom: state.bom,
           activeMonth: state.activeMonth,
           monthlyLedgers: state.monthlyLedgers,
+          freightMode: state.freightMode || "monthly",
+          customFreightPerM2: typeof state.customFreightPerM2 === "number" ? state.customFreightPerM2 : 0,
+          activeFreightMonth: state.activeFreightMonth || "2026-09",
+          freightLedgers: state.freightLedgers || {},
           materialReceipts: state.materialReceipts || [],
         };
       }
@@ -2027,8 +2211,15 @@ create policy "Allow write cost_dashboard_state"
         pendingNewMonth = null;
         monthDraftMonth = null;
         monthDraftDirty = false;
+        pendingNewFreightMonth = null;
+        freightDraftMonth = null;
+        freightDraftDirty = false;
         const nextActiveMonth = data.activeMonth || Object.keys(data.monthlyLedgers).sort()[0];
         selectedExpYear = Number(String(nextActiveMonth || "2026-09").slice(0, 4)) || 2026;
+        const nextFreightLedgers = data.freightLedgers || {};
+        const freightKeys = Object.keys(nextFreightLedgers).sort();
+        const nextFreightMonth = data.activeFreightMonth || (freightKeys.length ? freightKeys[0] : "2026-09");
+        selectedFreightYear = Number(String(nextFreightMonth || "2026-09").slice(0, 4)) || 2026;
         state = {
           ...createInitialState(),
           ...state,
@@ -2043,6 +2234,10 @@ create policy "Allow write cost_dashboard_state"
           bom: { ...buildDefaultBom(), ...data.bom },
           activeMonth: nextActiveMonth,
           monthlyLedgers: data.monthlyLedgers,
+          freightMode: data.freightMode || state.freightMode || "monthly",
+          customFreightPerM2: typeof data.customFreightPerM2 === "number" ? data.customFreightPerM2 : (state.customFreightPerM2 || 0),
+          activeFreightMonth: nextFreightMonth,
+          freightLedgers: nextFreightLedgers,
           materialReceipts: Array.isArray(data.materialReceipts) ? data.materialReceipts : (state.materialReceipts || []),
         };
         ensureCoatingBomNormalized(state.bom);
@@ -2175,7 +2370,7 @@ create policy "Allow write cost_dashboard_state"
       }
 
       async function pollCloudForUpdates() {
-        if (!sbCfg.autoPoll || !sbClient || sbLocalDirty || monthDraftDirty || sbPushInFlight || sbTableMissing) return;
+        if (!sbCfg.autoPoll || !sbClient || sbLocalDirty || monthDraftDirty || freightDraftDirty || sbPushInFlight || sbTableMissing) return;
         if (document.visibilityState !== "visible") return;
         try {
           const { data, error } = await sbClient
@@ -2231,6 +2426,51 @@ create policy "Allow write cost_dashboard_state"
         }
       }
 
+      async function fetchSalesVolume() {
+        if (!sbClient) {
+          salesQtyError = "Supabase 연결 없음";
+          return;
+        }
+        try {
+          const allRows = [];
+          let from = 0;
+          const step = 1000;
+          while (true) {
+            const { data, error } = await sbClient
+              .from("ledger_sales")
+              .select("date, kind, qty, supply")
+              .eq("kind", "sale")
+              .is("deleted_at", null)
+              .range(from, from + step - 1);
+            if (error) throw error;
+            if (!data || !data.length) break;
+            allRows.push(...data);
+            if (data.length < step) break;
+            from += step;
+          }
+          const qtyMap = {}, supMap = {};
+          let total = 0;
+          allRows.forEach((s) => {
+            const ym = String(s.date || "").slice(0, 7);
+            if (!/^\d{4}-\d{2}$/.test(ym)) return;
+            const q = Number(s.qty) || 0;
+            const sup = Number(s.supply) || 0;
+            qtyMap[ym] = (qtyMap[ym] || 0) + q;
+            supMap[ym] = (supMap[ym] || 0) + sup;
+            total += q;
+          });
+          salesQtyByMonth = qtyMap;
+          salesSupplyByMonth = supMap;
+          salesQtyTotal = total;
+          salesQtyMonthsCount = Object.keys(qtyMap).length;
+          salesQtyLoaded = true;
+          salesQtyError = "";
+        } catch (err) {
+          salesQtyError = err.message || String(err);
+          salesQtyLoaded = false;
+        }
+      }
+
       function initSupabaseClient() {
         if (sbPollTimer) {
           clearInterval(sbPollTimer);
@@ -2252,7 +2492,7 @@ create policy "Allow write cost_dashboard_state"
           updateAuthUi();
         });
         if (!sbLocalDirty) pullFromCloud(true);
-        fetchSalesProduction().then(() => renderAll());
+        Promise.all([fetchSalesProduction(), fetchSalesVolume()]).then(() => renderAll());
         sbPollTimer = setInterval(pollCloudForUpdates, 15000);
       }
 
@@ -2301,17 +2541,18 @@ create policy "Allow write cost_dashboard_state"
           persistState(); renderAll();
         });
 
-        document.getElementById("toggleAuditBtn").addEventListener("click", () => document.getElementById("auditDrawer").classList.toggle("open"));
-        document.getElementById("closeAuditBtn").addEventListener("click", () => document.getElementById("auditDrawer").classList.remove("open"));
-
         document.getElementById("resetBtn").addEventListener("click", () => {
           if (!confirm("BOM, 단가, 월별 누적 관리비 데이터를 엑셀 원본 상태로 초기화하시겠습니까?")) return;
           localStorage.removeItem(STORAGE_KEY);
           pendingNewMonth = null;
           monthDraftMonth = null;
           monthDraftDirty = false;
+          pendingNewFreightMonth = null;
+          freightDraftMonth = null;
+          freightDraftDirty = false;
           state = createInitialState();
           selectedExpYear = Number(String(state.activeMonth || "2026-09").slice(0, 4)) || 2026;
+          selectedFreightYear = Number(String(state.activeFreightMonth || "2026-09").slice(0, 4)) || 2026;
           syncAllInputs(); renderAll();
           persistState("원본 복구됨");
         });
@@ -2338,8 +2579,13 @@ create policy "Allow write cost_dashboard_state"
               pendingNewMonth = null;
               monthDraftMonth = null;
               monthDraftDirty = false;
+              pendingNewFreightMonth = null;
+              freightDraftMonth = null;
+              freightDraftDirty = false;
               state = { ...createInitialState(), ...parsed };
+              ensureCoatingBomNormalized(state.bom);
               selectedExpYear = Number(String(state.activeMonth || "2026-09").slice(0, 4)) || 2026;
+              selectedFreightYear = Number(String(state.activeFreightMonth || "2026-09").slice(0, 4)) || 2026;
               persistState("백업 복원 완료"); syncAllInputs(); renderAll();
             } catch (err) { alert("올바른 라온이앤지 백업 JSON 파일이 아닙니다."); }
           };
@@ -2351,9 +2597,9 @@ create policy "Allow write cost_dashboard_state"
         // Supabase 클라우드 연동 이벤트
         document.getElementById("openCloudModalBtn").addEventListener("click", openCloudModal);
         document.getElementById("cloudCloseModalBtn").addEventListener("click", () => document.getElementById("cloudModalBackdrop").classList.remove("open"));
-        document.getElementById("cloudPullBtn").addEventListener("click", () => { pullFromCloud(false); fetchSalesProduction().then(() => renderAll()); });
+        document.getElementById("cloudPullBtn").addEventListener("click", () => { pullFromCloud(false); Promise.all([fetchSalesProduction(), fetchSalesVolume()]).then(() => renderAll()); });
         document.getElementById("cloudPushBtn").addEventListener("click", () => pushToCloud(false));
-        document.getElementById("cloudModalPullBtn").addEventListener("click", () => { pullFromCloud(false); fetchSalesProduction().then(() => renderAll()); });
+        document.getElementById("cloudModalPullBtn").addEventListener("click", () => { pullFromCloud(false); Promise.all([fetchSalesProduction(), fetchSalesVolume()]).then(() => renderAll()); });
         document.getElementById("cloudModalPushBtn").addEventListener("click", () => pushToCloud(false));
 
         document.getElementById("sbAutoPushChk").addEventListener("change", (e) => {
@@ -2413,6 +2659,7 @@ create policy "Allow write cost_dashboard_state"
         buildBomHandlers();
         buildCapInputs();
         buildExpHandlers();
+        buildFreightHandlers();
         buildMaterialHandlers();
         syncAllInputs();
         renderAll();
@@ -2420,7 +2667,9 @@ create policy "Allow write cost_dashboard_state"
         initSupabaseClient();
       }
 
-      function syncTopControls(cumUnitCost) {
+      function syncTopControls(model) {
+        const cumUnitCost = model && model.cumStats ? model.cumStats.cumUnitCost : undefined;
+        const freightAvgCost = model && model.freightStats ? model.freightStats.cumUnitCost : 0;
         document.querySelectorAll("#fabricModeSwitch button").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.fabricMode));
         document.querySelectorAll("#overheadModeSwitch button").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.overheadMode));
         const isCustom = state.overheadMode === "custom";
@@ -2430,6 +2679,13 @@ create policy "Allow write cost_dashboard_state"
         document.getElementById("customOverheadInput").value = state.customOverheadPerM2;
         const monthlyBtn = document.getElementById("monthlyOhModeBtn");
         if (monthlyBtn && typeof cumUnitCost === "number") monthlyBtn.textContent = `월누적 (${fmt(cumUnitCost, 1)}원)`;
+
+        const fMode = state.freightMode || "monthly";
+        document.querySelectorAll("#freightModeSwitch button").forEach((b) => b.classList.toggle("active", b.dataset.fmode === fMode));
+        const fMonthlyBtn = document.getElementById("simFreightMonthlyBtn");
+        if (fMonthlyBtn) fMonthlyBtn.textContent = `운반비 시트 (${fmt(freightAvgCost, 1)}원)`;
+        const fCustomRow = document.getElementById("simCustomFreightRow");
+        if (fCustomRow) fCustomRow.style.display = fMode === "custom" ? "grid" : "none";
       }
 
       function syncAllInputs() {
@@ -2440,6 +2696,16 @@ create policy "Allow write cost_dashboard_state"
         document.getElementById("yarnLossVal").textContent = `${state.yarnLossPct}%`;
         document.getElementById("coatingLossRange").value = state.coatingLossPct;
         document.getElementById("coatingLossVal").textContent = `${state.coatingLossPct}%`;
+        if (state.bom && state.bom.supplies) {
+          const coreEl = document.getElementById("simCorePrice");
+          const clearEl = document.getElementById("simClearTapePrice");
+          const colorEl = document.getElementById("simColorTapePrice");
+          if (coreEl) coreEl.value = state.bom.supplies.corePrice;
+          if (clearEl) clearEl.value = state.bom.supplies.clearTapePrice;
+          if (colorEl) colorEl.value = state.bom.supplies.colorTapePrice;
+        }
+        const fInp = document.getElementById("simCustomFreightInput");
+        if (fInp) fInp.value = state.customFreightPerM2 || 0;
       }
 
       function buildSimInputs() {
@@ -2473,6 +2739,29 @@ create policy "Allow write cost_dashboard_state"
           state.customOverheadPerM2 = Math.max(0, Number(e.target.value) || 0);
           document.getElementById("topbarCustomOverhead").value = state.customOverheadPerM2;
           persistState(); renderAll();
+        });
+
+        document.getElementById("simCorePrice").addEventListener("input", (e) => {
+          state.bom.supplies.corePrice = Math.max(0, Number(e.target.value) || 0);
+          persistState("지관 단가 저장됨"); renderAll();
+        });
+        document.getElementById("simClearTapePrice").addEventListener("input", (e) => {
+          state.bom.supplies.clearTapePrice = Math.max(0, Number(e.target.value) || 0);
+          persistState("투명 테이프 단가 저장됨"); renderAll();
+        });
+        document.getElementById("simColorTapePrice").addEventListener("input", (e) => {
+          state.bom.supplies.colorTapePrice = Math.max(0, Number(e.target.value) || 0);
+          persistState("유색 테이프 단가 저장됨"); renderAll();
+        });
+        document.querySelectorAll("#freightModeSwitch button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.freightMode = btn.dataset.fmode;
+            persistState(); renderAll();
+          });
+        });
+        document.getElementById("simCustomFreightInput").addEventListener("input", (e) => {
+          state.customFreightPerM2 = Math.max(0, Number(e.target.value) || 0);
+          persistState("판매운반비 수정됨"); renderAll();
         });
       }
 
@@ -2914,34 +3203,36 @@ create policy "Allow write cost_dashboard_state"
 
       function renderAll() {
         const model = window.calculateCostModel(state);
-        syncTopControls(model.cumStats.cumUnitCost);
+        syncTopControls(model);
         renderOverview(model);
         renderSimulator(model);
         renderBomEditor(model);
         renderCapacity(model);
         renderExpenses(model);
+        renderFreight(model);
         renderMaterials();
       }
 
       function renderOverview(model) {
-        const { summary, productResults, overheadPerM2, cumStats } = model;
+        const { summary, productResults, overheadPerM2, freightPerM2, cumStats } = model;
         const p6 = productResults[0];
         const ohTag = state.overheadMode === "y2025" ? "2025" : state.overheadMode === "y2026" ? "2026" : state.overheadMode === "monthly" ? `월누적(${cumStats.rows.length}개월)` : "직접";
         document.getElementById("overviewKpis").innerHTML = `
           <div class="kpi-card"><div class="kpi-label"><span>1~9월 총 매출액</span><span class="badge badge-info">판매 ${fmt(summary.totalSalesQty)}㎡</span></div><div class="kpi-value num">${fmt(Math.round(summary.totalRevenue / 10000))}만원</div><div class="kpi-sub">생산량 ${fmt(summary.totalProdQty)}㎡ · 현재고 ${fmt(summary.totalEndQty)}㎡</div></div>
-          <div class="kpi-card"><div class="kpi-label"><span>예상 매출총이익</span><span class="badge ${summary.totalGrossProfit >= 0 ? "badge-success" : "badge-danger"}">${fmt(summary.totalMarginPct, 2)}%</span></div><div class="kpi-value num ${summary.totalGrossProfit >= 0 ? "text-pos" : "text-neg"}">${summary.totalGrossProfit >= 0 ? "+" : ""}${fmt(Math.round(summary.totalGrossProfit / 10000))}만원</div><div class="kpi-sub">총 제조원가 ${fmt(Math.round(summary.totalCogs / 10000))}만원</div></div>
+          <div class="kpi-card"><div class="kpi-label"><span>예상 매출총이익</span><span class="badge ${summary.totalGrossProfit >= 0 ? "badge-success" : "badge-danger"}">${fmt(summary.totalMarginPct, 2)}%</span></div><div class="kpi-value num ${summary.totalGrossProfit >= 0 ? "text-pos" : "text-neg"}">${summary.totalGrossProfit >= 0 ? "+" : ""}${fmt(Math.round(summary.totalGrossProfit / 10000))}만원</div><div class="kpi-sub">총 최종원가 ${fmt(Math.round(summary.totalCogs / 10000))}만원 (운반비 ${fmt(freightPerM2, 1)}원/㎡)</div></div>
           <div class="kpi-card"><div class="kpi-label"><span>적용 ㎡당 관리비</span><span class="badge badge-warning">${ohTag}</span></div><div class="kpi-value num">${fmt(overheadPerM2, 2)}원</div><div class="kpi-sub">2025년(430.0원) 대비 ${overheadPerM2 >= 430 ? "+" : ""}${fmt(((overheadPerM2 / 430.0025) - 1) * 100, 1)}%</div></div>
-          <div class="kpi-card"><div class="kpi-label"><span>주력 6T 손익 (${fmt(p6.salesSharePct, 1)}%)</span><span class="badge ${p6.unitProfit >= 0 ? "badge-success" : "badge-danger"}">${fmt(p6.unitMarginPct, 2)}%</span></div><div class="kpi-value num ${p6.grossProfit >= 0 ? "text-pos" : "text-neg"}">${p6.grossProfit >= 0 ? "+" : ""}${fmt(Math.round(p6.grossProfit / 10000))}만원</div><div class="kpi-sub">㎡당 ${p6.unitProfit >= 0 ? "+" : ""}${fmt(p6.unitProfit, 1)}원 (BEP ${fmt(p6.bepPrice, 0)}원)</div></div>`;
+          <div class="kpi-card"><div class="kpi-label"><span>주력 6T 손익 (${fmt(p6.salesSharePct, 1)}%)</span><span class="badge ${p6.unitProfit >= 0 ? "badge-success" : "badge-danger"}">${fmt(p6.unitMarginPct, 2)}%</span></div><div class="kpi-value num ${p6.grossProfit >= 0 ? "text-pos" : "text-neg"}">${p6.grossProfit >= 0 ? "+" : ""}${fmt(Math.round(p6.grossProfit / 10000))}만원</div><div class="kpi-sub">㎡당 ${p6.unitProfit >= 0 ? "+" : ""}${fmt(p6.unitProfit, 1)}원 (최종 BEP ${fmt(p6.bepPrice, 0)}원)</div></div>`;
 
-        const ohLabel = state.overheadMode === "y2025" ? "2025년(430.00원/㎡)" : state.overheadMode === "y2026" ? "2026년 1~9월(512.94원/㎡)" : state.overheadMode === "monthly" ? `월누적 ${cumStats.rows.length}개월 평균(${fmt(overheadPerM2, 2)}원/㎡ · 적금/이자 제외)` : `직접입력(${fmt(overheadPerM2, 2)}원/㎡)`;
-        document.getElementById("overviewModeLabel").textContent = `적용 기준: ${state.fabricMode === "excel" ? "엑셀 현행(경사 중심)" : "누락 보정(부가원사+전품목 로스)"} · ${ohLabel}`;
+        const ohLabel = state.overheadMode === "y2025" ? "2025년(430.00원/㎡)" : state.overheadMode === "y2026" ? "2026년 1~9월(512.94원/㎡)" : state.overheadMode === "monthly" ? `월누적 ${cumStats.rows.length}개월 평균(${fmt(overheadPerM2, 2)}원/㎡ · 적금 제외)` : `직접입력(${fmt(overheadPerM2, 2)}원/㎡)`;
+        const frLabel = `판매운반비 ${fmt(freightPerM2, 1)}원/㎡ (${state.freightMode === "custom" ? "직접입력" : "운반비 시트"})`;
+        document.getElementById("overviewModeLabel").textContent = `적용 기준: ${state.fabricMode === "excel" ? "엑셀 현행(경사 중심)" : "누락 보정(부가원사+전품목 로스)"} · ${ohLabel} · ${frLabel}`;
 
         CHARTS.renderCostStructure("costStructureChart", productResults);
         CHARTS.renderProfitContrib("profitContribChart", productResults, summary.totalGrossProfit);
 
         const unitTbl = document.getElementById("unitCostTable");
-        unitTbl.innerHTML = `<thead><tr><th>품목</th><th>원단비</th><th>코팅비</th><th>부자재</th><th>관리비</th><th>원가 합계</th><th>판매평균단가</th><th>단위이익(원)</th><th>이익률(%)</th><th>BEP</th></tr></thead><tbody>${productResults.map((p) => `
-          <tr><td>${p.id} ${p.coatingIsEstimated ? '<span class="badge badge-warning">추정</span>' : ""}</td><td class="num">${fmt(p.fabricCost, 1)}</td><td class="num">${fmt(p.coatingCost, 1)}</td><td class="num">${fmt(p.suppliesCost, 1)}</td><td class="num">${fmt(p.overheadPerM2, 1)}</td><td class="num" style="font-weight:700;">${fmt(p.totalUnitCost, 1)}</td><td><input type="number" class="input-box input-box-sm" style="width:86px;" data-ov-sell="${p.id}" value="${p.sellingPrice.toFixed(1)}" step="10" /></td><td class="num ${p.unitProfit >= 0 ? "text-pos" : "text-neg"}">${p.unitProfit >= 0 ? "+" : ""}${fmt(p.unitProfit, 1)}</td><td class="num ${p.unitMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(p.unitMarginPct, 2)}%</td><td class="num text-muted">${fmt(p.bepPrice, 0)}원</td></tr>`).join("")}</tbody>`;
+        unitTbl.innerHTML = `<thead><tr><th>품목</th><th>원단비</th><th>코팅비</th><th>부자재</th><th>관리비</th><th>제조원가</th><th>판매운반비</th><th>최종원가</th><th>판매평균단가</th><th>단위이익(원)</th><th>이익률(%)</th><th>BEP</th></tr></thead><tbody>${productResults.map((p) => `
+          <tr><td>${p.id} ${p.coatingIsEstimated ? '<span class="badge badge-warning">추정</span>' : ""}</td><td class="num">${fmt(p.fabricCost, 1)}</td><td class="num">${fmt(p.coatingCost, 1)}</td><td class="num">${fmt(p.suppliesCost, 1)}</td><td class="num">${fmt(p.overheadPerM2, 1)}</td><td class="num" style="font-weight:700;">${fmt(p.mfgUnitCost, 1)}</td><td class="num" style="color:#b45309; font-weight:600;">${fmt(p.freightPerM2, 1)}</td><td class="num" style="font-weight:800; color:var(--text);">${fmt(p.finalUnitCost, 1)}</td><td><input type="number" class="input-box input-box-sm" style="width:86px;" data-ov-sell="${p.id}" value="${p.sellingPrice.toFixed(1)}" step="10" /></td><td class="num ${p.unitProfit >= 0 ? "text-pos" : "text-neg"}">${p.unitProfit >= 0 ? "+" : ""}${fmt(p.unitProfit, 1)}</td><td class="num ${p.unitMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(p.unitMarginPct, 2)}%</td><td class="num text-muted">${fmt(p.bepPrice, 0)}원</td></tr>`).join("")}</tbody>`;
         unitTbl.querySelectorAll("[data-ov-sell]").forEach((inp) => inp.addEventListener("change", () => {
           state.sellingPrices[inp.dataset.ovSell] = Math.max(0, Number(inp.value) || 0);
           syncAllInputs(); persistState("판매단가 수정됨"); renderAll();
@@ -2968,8 +3259,17 @@ create policy "Allow write cost_dashboard_state"
         const { summary, productResults, coatingMixDetails, batchCost, batchWeight, tankVolumeM3, coatingCostPerM3, extraYarnDetails, extraYarnTotal, yarnPricePerM } = model;
         document.getElementById("simTotalProfitBadge").innerHTML = `<span class="badge ${summary.totalGrossProfit >= 0 ? "badge-success" : "badge-danger"}" style="font-size:13px; padding:6px 12px;">예상 총이익: ${summary.totalGrossProfit >= 0 ? "+" : ""}${fmt(Math.round(summary.totalGrossProfit / 10000))}만원 (${fmt(summary.totalMarginPct, 2)}%)</span>`;
 
-        document.getElementById("simResultTable").innerHTML = `<thead><tr><th>품목</th><th>원단비</th><th>코팅비</th><th>부자재</th><th>관리비</th><th>제조원가(BEP)</th><th>목표 판매가</th><th>단위손익</th><th>1~9월 예상 총이익</th></tr></thead><tbody>${productResults.map((p) => `
-          <tr><td>${p.id}</td><td class="num">${fmt(p.fabricCost, 1)}</td><td class="num">${fmt(p.coatingCost, 1)}</td><td class="num">${fmt(p.suppliesCost, 1)}</td><td class="num">${fmt(p.overheadPerM2, 1)}</td><td class="num" style="font-weight:700;">${fmt(p.bepPrice, 1)}원</td><td class="num">${fmt(p.sellingPrice, 1)}원</td><td class="num ${p.unitProfit >= 0 ? "text-pos" : "text-neg"}">${p.unitProfit >= 0 ? "+" : ""}${fmt(p.unitProfit, 1)}원</td><td class="num ${p.grossProfit >= 0 ? "text-pos" : "text-neg"}">${p.grossProfit >= 0 ? "+" : ""}${fmt(Math.round(p.grossProfit))}원</td></tr>`).join("")}</tbody>`;
+        if (state.bom && state.bom.supplies) {
+          const coreEl = document.getElementById("simCorePrice");
+          const clearEl = document.getElementById("simClearTapePrice");
+          const colorEl = document.getElementById("simColorTapePrice");
+          if (coreEl && document.activeElement !== coreEl) coreEl.value = state.bom.supplies.corePrice;
+          if (clearEl && document.activeElement !== clearEl) clearEl.value = state.bom.supplies.clearTapePrice;
+          if (colorEl && document.activeElement !== colorEl) colorEl.value = state.bom.supplies.colorTapePrice;
+        }
+
+        document.getElementById("simResultTable").innerHTML = `<thead><tr><th>품목</th><th>원단비</th><th>코팅비</th><th>부자재</th><th>관리비</th><th>제조원가</th><th>판매운반비</th><th>최종원가(BEP)</th><th>목표 판매가</th><th>단위손익</th><th>1~9월 예상 총이익</th></tr></thead><tbody>${productResults.map((p) => `
+          <tr><td>${p.id}</td><td class="num">${fmt(p.fabricCost, 1)}</td><td class="num">${fmt(p.coatingCost, 1)}</td><td class="num">${fmt(p.suppliesCost, 1)}</td><td class="num">${fmt(p.overheadPerM2, 1)}</td><td class="num" style="font-weight:700;">${fmt(p.mfgUnitCost, 1)}원</td><td class="num" style="color:#b45309; font-weight:600;">${fmt(p.freightPerM2, 1)}원</td><td class="num" style="font-weight:800;">${fmt(p.finalUnitCost, 1)}원</td><td class="num">${fmt(p.sellingPrice, 1)}원</td><td class="num ${p.unitProfit >= 0 ? "text-pos" : "text-neg"}">${p.unitProfit >= 0 ? "+" : ""}${fmt(p.unitProfit, 1)}원</td><td class="num ${p.grossProfit >= 0 ? "text-pos" : "text-neg"}">${p.grossProfit >= 0 ? "+" : ""}${fmt(Math.round(p.grossProfit))}원</td></tr>`).join("")}</tbody>`;
 
         document.getElementById("tankCostSubtitle").textContent = `액통 부피 ${fmt(tankVolumeM3, 4)}㎥ · 1회 배합 ${fmt(batchCost)}원 · ㎥당 ${fmt(Math.round(coatingCostPerM3))}원`;
         document.getElementById("coatingBatchTable").innerHTML = `<thead><tr><th>원료명</th><th>규격</th><th>단가(kg)</th><th>배합(kg)</th><th>비중</th><th>금액(원)</th></tr></thead><tbody>${coatingMixDetails.map((m) => `<tr><td>${m.name}</td><td class="text-muted">${m.spec}</td><td class="num">${fmt(m.unitPrice)}</td><td class="num">${fmt(m.batchKg)}</td><td class="num">${fmt((m.batchKg / Math.max(1, batchWeight)) * 100, 1)}%</td><td class="num">${fmt(m.subtotal)}</td></tr>`).join("")}</tbody><tfoot><tr><td>합계</td><td></td><td></td><td class="num">${fmt(batchWeight)}kg</td><td class="num">100.0%</td><td class="num">${fmt(batchCost)}원</td></tr></tfoot>`;
@@ -3544,7 +3844,480 @@ create policy "Allow write cost_dashboard_state"
         updateDraftUiStatus();
       }
 
-      /* ---------------- TAB 6: 원자재 입고현황 ---------------- */
+      /* ---------------- TAB 6: 월별 운반비 & 판매운반비 ---------------- */
+      function syncFreightDraftFromState(force = false) {
+        const ledgers = state.freightLedgers || {};
+        const ledger = ledgers[state.activeFreightMonth];
+        const source = ledger && Array.isArray(ledger.entries) ? ledger.entries : [];
+        if (force || freightDraftMonth !== state.activeFreightMonth) {
+          freightDraft = deepClone(source);
+          freightDraftMonth = state.activeFreightMonth;
+          freightDraftDirty = false;
+        }
+      }
+
+      function confirmLeaveDirtyFreightMonth() {
+        if (!freightDraftDirty) return true;
+        return confirm("저장하지 않은 운반비 입력/수정 내용이 있습니다. 저장하지 않고 다른 월로 이동하시겠습니까?");
+      }
+
+      function getBestCopySourceFreightMonth(targetYm) {
+        const keys = Object.keys(state.freightLedgers || {}).sort();
+        if (!keys.length) return null;
+        const prev = keys.filter((k) => k < targetYm);
+        if (prev.length) return prev[prev.length - 1];
+        if (state.freightLedgers[state.activeFreightMonth]) return state.activeFreightMonth;
+        return keys[keys.length - 1];
+      }
+
+      function getFilteredFreightRows() {
+        const search = (state.freightFilter && state.freightFilter.search) || "";
+        return freightDraft.map((e, idx) => ({ ...e, _idx: idx })).filter((e) => {
+          if (search && !`${e.date} ${e.carrier} ${e.dest} ${e.note}`.toLowerCase().includes(search)) return false;
+          return true;
+        });
+      }
+
+      function updateFreightDraftUiStatus() {
+        const label = `${state.activeFreightMonth} 운반비 저장`;
+        ["saveMonthFreightBtn", "saveMonthFreightBtnBottom"].forEach((id) => {
+          const btn = document.getElementById(id);
+          if (btn && btn.dataset.flashSaved !== "1") btn.textContent = label;
+        });
+        ["freightDraftStatus", "freightDraftStatusBottom"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.className = "draft-status-pill " + (freightDraftDirty ? "dirty" : "saved");
+          el.textContent = freightDraftDirty ? "● 미저장 변경사항 있음 · 저장 버튼을 눌러주세요" : "✓ 저장됨";
+        });
+
+        const totalAmt = freightDraft.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const filtered = getFilteredFreightRows();
+        const filteredAmt = filtered.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const curLedger = (state.freightLedgers || {})[state.activeFreightMonth] || {};
+        const salesFromLedger = Number(salesQtyByMonth[state.activeFreightMonth]) || 0;
+        const effectiveSales = salesFromLedger > 0 ? salesFromLedger : Math.max(0, Number(curLedger.salesM2) || 0);
+
+        const countEl = document.getElementById("freightFootCount");
+        const sumEl = document.getElementById("freightFootSum");
+        const unitEl = document.getElementById("freightFootUnit");
+        if (countEl) countEl.textContent = `조회 합계 (${filtered.length}건 / 전체 ${freightDraft.length}건)`;
+        if (sumEl) sumEl.textContent = `${fmt(filteredAmt)}원`;
+        if (unitEl) {
+          unitEl.textContent = effectiveSales > 0
+            ? `당월 ㎡당 판매운반비: ${fmt(totalAmt / effectiveSales, 1)}원/㎡ (${fmt(effectiveSales)}㎡ 기준)`
+            : "당월 판매량(㎡) 입력 시 ㎡당 단가 자동 계산";
+        }
+      }
+
+      function saveMonthFreight() {
+        if (!state.freightLedgers) state.freightLedgers = {};
+        const ledger = state.freightLedgers[state.activeFreightMonth];
+        if (!ledger) return;
+        const cleaned = freightDraft
+          .map((e) => ({
+            date: String(e.date ?? "").trim(),
+            carrier: String(e.carrier ?? "").trim(),
+            dest: String(e.dest ?? "").trim(),
+            amount: Math.max(0, Number(e.amount) || 0),
+            note: String(e.note ?? "").trim(),
+          }))
+          .filter((e) => e.date || e.carrier || e.dest || e.note || e.amount > 0);
+        ledger.entries = cleaned;
+        freightDraft = deepClone(cleaned);
+        freightDraftMonth = state.activeFreightMonth;
+        freightDraftDirty = false;
+        persistState(`${state.activeFreightMonth} 운반비 저장됨`);
+        pushToCloud(true);
+        renderAll();
+        ["saveMonthFreightBtn", "saveMonthFreightBtnBottom"].forEach((id) => {
+          const btn = document.getElementById(id);
+          if (!btn) return;
+          btn.dataset.flashSaved = "1";
+          btn.textContent = "✓ 저장 완료!";
+          setTimeout(() => {
+            btn.dataset.flashSaved = "0";
+            btn.textContent = `${state.activeFreightMonth} 운반비 저장`;
+          }, 1400);
+        });
+      }
+
+      function appendBlankFreightRows(count) {
+        if (!state.freightLedgers || !state.freightLedgers[state.activeFreightMonth]) return;
+        const startIdx = freightDraft.length;
+        for (let i = 0; i < count; i++) {
+          freightDraft.push({ date: "", carrier: "", dest: "", amount: 0, note: "" });
+        }
+        if (state.freightFilter && state.freightFilter.search) {
+          state.freightFilter.search = "";
+          const sEl = document.getElementById("freightSearchInput");
+          if (sEl) sEl.value = "";
+        }
+        freightDraftDirty = true;
+        renderFreight(window.calculateCostModel(state));
+        const focusEl = document.querySelector(`#freightLedgerTable [data-fdraft-idx="${startIdx}"][data-fdraft-field="date"]`);
+        if (focusEl) focusEl.focus();
+      }
+
+      function buildFreightHandlers() {
+        document.getElementById("freightYearPrevBtn").addEventListener("click", () => {
+          selectedFreightYear -= 1;
+          renderFreight(window.calculateCostModel(state));
+        });
+        document.getElementById("freightYearNextBtn").addEventListener("click", () => {
+          selectedFreightYear += 1;
+          renderFreight(window.calculateCostModel(state));
+        });
+
+        document.getElementById("syncSalesQtyBtn").addEventListener("click", async () => {
+          const btn = document.getElementById("syncSalesQtyBtn");
+          btn.textContent = "불러오는 중...";
+          await fetchSalesVolume();
+          btn.textContent = "매출장 판매량 불러오기";
+          renderAll();
+        });
+
+        document.getElementById("applyCumFreightBtn").addEventListener("click", () => {
+          state.freightMode = "monthly";
+          persistState("누적 판매운반비 원가 반영됨"); renderAll();
+        });
+
+        document.getElementById("startCopyFreightMonthBtn").addEventListener("click", () => {
+          if (!pendingNewFreightMonth) return;
+          const srcYm = getBestCopySourceFreightMonth(pendingNewFreightMonth);
+          const src = srcYm ? (state.freightLedgers[srcYm] || {}) : {};
+          if (!state.freightLedgers) state.freightLedgers = {};
+          state.freightLedgers[pendingNewFreightMonth] = {
+            writtenDate: new Date().toISOString().slice(0, 10),
+            author: src.author || "강민혜 사원",
+            salesM2: salesQtyByMonth[pendingNewFreightMonth] || src.salesM2 || 0,
+            entries: deepClone(src.entries || []),
+          };
+          state.activeFreightMonth = pendingNewFreightMonth;
+          pendingNewFreightMonth = null;
+          freightDraftMonth = null;
+          freightDraftDirty = false;
+          persistState(`${state.activeFreightMonth} 운반비 복사 생성됨`);
+          pushToCloud(true);
+          renderAll();
+        });
+
+        document.getElementById("startEmptyFreightMonthBtn").addEventListener("click", () => {
+          if (!pendingNewFreightMonth) return;
+          if (!state.freightLedgers) state.freightLedgers = {};
+          const cur = state.freightLedgers[state.activeFreightMonth] || {};
+          state.freightLedgers[pendingNewFreightMonth] = {
+            writtenDate: new Date().toISOString().slice(0, 10),
+            author: cur.author || "강민혜 사원",
+            salesM2: salesQtyByMonth[pendingNewFreightMonth] || 0,
+            entries: [],
+          };
+          state.activeFreightMonth = pendingNewFreightMonth;
+          pendingNewFreightMonth = null;
+          if (!state.freightFilter) state.freightFilter = { search: "" };
+          state.freightFilter.search = "";
+          const sEl = document.getElementById("freightSearchInput");
+          if (sEl) sEl.value = "";
+          freightDraft = Array.from({ length: 5 }, () => ({ date: "", carrier: "", dest: "", amount: 0, note: "" }));
+          freightDraftMonth = state.activeFreightMonth;
+          freightDraftDirty = false;
+          persistState(`${state.activeFreightMonth} 운반비 시트 생성됨`);
+          pushToCloud(true);
+          renderAll();
+          const firstCell = document.querySelector('#freightLedgerTable [data-fdraft-idx="0"][data-fdraft-field="date"]');
+          if (firstCell) firstCell.focus();
+        });
+
+        document.getElementById("addFreightRowBtn").addEventListener("click", () => appendBlankFreightRows(1));
+        document.getElementById("addFreight5RowsBtn").addEventListener("click", () => appendBlankFreightRows(5));
+        document.getElementById("addFreightRowBtnBottom").addEventListener("click", () => appendBlankFreightRows(1));
+        document.getElementById("addFreight5RowsBtnBottom").addEventListener("click", () => appendBlankFreightRows(5));
+        document.getElementById("saveMonthFreightBtn").addEventListener("click", saveMonthFreight);
+        document.getElementById("saveMonthFreightBtnBottom").addEventListener("click", saveMonthFreight);
+
+        document.getElementById("monthlySalesM2Input").addEventListener("input", (e) => {
+          if (!state.freightLedgers || !state.freightLedgers[state.activeFreightMonth]) return;
+          state.freightLedgers[state.activeFreightMonth].salesM2 = Math.max(0, Number(e.target.value) || 0);
+          persistState("월 판매량 저장됨"); renderAll();
+        });
+        document.getElementById("freightSheetDateInput").addEventListener("change", (e) => {
+          if (!state.freightLedgers || !state.freightLedgers[state.activeFreightMonth]) return;
+          state.freightLedgers[state.activeFreightMonth].writtenDate = e.target.value;
+          persistState();
+        });
+        document.getElementById("freightSheetAuthorInput").addEventListener("input", (e) => {
+          if (!state.freightLedgers || !state.freightLedgers[state.activeFreightMonth]) return;
+          state.freightLedgers[state.activeFreightMonth].author = e.target.value;
+          persistState();
+        });
+
+        document.getElementById("toggleFreightPasteBtn").addEventListener("click", () => document.getElementById("freightPasteBox").classList.toggle("open"));
+        document.getElementById("cancelFreightPasteBtn").addEventListener("click", () => document.getElementById("freightPasteBox").classList.remove("open"));
+        document.getElementById("applyFreightPasteBtn").addEventListener("click", () => {
+          const text = document.getElementById("freightPasteTextarea").value.trim();
+          if (!text) return;
+          const lines = text.split(/\r?\n/).filter((l) => l.trim());
+          let added = 0;
+          lines.forEach((line) => {
+            const cols = line.includes("\t") ? line.split("\t") : line.split(",");
+            const date = (cols[0] || "").trim();
+            const carrier = (cols[1] || "").trim();
+            const dest = (cols[2] || "").trim();
+            const rawAmt = String(cols[3] || "0").replace(/[^0-9.-]/g, "");
+            const amount = Math.max(0, Number(rawAmt) || 0);
+            const note = (cols[4] || "").trim();
+            if (!carrier && !dest && !amount) return;
+            freightDraft.push({ date, carrier, dest, amount, note });
+            added++;
+          });
+          document.getElementById("freightPasteTextarea").value = "";
+          document.getElementById("freightPasteBox").classList.remove("open");
+          if (added > 0) {
+            freightDraftDirty = true;
+            const badge = document.getElementById("saveStatusBadge");
+            if (badge) badge.textContent = `${added}행 붙여넣기됨 · [이 월 운반비 저장]을 눌러주세요`;
+          }
+          renderFreight(window.calculateCostModel(state));
+        });
+
+        document.getElementById("exportFreightCsvBtn").addEventListener("click", () => {
+          const headers = ["운반일", "운송사", "납품처·현장", "운반비", "비고"];
+          const rows = freightDraft.map((e) => [e.date, e.carrier, e.dest, e.amount, e.note]);
+          const blob = new Blob(["\uFEFF" + [headers, ...rows].map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob), a = document.createElement("a");
+          a.href = url; a.download = `라온이앤지_운반비_${state.activeFreightMonth}.csv`; a.click(); URL.revokeObjectURL(url);
+        });
+
+        document.getElementById("freightSearchInput").addEventListener("input", (e) => {
+          if (!state.freightFilter) state.freightFilter = { search: "" };
+          state.freightFilter.search = e.target.value.trim().toLowerCase();
+          renderFreight(window.calculateCostModel(state));
+        });
+      }
+
+      function renderFreight(model) {
+        if (!state.freightLedgers) state.freightLedgers = {};
+        const ledgers = state.freightLedgers;
+        const months = Object.keys(ledgers).sort();
+        const { freightStats, freightPerM2 } = model;
+
+        if (!months.length) {
+          if (!pendingNewFreightMonth) pendingNewFreightMonth = state.activeFreightMonth || "2026-09";
+        } else if (!ledgers[state.activeFreightMonth]) {
+          state.activeFreightMonth = months[months.length - 1];
+          freightDraftMonth = null;
+          freightDraftDirty = false;
+        }
+        syncFreightDraftFromState(false);
+
+        const curLedger = ledgers[state.activeFreightMonth] || null;
+        const curSalesFromLedger = Number(salesQtyByMonth[state.activeFreightMonth]) || 0;
+        const curEffectiveSales = curSalesFromLedger > 0 ? curSalesFromLedger : (curLedger ? Math.max(0, Number(curLedger.salesM2) || 0) : 0);
+        const curFreightSum = curLedger ? (curLedger.entries || []).reduce((s, e) => s + (Number(e.amount) || 0), 0) : 0;
+
+        document.getElementById("freightKpis").innerHTML = `
+          <div class="kpi-card"><div class="kpi-label"><span>누적 운반비</span><span class="badge badge-info">${freightStats.activeMonthsCount}개월 입력</span></div><div class="kpi-value num">${fmt(freightStats.cumFreight)}원</div><div class="kpi-sub">총 ${fmt(freightStats.cumCount)}건 기록</div></div>
+          <div class="kpi-card"><div class="kpi-label"><span>운반비 산출 기준 판매량</span><span class="badge badge-success">매출장 연동</span></div><div class="kpi-value num">${fmt(freightStats.cumSalesM2)}㎡</div><div class="kpi-sub">매출장 전체 ${salesQtyMonthsCount}개월 (${fmt(salesQtyTotal)}㎡)</div></div>
+          <div class="kpi-card"><div class="kpi-label"><span>적용 ㎡당 판매운반비</span><span class="badge ${state.freightMode === "custom" ? "badge-warning" : "badge-success"}">${state.freightMode === "custom" ? "직접입력" : "운반비 시트"}</span></div><div class="kpi-value num" style="color:#b45309;">${fmt(freightPerM2, 2)}원/㎡</div><div class="kpi-sub">누적 평균 ${fmt(freightStats.cumUnitCost, 2)}원/㎡</div></div>
+          <div class="kpi-card"><div class="kpi-label"><span>${pendingNewFreightMonth ? `${pendingNewFreightMonth} (미작성)` : `${state.activeFreightMonth} 운반비`}</span><span class="badge badge-info">${curEffectiveSales > 0 ? `${fmt(curFreightSum / curEffectiveSales, 1)}원/㎡` : "미집계"}</span></div><div class="kpi-value num">${fmt(curFreightSum)}원</div><div class="kpi-sub">${curEffectiveSales > 0 ? `당월 판매 ${fmt(curEffectiveSales)}㎡` : "판매량 확인 대기"}</div></div>`;
+
+        const statusBar = document.getElementById("salesQtyStatusBar");
+        if (statusBar) {
+          if (salesQtyError) {
+            statusBar.innerHTML = `<span class="text-neg">매출장(ledger_sales) 조회 오류: ${escapeHtml(salesQtyError)}</span> · 수동 판매량 사용 가능`;
+          } else if (salesQtyLoaded && salesQtyMonthsCount > 0) {
+            const activeYm = pendingNewFreightMonth || state.activeFreightMonth;
+            const activeQty = Number(salesQtyByMonth[activeYm]) || 0;
+            statusBar.innerHTML = `매출장(<code>ledger_sales</code> 매출 기준) 연동 완료 · 총 <b>${salesQtyMonthsCount}개월</b>, 누적 판매량 <b class="num">${fmt(salesQtyTotal)}㎡</b>${activeQty > 0 ? ` (${activeYm}: <b class="num text-pos">${fmt(activeQty)}㎡</b> 자동 반영)` : ""}`;
+          } else if (salesQtyLoaded) {
+            statusBar.textContent = "매출장(ledger_sales)에 등록된 판매 내역이 없어 수동 입력 판매량을 사용합니다.";
+          } else {
+            statusBar.textContent = "매출장 판매량 불러오는 중...";
+          }
+        }
+
+        const accTbl = document.getElementById("monthlyFreightAccumTable");
+        accTbl.innerHTML = freightStats.rows.length === 0
+          ? `<tbody><tr><td style="text-align:center; padding:18px;" class="text-muted">아직 등록된 월별 운반비가 없습니다. 아래 달력에서 월을 클릭해 운반비를 입력해 주세요.</td></tr></tbody>`
+          : `<thead><tr><th>월</th><th>건수</th><th>운반비 합계</th><th>판매량(㎡)</th><th>당월 ㎡당 운반비</th><th>누적 운반비</th><th>누적 판매운반비(원/㎡)</th><th>삭제</th></tr></thead><tbody>
+            ${freightStats.rows.map((r) => `
+              <tr style="${!pendingNewFreightMonth && r.ym === state.activeFreightMonth ? "background:#ecfdf5; font-weight:700;" : ""}">
+                <td><button type="button" class="btn" style="padding:2px 8px; font-size:12px;" data-pick-fmonth="${r.ym}">${r.ym}</button></td>
+                <td class="num">${fmt(r.count)}건</td>
+                <td class="num">${fmt(r.totalFreight)}원</td>
+                <td>${r.salesSource === "sales"
+                  ? `<span class="num" style="font-weight:700;">${fmt(r.salesM2)}</span> <span class="badge badge-success" style="font-size:10px;">매출장</span>`
+                  : `<input type="number" class="input-box input-box-sm" style="width:90px;" data-acc-sales="${r.ym}" value="${r.salesM2}" step="100" min="0" />`}</td>
+                <td class="num">${r.salesM2 > 0 ? `${fmt(r.unitCost, 1)}원` : "-"}</td>
+                <td class="num">${fmt(r.cumFreight)}원</td>
+                <td class="num" style="color:#b45309; font-weight:700;">${fmt(r.cumUnitCost, 1)}원</td>
+                <td style="text-align:center;"><button type="button" class="btn btn-danger-ghost" data-del-fmonth="${r.ym}">삭제</button></td>
+              </tr>`).join("")}</tbody>
+            <tfoot><tr><td>누적 계</td><td class="num">${fmt(freightStats.cumCount)}건</td><td class="num">${fmt(freightStats.cumFreight)}원</td><td class="num">${fmt(freightStats.cumSalesM2)}㎡</td><td class="num">-</td><td class="num">${fmt(freightStats.cumFreight)}원</td><td class="num" style="color:#b45309;">${fmt(freightStats.cumUnitCost, 1)}원</td><td></td></tr></tfoot>`;
+
+        accTbl.querySelectorAll("[data-pick-fmonth]").forEach((b) => b.addEventListener("click", () => {
+          const ym = b.dataset.pickFmonth;
+          if (!pendingNewFreightMonth && ym === state.activeFreightMonth) return;
+          if (!confirmLeaveDirtyFreightMonth()) return;
+          pendingNewFreightMonth = null;
+          state.activeFreightMonth = ym;
+          selectedFreightYear = Number(ym.slice(0, 4)) || selectedFreightYear;
+          freightDraftMonth = null;
+          freightDraftDirty = false;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderAll();
+        }));
+        accTbl.querySelectorAll("[data-acc-sales]").forEach((inp) => inp.addEventListener("change", () => {
+          const ym = inp.dataset.accSales;
+          if (!state.freightLedgers[ym]) return;
+          state.freightLedgers[ym].salesM2 = Math.max(0, Number(inp.value) || 0);
+          persistState("월 판매량 수정됨"); renderAll();
+        }));
+        accTbl.querySelectorAll("[data-del-fmonth]").forEach((b) => b.addEventListener("click", () => {
+          const ym = b.dataset.delFmonth;
+          if (!confirm(`${ym} 월 운반비 데이터를 삭제하시겠습니까?`)) return;
+          delete state.freightLedgers[ym];
+          const remaining = Object.keys(state.freightLedgers).sort();
+          if (remaining.length) {
+            pendingNewFreightMonth = null;
+            state.activeFreightMonth = remaining[remaining.length - 1];
+            selectedFreightYear = Number(state.activeFreightMonth.slice(0, 4)) || selectedFreightYear;
+          } else {
+            state.activeFreightMonth = ym;
+            pendingNewFreightMonth = ym;
+          }
+          freightDraftMonth = null;
+          freightDraftDirty = false;
+          persistState(`${ym} 운반비 삭제됨`);
+          pushToCloud(true);
+          renderAll();
+        }));
+
+        // 연도 · 12개월 네비게이션
+        document.getElementById("freightYearLabel").textContent = `${selectedFreightYear}년`;
+        const gridEl = document.getElementById("freightMonthGrid12");
+        gridEl.innerHTML = Array.from({ length: 12 }, (_, idx) => {
+          const m = idx + 1;
+          const ym = `${selectedFreightYear}-${String(m).padStart(2, "0")}`;
+          const mLedger = ledgers[ym];
+          const hasData = !!mLedger;
+          const sumAmt = hasData ? (mLedger.entries || []).reduce((s, e) => s + (Number(e.amount) || 0), 0) : 0;
+          const sQty = Number(salesQtyByMonth[ym]) || 0;
+          const isActive = !pendingNewFreightMonth && ym === state.activeFreightMonth;
+          const isPending = pendingNewFreightMonth === ym;
+          const cls = ["month-pill", hasData ? "has-data" : "", isActive ? "active" : "", isPending ? "pending" : ""].filter(Boolean).join(" ");
+          const statusIcon = isActive ? "편집중" : isPending ? "선택" : hasData ? "✓" : "";
+          const subText = hasData ? `${fmt(Math.round(sumAmt / 10000))}만원` : "+ 작성하기";
+          const salesLine = sQty > 0 ? `<span class="mp-prod">판매 ${fmt(sQty)}㎡</span>` : "";
+          return `<button type="button" class="${cls}" data-fgrid-ym="${ym}"><div class="mp-top"><span>${m}월</span><span style="font-size:10.5px;">${statusIcon}</span></div><span class="mp-sub">${subText}</span>${salesLine}</button>`;
+        }).join("");
+
+        gridEl.querySelectorAll("[data-fgrid-ym]").forEach((btn) => btn.addEventListener("click", () => {
+          const ym = btn.dataset.fgridYm;
+          if (!pendingNewFreightMonth && ym === state.activeFreightMonth) return;
+          if (pendingNewFreightMonth === ym) return;
+          if (!confirmLeaveDirtyFreightMonth()) return;
+          if (state.freightLedgers[ym]) {
+            pendingNewFreightMonth = null;
+            state.activeFreightMonth = ym;
+            freightDraftMonth = null;
+            freightDraftDirty = false;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            renderAll();
+          } else {
+            pendingNewFreightMonth = ym;
+            renderFreight(window.calculateCostModel(state));
+          }
+        }));
+
+        const newBox = document.getElementById("newFreightMonthBox");
+        const sheetWrap = document.getElementById("activeFreightSheetWrap");
+        const salesCtrl = document.getElementById("monthlySalesControls");
+        if (pendingNewFreightMonth || !curLedger) {
+          const targetYm = pendingNewFreightMonth || state.activeFreightMonth || "2026-09";
+          newBox.classList.add("open");
+          sheetWrap.style.display = "none";
+          salesCtrl.style.display = "none";
+          const copySrc = getBestCopySourceFreightMonth(targetYm);
+          const copyBtn = document.getElementById("startCopyFreightMonthBtn");
+          if (copySrc) {
+            copyBtn.style.display = "";
+            copyBtn.textContent = `${copySrc} 내역 복사해서 작성 시작`;
+          } else {
+            copyBtn.style.display = "none";
+          }
+          const pSales = Number(salesQtyByMonth[targetYm]) || 0;
+          document.getElementById("newFreightMonthTitle").textContent = `${targetYm} 운반비 시트가 아직 작성되지 않았습니다`;
+          document.getElementById("newFreightMonthSub").textContent = pSales > 0
+            ? `매출장 판매량(${fmt(pSales)}㎡)이 이미 연동되어 있습니다. 빈 시트(5행)로 운반비를 바로 입력해 보세요.`
+            : "빈 시트(5행)로 바로 운반비를 입력하고 저장할 수 있습니다.";
+          return;
+        }
+
+        newBox.classList.remove("open");
+        sheetWrap.style.display = "block";
+        salesCtrl.style.display = "flex";
+
+        const salesInp = document.getElementById("monthlySalesM2Input");
+        const salesBadge = document.getElementById("monthlySalesSourceBadge");
+        salesInp.value = curEffectiveSales;
+        salesInp.disabled = curSalesFromLedger > 0;
+        if (salesBadge) {
+          salesBadge.textContent = curSalesFromLedger > 0 ? "매출장 연동" : "수동 입력";
+          salesBadge.className = "badge " + (curSalesFromLedger > 0 ? "badge-success" : "badge-info");
+        }
+
+        document.getElementById("freightSheetMonthTitle").textContent = state.activeFreightMonth;
+        document.getElementById("freightSheetDateInput").value = curLedger.writtenDate || "";
+        document.getElementById("freightSheetAuthorInput").value = curLedger.author || "";
+
+        const indexed = getFilteredFreightRows();
+        const tbl = document.getElementById("freightLedgerTable");
+        tbl.innerHTML = `<thead><tr><th style="width:42px;">No</th><th style="width:116px;">운반일</th><th style="width:160px;">운송사</th><th>납품처 · 현장</th><th style="width:136px;">운반비 (원)</th><th>비고</th><th style="width:68px;">삭제</th></tr></thead>
+          <tbody>
+            ${indexed.length === 0 ? `<tr><td colspan="7" style="text-align:center; padding:18px;" class="text-muted">입력된 운반비 내역이 없습니다. 상단/하단의 [+ 행 추가] 버튼을 눌러 작성해 주세요.</td></tr>` : indexed.map((e, rowNo) => `
+              <tr>
+                <td style="text-align:center;" class="num text-muted">${rowNo + 1}</td>
+                <td><input type="text" class="excel-cell-input" style="text-align:center;" data-fdraft-idx="${e._idx}" data-fdraft-field="date" value="${escapeHtml(e.date)}" placeholder="YYYY-MM-DD" /></td>
+                <td><input type="text" class="excel-cell-input" style="font-weight:600;" data-fdraft-idx="${e._idx}" data-fdraft-field="carrier" value="${escapeHtml(e.carrier)}" placeholder="운송사" /></td>
+                <td><input type="text" class="excel-cell-input" data-fdraft-idx="${e._idx}" data-fdraft-field="dest" value="${escapeHtml(e.dest)}" placeholder="납품처 또는 현장명" /></td>
+                <td><input type="number" class="excel-cell-input excel-cell-num" data-fdraft-idx="${e._idx}" data-fdraft-field="amount" value="${e.amount === 0 && !e.carrier && !e.dest ? "" : e.amount}" placeholder="0" step="1000" min="0" /></td>
+                <td><input type="text" class="excel-cell-input" data-fdraft-idx="${e._idx}" data-fdraft-field="note" value="${escapeHtml(e.note)}" placeholder="품목·차량 등 비고" /></td>
+                <td style="text-align:center;"><button type="button" class="btn btn-danger-ghost" data-fdraft-del="${e._idx}">삭제</button></td>
+              </tr>`).join("")}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" id="freightFootCount"></td>
+              <td class="num" id="freightFootSum"></td>
+              <td colspan="2" id="freightFootUnit" style="text-align:left; font-weight:700; color:#b45309;"></td>
+            </tr>
+          </tfoot>`;
+
+        tbl.querySelectorAll("[data-fdraft-idx]").forEach((inp) => inp.addEventListener("input", () => {
+          const idx = Number(inp.dataset.fdraftIdx);
+          const field = inp.dataset.fdraftField;
+          const row = freightDraft[idx];
+          if (!row) return;
+          row[field] = field === "amount" ? Math.max(0, Number(inp.value) || 0) : inp.value;
+          freightDraftDirty = true;
+          updateFreightDraftUiStatus();
+        }));
+
+        tbl.querySelectorAll("[data-fdraft-del]").forEach((btn) => btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.fdraftDel);
+          const row = freightDraft[idx];
+          if (!row) return;
+          if ((row.carrier || row.dest || (Number(row.amount) || 0) > 0) && !confirm(`'${row.dest || row.carrier || "미입력"}' (${fmt(row.amount || 0)}원) 항목을 삭제하시겠습니까?`)) return;
+          freightDraft.splice(idx, 1);
+          freightDraftDirty = true;
+          renderFreight(window.calculateCostModel(state));
+        }));
+
+        updateFreightDraftUiStatus();
+      }
+
+      /* ---------------- TAB 7: 원자재 입고현황 ---------------- */
       function renderMaterials() {
         const list = Array.isArray(state.materialReceipts) ? state.materialReceipts : [];
         const months = [...new Set(list.map((r) => String(r.date || "").slice(0, 7)).filter((m) => /^\d{4}-\d{2}$/.test(m)))].sort();
@@ -3708,11 +4481,11 @@ create policy "Allow write cost_dashboard_state"
 
       function exportCsv() {
         const model = window.calculateCostModel(state);
-        const headers = ["품목", "원단비", "코팅비", "부자재", "관리비", "총원가", "판매단가", "단위이익", "이익률(%)", "판매수량", "매출액", "매출원가", "매출총이익"];
-        const rows = model.productResults.map((p) => [p.id, p.fabricCost.toFixed(2), p.coatingCost.toFixed(2), p.suppliesCost.toFixed(2), p.overheadPerM2.toFixed(2), p.totalUnitCost.toFixed(2), p.sellingPrice.toFixed(2), p.unitProfit.toFixed(2), p.unitMarginPct.toFixed(2), p.salesQty, Math.round(p.simRevenue), Math.round(p.cogs), Math.round(p.grossProfit)]);
+        const headers = ["품목", "원단비", "코팅비", "부자재", "관리비", "제조원가", "판매운반비", "최종원가", "판매단가", "단위이익", "이익률(%)", "판매수량", "매출액", "총원가", "매출총이익"];
+        const rows = model.productResults.map((p) => [p.id, p.fabricCost.toFixed(2), p.coatingCost.toFixed(2), p.suppliesCost.toFixed(2), p.overheadPerM2.toFixed(2), p.mfgUnitCost.toFixed(2), p.freightPerM2.toFixed(2), p.finalUnitCost.toFixed(2), p.sellingPrice.toFixed(2), p.unitProfit.toFixed(2), p.unitMarginPct.toFixed(2), p.salesQty, Math.round(p.simRevenue), Math.round(p.cogs), Math.round(p.grossProfit)]);
         const blob = new Blob(["\uFEFF" + [headers, ...rows].map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob), a = document.createElement("a");
-        a.href = url; a.download = `라온이앤지_원가분석_${state.fabricMode}_${state.overheadMode}.csv`; a.click(); URL.revokeObjectURL(url);
+        a.href = url; a.download = `라온이앤지_지오그리드_원가분석_${state.fabricMode}_${state.overheadMode}.csv`; a.click(); URL.revokeObjectURL(url);
       }
 
       init();
