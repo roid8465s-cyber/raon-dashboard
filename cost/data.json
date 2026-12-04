@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-04T04:31:07.464Z",
+  "updatedAt": "2026-12-04T04:31:15.667Z",
   "fabricMode": "excel",
   "overheadMode": "y2026",
   "customOverheadPerM2": 430,
@@ -833,7 +833,7 @@
         {
           "day": "16/22",
           "vendor": "LGU+",
-          "amount": 55330,
+          "amount": 55080,
           "account": "통신비(판)",
           "note": "인터넷전화 / 기업",
           "excluded": false
