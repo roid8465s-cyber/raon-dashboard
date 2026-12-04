@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-04T04:29:18.618Z",
+  "updatedAt": "2026-12-04T04:29:28.303Z",
   "fabricMode": "excel",
   "overheadMode": "y2026",
   "customOverheadPerM2": 430,
@@ -681,7 +681,7 @@
         {
           "day": "10",
           "vendor": "국세",
-          "amount": 2575240,
+          "amount": 3126620,
           "account": "세금과공과(제품)",
           "note": "",
           "excluded": false
