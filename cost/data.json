@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-04T04:30:36.609Z",
+  "updatedAt": "2026-12-04T04:30:47.165Z",
   "fabricMode": "excel",
   "overheadMode": "y2026",
   "customOverheadPerM2": 430,
@@ -769,7 +769,7 @@
         {
           "day": "10",
           "vendor": "두안2",
-          "amount": 2082500,
+          "amount": 2064560,
           "account": "급여(제품)",
           "note": "",
           "excluded": false
@@ -777,7 +777,7 @@
         {
           "day": "10",
           "vendor": "티엔탄",
-          "amount": 2175560,
+          "amount": 2076590,
           "account": "급여(제품)",
           "note": "",
           "excluded": false
