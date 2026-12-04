@@ -2,7 +2,13 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="라온 원가산출" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" id="pwaManifestLink" href="#" />
   <title>제품 원가 산출 대시보드 · ㈜라온이앤지</title>
   <style>
     :root {
@@ -55,7 +61,7 @@
     }
 
     .portal-nav-inner {
-      max-width: 1280px;
+      max-width: 1340px;
       margin: 0 auto;
       padding: 10px 20px;
       display: flex;
@@ -65,76 +71,37 @@
       gap: 12px;
     }
 
-    .portal-nav-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .portal-nav-left { display: flex; align-items: center; gap: 12px; }
 
     .portal-home-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: #1e293b;
-      color: #f8fafc;
-      text-decoration: none;
-      padding: 7px 12px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      border: 1px solid #334155;
-      transition: background 0.15s;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: #1e293b; color: #f8fafc; text-decoration: none;
+      padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 700;
+      border: 1px solid #334155; transition: background 0.15s;
     }
-
     .portal-home-btn:hover { background: #334155; }
 
-    .portal-brand-sub {
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.9px;
-      color: #94a3b8;
-    }
-
-    .portal-nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .portal-brand-sub { font-size: 11.5px; font-weight: 700; letter-spacing: 0.9px; color: #94a3b8; }
+    .portal-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     .portal-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 13px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #cbd5e1;
-      text-decoration: none;
-      transition: background 0.15s, color 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      color: #cbd5e1; text-decoration: none; transition: background 0.15s, color 0.15s;
     }
-
     .portal-link:hover { background: #1e293b; color: #fff; }
-
-    .portal-link.active {
-      background: #ffffff;
-      color: #0f172a;
-      font-weight: 700;
-      box-shadow: var(--shadow-sm);
-    }
+    .portal-link.active { background: #ffffff; color: #0f172a; font-weight: 700; box-shadow: var(--shadow-sm); }
 
     /* ================= Main Container ================= */
     .main-wrap {
-      max-width: 1280px;
+      max-width: 1340px;
       margin: 0 auto;
-      padding: 20px 20px 48px;
+      padding: 20px 20px 56px;
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
 
-    /* MOD-02 Header Banner Card */
     .module-header-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -148,120 +115,54 @@
       gap: 14px;
     }
 
-    .module-eyebrow {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--emerald);
-      margin-bottom: 2px;
-    }
+    .module-eyebrow { font-size: 12px; font-weight: 700; color: var(--emerald); margin-bottom: 2px; }
+    .module-header-card h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; }
+    .module-header-card p { font-size: 13px; color: var(--text-subtle); margin-top: 2px; }
 
-    .module-header-card h1 {
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: -0.4px;
-    }
-
-    .module-header-card p {
-      font-size: 13px;
-      color: var(--text-subtle);
-      margin-top: 2px;
-    }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     .control-pill {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
+      display: flex; align-items: center; gap: 7px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px; font-size: 12px;
     }
-
     .control-pill label { color: var(--text-muted); font-weight: 700; }
 
     .segmented {
-      display: inline-flex;
-      background: #e2e8f0;
-      padding: 2px;
-      border-radius: 999px;
-      gap: 2px;
+      display: inline-flex; flex-wrap: wrap; background: #e2e8f0; padding: 2px; border-radius: 999px; gap: 2px;
     }
-
     .segmented button {
-      border: none;
-      background: transparent;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.15s;
+      border: none; background: transparent; padding: 4px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.15s;
     }
-
     .segmented button.active {
-      background: #ffffff;
-      color: var(--emerald-dark);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      background: #ffffff; color: var(--emerald-dark); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      padding: 7px 12px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
     }
-
     .btn:hover { background: var(--surface-alt); border-color: #94a3b8; }
-
-    .btn-dark {
-      background: #0f172a;
-      color: #fff;
-      border-color: #0f172a;
-    }
+    .btn-emerald { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+    .btn-emerald:hover { background: var(--emerald-dark); border-color: var(--emerald-dark); }
+    .btn-dark { background: #0f172a; color: #fff; border-color: #0f172a; }
     .btn-dark:hover { background: #1e293b; border-color: #1e293b; }
+    .btn-danger-ghost { background: transparent; color: var(--danger); border-color: #fecaca; padding: 4px 8px; font-size: 11.5px; }
+    .btn-danger-ghost:hover { background: var(--danger-soft); }
 
-    /* Sub-Tabs inside Cost Module */
+    /* Sub-Tabs */
     .subtabs {
-      display: flex;
-      gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 6px;
-      overflow-x: auto;
-      box-shadow: var(--shadow-sm);
+      display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 6px; overflow-x: auto; box-shadow: var(--shadow-sm);
     }
-
     .tab-btn {
-      border: none;
-      background: transparent;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-subtle);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s;
+      border: none; background: transparent; padding: 8px 14px; border-radius: 8px;
+      font-size: 13px; font-weight: 700; color: var(--text-subtle); cursor: pointer;
+      white-space: nowrap; transition: all 0.15s;
     }
-
     .tab-btn:hover { color: var(--text); background: var(--surface-alt); }
     .tab-btn.active { background: var(--emerald); color: #fff; }
 
@@ -273,83 +174,36 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    .save-status {
+      font-size: 11.5px; font-weight: 600; color: var(--emerald);
+      background: var(--emerald-soft); border: 1px solid #a7f3d0;
+      padding: 4px 10px; border-radius: 999px;
+    }
+
     /* Audit Banner */
     .audit-banner {
-      background: var(--warning-soft);
-      border: 1px solid #fcd34d;
-      border-radius: 12px;
-      padding: 11px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12.5px;
+      background: var(--warning-soft); border: 1px solid #fcd34d; border-radius: 12px;
+      padding: 11px 16px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px; font-size: 12.5px;
     }
     .audit-banner strong { color: #92400e; }
     .audit-banner span { color: #78350f; }
 
-    .audit-drawer {
-      background: var(--surface);
-      border: 1px solid #fcd34d;
-      border-radius: 12px;
-      padding: 16px 18px;
-      display: none;
-    }
+    .audit-drawer { background: var(--surface); border: 1px solid #fcd34d; border-radius: 12px; padding: 16px 18px; display: none; }
     .audit-drawer.open { display: block; }
-    .audit-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .audit-item {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--warning);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-    }
+    .audit-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-top: 10px; }
+    .audit-item { background: var(--surface-alt); border: 1px solid var(--border); border-left: 3px solid var(--warning); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; }
     .audit-item h4 { font-size: 13px; margin-bottom: 4px; }
     .audit-item p { color: var(--text-muted); line-height: 1.45; }
 
     /* KPI Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .kpi-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
-
-    .kpi-value { font-size: 23px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow-sm); }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-subtle); display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .kpi-value { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
     .kpi-sub { font-size: 12px; color: var(--text-muted); }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-success { background: var(--emerald-soft); color: var(--emerald); }
     .badge-danger  { background: var(--danger-soft);  color: var(--danger); }
     .badge-warning { background: var(--warning-soft); color: var(--warning); }
@@ -359,81 +213,69 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .grid-sidebar { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px; }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow-sm); }
+    .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
     .card-title { font-size: 15px; font-weight: 700; }
     .card-subtitle { font-size: 12px; color: var(--text-subtle); }
 
     /* Tables */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-      white-space: nowrap;
-    }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
     th:first-child, td:first-child { text-align: left; font-weight: 700; }
-    thead th {
-      background: var(--surface-alt);
-      color: var(--text-muted);
-      font-weight: 700;
-      font-size: 12px;
-      border-top: 1px solid var(--border);
-    }
+    thead th { background: var(--surface-alt); color: var(--text-muted); font-weight: 700; font-size: 12px; border-top: 1px solid var(--border); }
     tbody tr:hover { background: #f8fafc; }
-    tfoot td {
-      font-weight: 800;
-      background: #f1f5f9;
-      border-top: 2px solid var(--border-strong);
+    tfoot td { font-weight: 800; background: #f1f5f9; border-top: 2px solid var(--border-strong); }
+
+    /* Excel-style Spreadsheet Table */
+    .excel-table th, .excel-table td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 6px;
     }
+    .excel-table thead th {
+      background: #e2e8f0;
+      color: #1e293b;
+      text-align: center !important;
+      font-size: 12px;
+      padding: 7px 6px;
+    }
+    .excel-cell-input {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 5px 6px;
+      font-size: 12.5px;
+      border-radius: 4px;
+      font-family: inherit;
+    }
+    .excel-cell-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15);
+    }
+    .excel-cell-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .excel-row-excluded { background: #fffbeb !important; color: #78350f; }
+    .excel-row-excluded .excel-cell-input { color: #92400e; text-decoration: line-through; }
 
     .text-pos { color: var(--emerald); font-weight: 700; }
     .text-neg { color: var(--danger); font-weight: 700; }
     .text-muted { color: var(--text-subtle); }
 
-    /* Simulator Inputs */
+    /* Inputs */
     .sim-group { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px dashed var(--border); }
     .sim-group:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
     .sim-group-title { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 9px; }
 
-    .input-row {
-      display: grid;
-      grid-template-columns: 1fr 104px;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 7px;
-      font-size: 12.5px;
-    }
+    .input-row { display: grid; grid-template-columns: 1fr 104px; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 12.5px; }
     .input-row label { font-weight: 500; }
     .input-row small { color: var(--text-subtle); display: block; font-size: 11px; }
 
     .input-box {
-      width: 100%;
-      padding: 5px 8px;
-      border: 1px solid var(--border-strong);
-      border-radius: 7px;
-      text-align: right;
-      font-size: 12.5px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      background: #fff;
+      width: 100%; padding: 5px 8px; border: 1px solid var(--border-strong); border-radius: 7px;
+      text-align: right; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; background: #fff;
     }
+    .input-box-sm { width: 76px; padding: 4px 6px; font-size: 12px; }
     .input-box:focus { outline: 2px solid rgba(5, 150, 105, 0.25); border-color: var(--emerald); }
 
     .range-wrap { margin-bottom: 10px; }
@@ -441,27 +283,10 @@
     .range-wrap input[type="range"] { width: 100%; accent-color: var(--emerald); }
 
     /* Scenario Cards */
-    .scenario-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 12px;
-    }
-
-    .scenario-card {
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 13px;
-      background: var(--surface);
-      cursor: pointer;
-      transition: all 0.15s;
-      text-align: left;
-    }
+    .scenario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
+    .scenario-card { border: 1.5px solid var(--border); border-radius: 14px; padding: 13px; background: var(--surface); cursor: pointer; transition: all 0.15s; text-align: left; }
     .scenario-card:hover { border-color: #6ee7b7; transform: translateY(-1px); }
-    .scenario-card.active {
-      border-color: var(--emerald);
-      background: var(--emerald-soft);
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
-    }
+    .scenario-card.active { border-color: var(--emerald); background: var(--emerald-soft); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1); }
     .scenario-card h4 { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
     .scenario-card p { font-size: 11.5px; color: var(--text-subtle); margin-bottom: 8px; }
     .scenario-stat { display: flex; justify-content: space-between; font-size: 12px; margin-top: 3px; }
@@ -473,29 +298,33 @@
     .svg-chart { width: 100%; height: auto; display: block; }
 
     .chart-tooltip {
-      position: fixed;
-      z-index: 100;
-      pointer-events: none;
-      background: rgba(15, 23, 42, 0.95);
-      color: #fff;
-      padding: 8px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      line-height: 1.45;
-      box-shadow: var(--shadow-md);
-      display: none;
-      max-width: 260px;
+      position: fixed; z-index: 100; pointer-events: none;
+      background: rgba(15, 23, 42, 0.95); color: #fff; padding: 8px 11px;
+      border-radius: 8px; font-size: 12px; line-height: 1.45; box-shadow: var(--shadow-md); display: none; max-width: 260px;
     }
 
     .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-    .search-input, .select-input {
-      padding: 6px 10px;
-      border: 1px solid var(--border-strong);
-      border-radius: 7px;
-      font-size: 12.5px;
-      background: #fff;
+    .search-input, .select-input { padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 7px; font-size: 12.5px; background: #fff; }
+    .search-input { min-width: 200px; }
+
+    .month-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--emerald-soft); border: 1px solid #a7f3d0; border-radius: 12px; padding: 12px 16px;
     }
-    .search-input { min-width: 220px; }
+
+    .excel-meta-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: #f8fafc; border: 1px solid var(--border-strong); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 12.5px;
+    }
+
+    .paste-box {
+      display: none; background: #f8fafc; border: 1px dashed var(--emerald); border-radius: 10px; padding: 12px; margin-bottom: 12px;
+    }
+    .paste-box.open { display: block; }
+    .paste-box textarea {
+      width: 100%; height: 110px; padding: 8px; border: 1px solid var(--border-strong); border-radius: 6px;
+      font-family: monospace; font-size: 12px; margin: 8px 0;
+    }
 
     @media (max-width: 1080px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -503,7 +332,9 @@
     }
     @media (max-width: 640px) {
       .kpi-grid { grid-template-columns: 1fr; }
-      .main-wrap { padding: 14px; }
+      .main-wrap { padding: 12px; }
+      .portal-nav-inner { padding: 8px 12px; }
+      .module-header-card { padding: 14px; }
     }
   </style>
 </head>
@@ -540,13 +371,14 @@
     <!-- MOD-02 헤더 카드 -->
     <section class="module-header-card">
       <div>
-        <div class="module-eyebrow">MOD-02 · 그리드 원가 및 손익 분석 시뮬레이터</div>
+        <div class="module-eyebrow">MOD-02 · 그리드 원가·BOM·월별 관리비 누적 시뮬레이터</div>
         <h1>제품 원가 산출 대시보드 (6T · 8T · 10T · 15T · 20T)</h1>
-        <p>원사·PVC 코팅 배합·부자재·고정관리비를 반영해 품목별 제조원가, 손익분기점(BEP), 가동률 시나리오를 분석합니다.</p>
+        <p>BOM 수정 및 엑셀 양식 기반 월관리비 누적 입력(적금·이자비 자동 제외)을 통해 제조원가와 손익분기점(BEP)을 실시간 산출합니다.</p>
       </div>
 
       <div class="header-actions">
-        <div class="control-pill" title="엑셀 현행 수식과 누락된 부가원사·로스 보정 수식을 즉시 비교합니다">
+        <span class="save-status" id="saveStatusBadge">자동 저장됨</span>
+        <div class="control-pill" title="엑셀 현행 수식과 누락된 부가원사·로스 보정 수식을 비교합니다">
           <label>원단비</label>
           <div class="segmented" id="fabricModeSwitch">
             <button type="button" data-mode="excel" class="active">엑셀 현행</button>
@@ -559,23 +391,27 @@
           <div class="segmented" id="overheadModeSwitch">
             <button type="button" data-mode="y2026" class="active">2026 (512.9원)</button>
             <button type="button" data-mode="y2025">2025 (430.0원)</button>
+            <button type="button" data-mode="monthly" id="monthlyOhModeBtn">월누적 (367.0원)</button>
             <button type="button" data-mode="custom">직접</button>
           </div>
           <input type="number" class="input-box" id="topbarCustomOverhead" value="430" step="10" style="width:72px; display:none;" title="직접입력 ㎡당 관리비(원)" />
         </div>
 
+        <button type="button" class="btn" id="exportJsonBtn" title="다른 기기/모바일로 데이터 옮기기">백업(JSON)</button>
+        <button type="button" class="btn" id="importJsonBtn" title="백업 파일 불러오기">복원</button>
+        <input type="file" id="importJsonFile" accept="application/json" style="display:none;" />
         <button type="button" class="btn" id="resetBtn">초기화</button>
         <button type="button" class="btn btn-dark" id="exportCsvBtn">원가표 CSV</button>
       </div>
     </section>
 
-    <!-- 서브 탭 -->
+    <!-- 서브 탭 (5개) -->
     <div class="subtabs" id="navTabs">
       <button type="button" class="tab-btn active" data-tab="overview">1. 경영 요약 & 손익 현황</button>
-      <button type="button" class="tab-btn" data-tab="simulator">2. 원가 엔진 & 단가 시뮬레이터</button>
-      <button type="button" class="tab-btn" data-tab="capacity">3. 가동률·인원 시나리오 분석</button>
-      <button type="button" class="tab-btn" data-tab="expenses">4. 월별 관리비 입력·지출 감사</button>
-      <button type="button" class="tab-btn" data-tab="monthly">5. BOM 수정·제품 믹스</button>
+      <button type="button" class="tab-btn" data-tab="simulator">2. 단가 시뮬레이터</button>
+      <button type="button" class="tab-btn" data-tab="bom">3. BOM 수정 (원단·코팅·부자재)</button>
+      <button type="button" class="tab-btn" data-tab="capacity">4. 가동률·인원 시나리오</button>
+      <button type="button" class="tab-btn" data-tab="expenses">5. 월별관리비 입력 & 누적 (적금·이자 제외)</button>
     </div>
 
     <!-- 엑셀 검증 배너 -->
@@ -594,15 +430,15 @@
       </div>
       <div class="audit-list">
         <div class="audit-item"><h4>1. 원단비 부가원사 누락 (-98.00원/㎡)</h4><p>위사(66.10)·변부(17.14)·역금사(9.73)·버림사(5.04)가 상단 요약표에 미합산됨. 상단 <b>[누락 보정]</b> 스위치로 비교 가능.</p></div>
-        <div class="audit-item"><h4>2. 10T·15T·20T 로스(10%) 누락</h4><p>6T·8T만 경사×1.1이 적용되었고 10T·15T·20T는 로스 미적용 상태.</p></div>
+        <div class="audit-item"><h4>2. 10T·15T·20T 로스(10%) 누락</h4><p>6T·8T만 경사×1.1 적용되었고 10T·15T·20T는 로스 미적용 상태. <b>[3. BOM 수정]</b> 탭에서 품목별 개별 변경 가능.</p></div>
         <div class="audit-item"><h4>3. 15T·20T 코팅비 추정치</h4><p>6T(5호기)·8T(4호기)·10T(1호기)는 실측 기반, 15T·20T는 10T 단가에 +100원/+250원 가산 추정.</p></div>
         <div class="audit-item"><h4>4. 손익표 헤더 오기</h4><p>하단 1~9월 손익표 컬럼명이 <code>관리비(2025)</code>로 표기되어 있으나 실제 값은 2026년 <code>512.94원/㎡</code>임.</p></div>
         <div class="audit-item"><h4>5. 하단 '총이익율' 정의</h4><p>재고·매출표 총이익율은 품목 매출 대비가 아닌 전체 매출(20.73억) 대비 기여율 합산(1.23%) 기준.</p></div>
-        <div class="audit-item"><h4>6. 9월 관리비 차액 (124,360원)</h4><p>거래처 합계(79,172,017) vs 분류표(79,296,377) 차액 = 미지급금(136,700) 추가 - 예수금(12,340) 누락. 적금(950만)·대출원금(500만) 혼재.</p></div>
+        <div class="audit-item"><h4>6. 9월 관리비 차액 & 제외항목</h4><p>거래처 합계(79,172,017) vs 분류표(79,296,377) 차액 = 124,360원. 5번 탭에서는 요청하신 대로 <b>정기적금·이자비용·대출원금</b>을 원가 산입에서 자동 제외합니다.</p></div>
       </div>
     </section>
 
-    <!-- ================= TAB 1 ================= -->
+    <!-- ================= TAB 1: 경영 요약 ================= -->
     <section class="tab-panel active" id="tab-overview">
       <div class="kpi-grid" id="overviewKpis"></div>
 
@@ -656,7 +492,7 @@
       </div>
     </section>
 
-    <!-- ================= TAB 2 ================= -->
+    <!-- ================= TAB 2: 단가 시뮬레이터 ================= -->
     <section class="tab-panel" id="tab-simulator">
       <div class="grid-sidebar">
         <aside class="card">
@@ -724,7 +560,7 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <div class="card-title">PVC 코팅액 1회 배합 (657kg)</div>
+                  <div class="card-title">PVC 코팅액 1회 배합 산출</div>
                   <div class="card-subtitle" id="tankCostSubtitle"></div>
                 </div>
               </div>
@@ -744,7 +580,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">원단 1㎡당 세부 원사 구성 (폭 2m 기준)</div>
+                <div class="card-title">원단 1㎡당 세부 원사 구성</div>
                 <div class="card-subtitle">경사 + 공통 부가원사 4종 (합계 <span id="extraYarnTotalSpan" class="num"></span>원/㎡)</div>
               </div>
             </div>
@@ -754,7 +590,71 @@
       </div>
     </section>
 
-    <!-- ================= TAB 3 ================= -->
+    <!-- ================= TAB 3: BOM 수정 ================= -->
+    <section class="tab-panel" id="tab-bom">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">1. 원단 BOM · 원사 규격 & 품목별 경사 소요량 수정</div>
+            <div class="card-subtitle">원단 폭(m), 원사 콘당 중량·길이, 품목별 경사 가닥수×배수 수정 시 원단비가 즉시 재계산되고 브라우저에 자동 저장됩니다.</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label style="font-size:12.5px; font-weight:700;">원단 폭 (m):</label>
+            <input type="number" class="input-box input-box-sm" id="bomFabricWidth" value="2" step="0.1" min="0.5" />
+            <button type="button" class="btn" id="resetBomBtn">BOM 원본 복구</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div>
+            <h4 style="font-size:13px; margin-bottom:8px; color:var(--text-muted);">원사 규격 BOM (1콘 기준)</h4>
+            <div class="table-wrap"><table id="bomYarnSpecTable"></table></div>
+          </div>
+          <div>
+            <h4 style="font-size:13px; margin-bottom:8px; color:var(--text-muted);">공통 부가원사 BOM (위사·변부·역금사·버림사)</h4>
+            <div class="table-wrap"><table id="bomExtraYarnTable"></table></div>
+          </div>
+        </div>
+
+        <h4 style="font-size:13px; margin-bottom:8px; color:var(--text-muted);">품목별 경사(4000D) 및 로스 적용 BOM</h4>
+        <div class="table-wrap"><table id="bomProductWarpTable"></table></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">2. PVC 코팅액 배합 BOM & 액통 규격</div>
+              <div class="card-subtitle">원료별 1회 배합 투입량(kg) 및 액통 크기(지름·높이 mm) 수정</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px; background:var(--surface-alt); padding:10px 12px; border-radius:10px; border:1px solid var(--border); font-size:12.5px; align-items:center;">
+            <span>액통 지름(mm): <input type="number" class="input-box input-box-sm" id="bomTankDia" step="10" /></span>
+            <span>높이(mm): <input type="number" class="input-box input-box-sm" id="bomTankHeight" step="1" /></span>
+            <span>산출 부피: <strong class="num" id="bomTankVolLabel"></strong> ㎥</span>
+          </div>
+          <div class="table-wrap"><table id="bomCoatingMixTable"></table></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">3. 품목별 코팅 소모량 & 부자재 BOM</div>
+              <div class="card-subtitle">코팅액 소모(㎥/㎡·가산원가) 및 지관·포장지·테이프·둘레 수정</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px; background:var(--surface-alt); padding:10px 12px; border-radius:10px; border:1px solid var(--border); font-size:12.5px; align-items:center;">
+            <span>1롤 면적(㎡): <input type="number" class="input-box input-box-sm" id="bomRollArea" step="10" /></span>
+            <span>지관(원): <input type="number" class="input-box input-box-sm" id="bomCorePrice" step="10" /></span>
+            <span>투명테이프: <input type="number" class="input-box input-box-sm" id="bomClearTape" step="10" /></span>
+            <span>유색테이프: <input type="number" class="input-box input-box-sm" id="bomColorTape" step="10" /></span>
+          </div>
+          <div class="table-wrap"><table id="bomProductSuppliesTable"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: 가동률·인원 시나리오 ================= -->
     <section class="tab-panel" id="tab-capacity">
       <div class="scenario-grid" id="scenarioCards"></div>
 
@@ -790,7 +690,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title">생산량에 따른 ㎡당 관리비 하락 & 6T 흑자 전환점</div>
-                <div class="card-subtitle">6T 판매단가(1,370.3원) 기준 손익분기 생산량 표시</div>
+                <div class="card-subtitle">6T 판매단가 기준 손익분기 생산량 표시</div>
               </div>
             </div>
             <div id="overheadCurveChart"></div>
@@ -809,69 +709,131 @@
       </div>
     </section>
 
-    <!-- ================= TAB 4 ================= -->
+    <!-- ================= TAB 5: 월별관리비 입력 & 누적 ================= -->
     <section class="tab-panel" id="tab-expenses">
+      <!-- 누적 KPI -->
       <div class="kpi-grid" id="expenseKpis"></div>
 
+      <!-- 누적 월별 비교 테이블 + 차트 -->
       <div class="grid-2">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">2026년 9월 지출 분류 비중</div>
-              <div class="card-subtitle">원가성 고정경비 vs 비원가성 현금유출(적금 · 대출원금)</div>
+              <div class="card-title">월별 관리비 누적 현황표 (적금 · 이자비 · 원금 자동 제외)</div>
+              <div class="card-subtitle">입력한 모든 월 데이터가 자동 누적되어 누적 평균 ㎡당 관리비를 산출합니다.</div>
             </div>
+            <button type="button" class="btn btn-emerald" id="applyCumOhBtn">누적 평균 관리비 원가에 반영</button>
           </div>
-          <div id="expenseDonutChart"></div>
+          <div class="table-wrap"><table id="monthlyAccumTable"></table></div>
         </div>
 
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">2025년 vs 2026년(1~9월) 고정관리비 비교</div>
-              <div class="card-subtitle">원가 산입 기준 관리비 및 ㎡당 단가 변화</div>
+              <div class="card-title" id="donutTitle">선택 월 계정과목별 지출 비중</div>
+              <div class="card-subtitle">적금·이자비용·대출원금은 회색(제외)으로 분리 표시됩니다.</div>
             </div>
           </div>
-          <div class="table-wrap"><table id="overheadCompareTable"></table></div>
+          <div id="expenseDonutChart"></div>
         </div>
       </div>
 
+      <!-- 월 선택 및 엑셀 양식 시트 -->
       <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">2026년 9월 관리비 거래처별 상세 원장</div>
-            <div class="card-subtitle">작성일: 2026-10-19 · 작성자: 강민혜 사원</div>
+        <div class="month-bar" style="margin-bottom:14px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <label style="font-size:13px; font-weight:800; color:#065f46;">편집할 월:</label>
+            <select class="select-input" id="monthSelect" style="font-weight:700;"></select>
+            <input type="month" class="select-input" id="newMonthPicker" value="2026-10" />
+            <button type="button" class="btn" id="copyMonthBtn">+ 전월 양식 복사해 새 월 추가</button>
+            <button type="button" class="btn" id="emptyMonthBtn">+ 빈 시트로 새 월 추가</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <label style="font-size:12.5px; font-weight:700; color:#065f46;">월 생산량(㎡):</label>
+            <input type="number" class="input-box" id="monthlyProdM2Input" style="width:110px;" step="1000" min="1" />
+            <button type="button" class="btn" id="presetProd168Btn">168,000㎡</button>
           </div>
         </div>
+
+        <!-- 엑셀 시트 상단 메타 정보 (작성일 / 작성자 / 법인명) -->
+        <div class="excel-meta-bar">
+          <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+            <span><strong>㈜라온이앤지</strong> · <span id="sheetMonthTitle"></span> 관리비 내역</span>
+            <span>작성일: <input type="date" class="select-input" id="sheetDateInput" style="padding:3px 7px;" /></span>
+            <span>작성자: <input type="text" class="select-input" id="sheetAuthorInput" style="width:110px; padding:3px 7px;" placeholder="예: 강민혜 사원" /></span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn" id="togglePasteBtn">엑셀 복사·붙여넣기 일괄입력</button>
+            <button type="button" class="btn btn-emerald" id="addExcelRowBtn">+ 행 추가</button>
+            <button type="button" class="btn" id="exportMonthCsvBtn">이 월 엑셀(CSV) 저장</button>
+            <button type="button" class="btn" id="resetMonthExpBtn">9월 원본 복구</button>
+          </div>
+        </div>
+
+        <!-- 엑셀 붙여넣기 박스 -->
+        <div class="paste-box" id="excelPasteBox">
+          <div style="font-size:12.5px; font-weight:700; color:var(--text);">엑셀에서 <code>납부일 / 거래처 / 금액 / 계정과목 / 비고</code> 열을 드래그 복사(Ctrl+C)한 뒤 아래에 붙여넣고 [행 일괄 추가]를 누르세요. (적금·이자비는 자동 제외 체크됩니다)</div>
+          <textarea id="excelPasteTextarea" placeholder="예)&#10;5	한국전력공사	5797490	전력비(제)	10월 전기세&#10;3	정기적금	2000000	정기예.적금	적금 (자동 제외)&#10;20	하나은행대출이자	1263153	이자비용	대출이자 (자동 제외)"></textarea>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn" id="cancelPasteBtn">닫기</button>
+            <button type="button" class="btn btn-emerald" id="applyPasteBtn">행 일괄 추가</button>
+          </div>
+        </div>
+
         <div class="filter-bar">
           <input type="text" class="search-input" id="expSearchInput" placeholder="거래처, 계정과목, 비고 검색..." />
-          <select class="select-input" id="expCategorySelect"><option value="ALL">전체 분류</option></select>
           <select class="select-input" id="expTypeSelect">
-            <option value="ALL">원가성 + 비원가성 전체</option>
-            <option value="COST">원가성 경비만 보기</option>
-            <option value="NON_COST">비원가성(적금·원금상환)만 보기</option>
+            <option value="ALL">전체 행 보기 (포함 + 제외)</option>
+            <option value="COST">원가 산입 항목만 보기</option>
+            <option value="EXCLUDED">제외 항목(적금·이자비·원금)만 보기</option>
           </select>
+          <span style="font-size:12px; color:var(--text-subtle);">※ 계정과목이나 거래처에 <b>적금·예금·이자·차입금·원금</b>이 들어가면 자동으로 원가에서 제외됩니다(체크박스로 개별 조정 가능).</span>
         </div>
-        <div class="table-wrap"><table id="expenseLedgerTable"></table></div>
-      </div>
-      <div class="card"><div class="card-header"><div><div class="card-title">월별 관리비·생산량 입력</div><div class="card-subtitle">입력한 월별 자료는 이 브라우저에 저장되며 제조경비·판관비·이자비용을 구분합니다.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="monthlyCsvBtn">월별 자료 CSV</button><button class="btn" id="costBackupBtn">BOM·월관리비 백업</button><label class="btn" for="costRestoreFile">백업 복원</label><input id="costRestoreFile" type="file" accept="application/json,.json" style="display:none"></div></div>
-        <div class="grid-2"><div class="sim-group"><div class="input-row"><label>대상 월</label><input type="month" class="input-box" id="monthlyMonth" required></div><div class="input-row"><label>매출장 생산량 (㎡)</label><input type="text" class="input-box" id="monthlyArea" readonly placeholder="매출장에서 불러오세요"></div><button class="btn btn-dark" type="button" id="syncProductionBtn">매출장 생산량 불러오기</button><div id="productionSyncStatus" class="card-subtitle" style="margin-top:8px">매출장 정품 생산량을 월별 합산합니다. 기존 지출 입력은 유지됩니다.</div></div>
-          <div><div class="input-row"><label>비용 항목</label><input class="input-box" id="monthlyName" placeholder="전력비, 생산직 급여"></div><div class="input-row"><label>구분</label><select class="select-input" id="monthlyClass"><option value="manufacturing">제조경비</option><option value="sga">판관비</option><option value="interest">영업외비용·이자</option></select></div><div class="input-row"><label>비용 성격</label><select class="select-input" id="monthlyBehavior"><option value="fixed">고정비</option><option value="semi">준변동비 (50%)</option><option value="variable">변동비</option></select></div><div class="input-row"><label>금액 (원)</label><input type="number" min="0" class="input-box" id="monthlyAmount"></div><button class="btn" type="button" id="monthlyCostAddBtn">월별 비용 추가</button></div>
-        </div><div class="kpi-grid" style="margin-top:12px"><div class="kpi-card"><div class="kpi-label">2025 기준</div><div class="kpi-value">430.00원/㎡</div></div><div class="kpi-card"><div class="kpi-label">2026 기준</div><div class="kpi-value">512.94원/㎡</div></div><div class="kpi-card"><div class="kpi-label">변동</div><div class="kpi-value text-neg">+19.3%</div></div><div class="kpi-card"><div class="kpi-label">입력 월 수</div><div class="kpi-value" id="monthlyCount">0</div></div></div>
-      </div>
-      <div class="card"><div class="card-header"><div><div class="card-title">월별 생산량과 ㎡당 비용 흐름</div><div class="card-subtitle">관리비 기준선과 월별 실적을 함께 비교합니다. 실제 월별 수치를 입력하면 추이가 표시됩니다.</div></div></div><div id="monthlyTrendChart"></div><div class="table-wrap"><table id="quarterlySummaryTable"></table></div><div class="table-wrap" style="margin-top:12px"><table id="monthlyExpenseTable"></table></div><div class="card" style="margin-top:14px;background:var(--primary-soft)"><div class="card-header"><div><div class="card-title">기준월 제조경비 · 가동률 시나리오</div><div class="card-subtitle">고정 제조경비는 유지하고 변동분은 생산량에 비례시킵니다. 준변동비는 50% 변동으로 계산합니다.</div></div><select class="select-input" id="monthlyUtilBase"></select><input class="input-box" id="monthlyUtilCapacity" type="number" min="0" value="100000" title="월 최대 생산능력(㎡)" style="width:140px"></div><div class="table-wrap"><table id="monthlyUtilTable"></table></div></div></div>
-    </section>
 
-    <section class="tab-panel" id="tab-monthly">
-      <div class="card"><div class="card-header"><div><div class="card-title">품목 BOM 수정 · 배합 1회 기준 및 부자재</div><div class="card-subtitle">15T·20T는 실측 자료를 입력하기 전까지 추정 상태로 표시됩니다. 액통 1회 배합으로 생산 가능한 면적을 입력하면 ㎡당 사용량으로 환산합니다.</div></div></div><div class="card-subtitle" style="margin:0 0 12px;padding:12px;background:var(--primary-soft);border-radius:8px">기준: 액통 1회 배합량 0.536㎥ ÷ 배합 1회 생산 가능 면적(㎡) = ㎡당 소비량. 생산 가능 면적을 입력하면 ㎡당 사용량(L)이 자동 환산되어 원가에 반영됩니다.</div><div class="table-wrap"><table id="bomTable"></table></div><button class="btn btn-dark" id="saveBomBtn" type="button" style="margin-top:12px">BOM 저장 및 원가 반영</button></div>
-      <div class="card"><div class="card-header"><div><div class="card-title">목표 마진·제품 믹스</div><div class="card-subtitle">목표 마진율에서 권장 판매가를 역산하고, 품목별 판매 비중을 바꿔 가중 손익을 비교합니다. 단위는 원/㎡입니다.</div></div></div><div class="table-wrap"><table id="mixTable"></table></div><div id="mixSummary" style="margin-top:12px"></div></div>
+        <!-- 엑셀 스타일 직접 편집 테이블 -->
+        <div class="table-wrap">
+          <table class="excel-table" id="expenseLedgerTable"></table>
+        </div>
+      </div>
     </section>
   </main>
 
   <div class="chart-tooltip" id="chartTooltip"></div>
 
   <script>
+    /* ================= 0. PWA 동적 Manifest (모바일 앱 설치 지원) ================= */
+    (function setupPwaManifest() {
+      try {
+        const iconSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%230f172a'/><text x='96' y='112' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='56' fill='%2310b981'>RAON</text></svg>`;
+        const iconUrl = "data:image/svg+xml," + iconSvg;
+        const manifest = {
+          name: "㈜라온이앤지 제품 원가 산출",
+          short_name: "라온 원가",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#f1f5f9",
+          theme_color: "#0f172a",
+          icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }],
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.getElementById("pwaManifestLink");
+        if (link) link.href = URL.createObjectURL(blob);
+      } catch (e) {}
+    })();
+
     /* ================= 1. 기준 데이터 및 원가 산출 엔진 ================= */
-    window.RAON_DATA = {
+    const STORAGE_KEY = "RAON_COST_DASHBOARD_STATE_V3";
+
+    // 적금, 이자비, 대출원금 자동 제외 판별
+    function isAutoExcludedExpense(vendor, account, category) {
+      const text = `${vendor || ""} ${account || ""} ${category || ""}`;
+      return /적금|예\.적금|이자|차입금|대출원금/.test(text);
+    }
+
+    window.RAON_BASELINE = {
+      fabricWidthM: 2,
+      tankDiaMm: 1200,
+      tankHeightMm: 473,
       yarns: {
         "4000D": { name: "PET 원사 4000D", coneKg: 12, coneM: 25000, priceKg: 2550 },
         "5000D": { name: "PET 원사 5000D", coneKg: 12, coneM: 25000, priceKg: 2550 },
@@ -892,7 +854,6 @@
         { key: "pigment",     name: "색소",     spec: "DWP BLACK 7019", batchKg: 7,   priceKg: 6400, old1: 5400, old2: 6400 },
         { key: "plasticizer", name: "가소제",   spec: "GL500",          batchKg: 200, priceKg: 2500, old1: 2320, old2: 2970 },
       ],
-      tankVolumeM3: 0.6 * 0.6 * 0.473 * 3.14,
       coatingLines: [
         { line: "1호기", product: "10T", inputM3: 0.17556,   prodM2: 536.36, note: "15cm (10T 기준)" },
         { line: "2호기", product: "8T",  inputM3: 0.17556,   prodM2: 483.02, note: "15cm" },
@@ -903,7 +864,6 @@
         { line: "7호기", product: "6T",  inputM3: 0.2135925, prodM2: 830.18, note: "" },
       ],
       supplies: { rollAreaM2: 100, corePrice: 1620, clearTapePrice: 400, colorTapePrice: 530, tapeLengthM: 40 },
-      defaultLoss: { yarnLossPct: 10, coatingLossPct: 5 },
       overheadBenchmarks: {
         y2025: { overheadCost: 628423702, prodSalary: 296372595, retirementDeposit: 27960300, savings: 0, totalIncluded: 952756597, productionM2: 2215700, unitCost: 430.00252606399783 },
         y2026: { overheadCost: 448973850, prodSalary: 183191660, retirementDeposit: 9730500, savings: 103500000, totalIncluded: 641896010, productionM2: 1251400, unitCost: 512.94231260987692 },
@@ -924,87 +884,137 @@
         { key: "staff_equip", name: "인원·설비 조정",    desc: "가동률 100% · 생산 204만㎡ · 5명", maxCapM2: 2040000, targetProdM2: 2040000, expectedSalesM2: 2000000, headcount: 5, laborCost: 246600000, otherFixedCost: 598631800, excelProfit: 158852159.20 },
       ],
       septExpenses: [
-        { day: "3", vendor: "정기적금", amount: 2000000, account: "정기예.적금", category: "정기적금", isCost: false, note: "두안,친 퇴직금 적금 / 기업 8/12회차" },
-        { day: "5", vendor: "이노프린팅", amount: 165000, account: "지급수수료(판)", category: "지급수수료", isCost: true, note: "기업" },
-        { day: "5", vendor: "식대", amount: 2487100, account: "복리후생비(제품)", category: "식대", isCost: true, note: "이가네식당" },
-        { day: "5", vendor: "한국전력공사", amount: 5797490, account: "전력비(제)", category: "전기요금", isCost: true, note: "9월 전기세" },
-        { day: "5", vendor: "문자수수료", amount: 800, account: "지급수수료(판)", category: "지급수수료", isCost: true, note: "하나은행 문자수수료" },
-        { day: "9/24", vendor: "정기적금", amount: 2500000, account: "정기예.적금", category: "정기적금", isCost: false, note: "4/12회차 / 기업" },
-        { day: "9/24", vendor: "정기적금", amount: 2500000, account: "정기예.적금", category: "정기적금", isCost: false, note: "4/12회차 / 기업" },
-        { day: "9/24", vendor: "정기적금", amount: 2500000, account: "정기예.적금", category: "정기적금", isCost: false, note: "3/12회차 / 기업" },
-        { day: "10", vendor: "국세", amount: 2575240, account: "세금과공과(제품)", category: "급여(세금/보험)", isCost: true, note: "" },
-        { day: "10", vendor: "지방소득세", amount: 257490, account: "세금과공과(제품)", category: "급여(세금/보험)", isCost: true, note: "" },
-        { day: "10", vendor: "건강보험료외", amount: 8303840, account: "복리후생비(제품)", category: "급여(세금/보험)", isCost: true, note: "기업" },
-        { day: "10", vendor: "국민건강보험", amount: 12340, account: "예수금", category: "예수금(분류누락)", isCost: true, note: "삼미기사님 산재보험료 (하단 분류표 누락)" },
-        { day: "10", vendor: "대표이사", amount: 8282960, account: "임원급여(판)", category: "급여", isCost: true, note: "8월급여" },
-        { day: "10", vendor: "방예진", amount: 6692470, account: "직원급여(판)", category: "급여", isCost: true, note: "" },
-        { day: "10", vendor: "강민혜", amount: 3331830, account: "직원급여(판)", category: "급여", isCost: true, note: "" },
-        { day: "10", vendor: "두안", amount: 2211030, account: "급여(제품)", category: "급여", isCost: true, note: "" },
-        { day: "10", vendor: "반남", amount: 2346600, account: "급여(제품)", category: "급여", isCost: true, note: "" },
-        { day: "10", vendor: "친", amount: 2211530, account: "급여(제품)", category: "급여", isCost: true, note: "" },
-        { day: "10", vendor: "융", amount: 2342220, account: "급여(제품)", category: "급여", isCost: true, note: "" },
-        { day: "10", vendor: "두안2", amount: 2082500, account: "급여(제품)", category: "급여", isCost: true, note: "" },
-        { day: "10", vendor: "티엔탄", amount: 2175560, account: "급여(제품)", category: "급여", isCost: true, note: "" },
-        { day: "10", vendor: "반홍", amount: 2144530, account: "급여(제품)", category: "급여", isCost: true, note: "" },
-        { day: "10", vendor: "쭝", amount: 2296220, account: "급여(제품)", category: "급여", isCost: true, note: "" },
-        { day: "15", vendor: "하나카드-4168", amount: 453034, account: "접대비-카드(판)", category: "카드대", isCost: true, note: "대표이사-사용자지정카드" },
-        { day: "15", vendor: "더존", amount: 154000, account: "지급수수료(판)", category: "지급수수료", isCost: true, note: "위하고 이용료 / 기업" },
-        { day: "15", vendor: "퇴직연금", amount: 316000, account: "퇴직급여", category: "퇴직연금", isCost: true, note: "대표이사,강민혜 / 기업" },
-        { day: "15", vendor: "퇴직연금", amount: 591667, account: "퇴직급여", category: "퇴직연금", isCost: true, note: "방예진 / 하나" },
-        { day: "16/22", vendor: "LGU+", amount: 55330, account: "통신비(판)", category: "통신비", isCost: true, note: "인터넷전화 / 기업" },
-        { day: "16/22", vendor: "LGU+", amount: 38650, account: "통신비(판)", category: "통신비", isCost: true, note: "8209.5670 요금 / 기업" },
-        { day: "16/22", vendor: "SK", amount: 11000, account: "통신비(판)", category: "통신비", isCost: true, note: "무선카드단말기 / 기업" },
-        { day: "20/23", vendor: "하나은행대출이자", amount: 199886, account: "이자비용", category: "이자비용", isCost: true, note: "하나은행(신보-5천)" },
-        { day: "20/23", vendor: "하나은행대출이자", amount: 1263153, account: "이자비용", category: "이자비용", isCost: true, note: "하나은행 5/12회차" },
-        { day: "20/23", vendor: "하나은행대출이자", amount: 1544707, account: "이자비용", category: "이자비용", isCost: true, note: "하나은행(토지매입) 5/12회차" },
-        { day: "20/23", vendor: "하나은행대출원금", amount: 1000000, account: "장기차입금", category: "장기차입금", isCost: false, note: "하나은행 5/12회차" },
-        { day: "20/23", vendor: "하나은행대출원금", amount: 4000000, account: "장기차입금", category: "장기차입금", isCost: false, note: "하나은행(토지매입) 5/12회차" },
-        { day: "25", vendor: "하나카드-9055", amount: 2039060, account: "카드(판)", category: "카드대", isCost: true, note: "방예진" },
-        { day: "25", vendor: "하이패스-5907", amount: 68400, account: "카드(판)", category: "카드대", isCost: true, note: "대표이사" },
-        { day: "25", vendor: "하이패스-1958", amount: 28000, account: "카드(판)", category: "카드대", isCost: true, note: "방예진" },
-        { day: "25", vendor: "세무회계 터", amount: 660000, account: "지급수수료(판)", category: "지급수수료", isCost: true, note: "기업" },
-        { day: "27", vendor: "출국만기보험", amount: 190800, account: "퇴직보험예치금", category: "퇴직보험예치금", isCost: true, note: "반남" },
-        { day: "27", vendor: "출국만기보험", amount: 190800, account: "퇴직보험예치금", category: "퇴직보험예치금", isCost: true, note: "융" },
-        { day: "27", vendor: "출국만기보험", amount: 173900, account: "퇴직보험예치금", category: "퇴직보험예치금", isCost: true, note: "두안2" },
-        { day: "27", vendor: "출국만기보험", amount: 179000, account: "퇴직보험예치금", category: "퇴직보험예치금", isCost: true, note: "티엔탄" },
-        { day: "27", vendor: "출국만기보험", amount: 173900, account: "퇴직보험예치금", category: "퇴직보험예치금", isCost: true, note: "홍" },
-        { day: "27", vendor: "출국만기보험", amount: 173900, account: "퇴직보험예치금", category: "퇴직보험예치금", isCost: true, note: "친" },
-        { day: "27", vendor: "KDDI", amount: 16500, account: "지급수수료(판)", category: "지급수수료", isCost: true, note: "IOT 통신료" },
-        { day: "27", vendor: "KTHCN", amount: 66000, account: "지급수수료(판)", category: "지급수수료", isCost: true, note: "CCTV 이용료 / 기업" },
-        { day: "27", vendor: "청호나이스", amount: 136700, account: "복리후생비(제품)", category: "복리후생비", isCost: true, note: "정수기렌탈" },
-        { day: "말일", vendor: "상하수도요금", amount: 76880, account: "수도광열비(제품)", category: "수도요금", isCost: true, note: "" },
-        { day: "말일", vendor: "대흥전력", amount: 154000, account: "지급수수료(제품)", category: "지급수수료", isCost: true, note: "전기안전대행료" },
+        { day: "3", vendor: "정기적금", amount: 2000000, account: "정기예.적금", note: "두안,친 퇴직금 적금 / 기업 8/12회차", excluded: true },
+        { day: "5", vendor: "이노프린팅", amount: 165000, account: "지급수수료(판)", note: "기업", excluded: false },
+        { day: "5", vendor: "식대", amount: 2487100, account: "복리후생비(제품)", note: "이가네식당", excluded: false },
+        { day: "5", vendor: "한국전력공사", amount: 5797490, account: "전력비(제)", note: "9월 전기세", excluded: false },
+        { day: "5", vendor: "문자수수료", amount: 800, account: "지급수수료(판)", note: "하나은행 문자수수료", excluded: false },
+        { day: "9/24", vendor: "정기적금", amount: 2500000, account: "정기예.적금", note: "4/12회차 / 기업", excluded: true },
+        { day: "9/24", vendor: "정기적금", amount: 2500000, account: "정기예.적금", note: "4/12회차 / 기업", excluded: true },
+        { day: "9/24", vendor: "정기적금", amount: 2500000, account: "정기예.적금", note: "3/12회차 / 기업", excluded: true },
+        { day: "10", vendor: "국세", amount: 2575240, account: "세금과공과(제품)", note: "", excluded: false },
+        { day: "10", vendor: "지방소득세", amount: 257490, account: "세금과공과(제품)", note: "", excluded: false },
+        { day: "10", vendor: "건강보험료외", amount: 8303840, account: "복리후생비(제품)", note: "기업", excluded: false },
+        { day: "10", vendor: "국민건강보험", amount: 12340, account: "예수금", note: "삼미기사님 산재보험료", excluded: false },
+        { day: "10", vendor: "대표이사", amount: 8282960, account: "임원급여(판)", note: "8월급여", excluded: false },
+        { day: "10", vendor: "방예진", amount: 6692470, account: "직원급여(판)", note: "", excluded: false },
+        { day: "10", vendor: "강민혜", amount: 3331830, account: "직원급여(판)", note: "", excluded: false },
+        { day: "10", vendor: "두안", amount: 2211030, account: "급여(제품)", note: "", excluded: false },
+        { day: "10", vendor: "반남", amount: 2346600, account: "급여(제품)", note: "", excluded: false },
+        { day: "10", vendor: "친", amount: 2211530, account: "급여(제품)", note: "", excluded: false },
+        { day: "10", vendor: "융", amount: 2342220, account: "급여(제품)", note: "", excluded: false },
+        { day: "10", vendor: "두안2", amount: 2082500, account: "급여(제품)", note: "", excluded: false },
+        { day: "10", vendor: "티엔탄", amount: 2175560, account: "급여(제품)", note: "", excluded: false },
+        { day: "10", vendor: "반홍", amount: 2144530, account: "급여(제품)", note: "", excluded: false },
+        { day: "10", vendor: "쭝", amount: 2296220, account: "급여(제품)", note: "", excluded: false },
+        { day: "15", vendor: "하나카드-4168", amount: 453034, account: "접대비-카드(판)", note: "대표이사-사용자지정카드", excluded: false },
+        { day: "15", vendor: "더존", amount: 154000, account: "지급수수료(판)", note: "위하고 이용료 / 기업", excluded: false },
+        { day: "15", vendor: "퇴직연금", amount: 316000, account: "퇴직급여", note: "대표이사,강민혜 / 기업", excluded: false },
+        { day: "15", vendor: "퇴직연금", amount: 591667, account: "퇴직급여", note: "방예진 / 하나", excluded: false },
+        { day: "16/22", vendor: "LGU+", amount: 55330, account: "통신비(판)", note: "인터넷전화 / 기업", excluded: false },
+        { day: "16/22", vendor: "LGU+", amount: 38650, account: "통신비(판)", note: "8209.5670 요금 / 기업", excluded: false },
+        { day: "16/22", vendor: "SK", amount: 11000, account: "통신비(판)", note: "무선카드단말기 / 기업", excluded: false },
+        { day: "20/23", vendor: "하나은행대출이자", amount: 199886, account: "이자비용", note: "하나은행(신보-5천)", excluded: true },
+        { day: "20/23", vendor: "하나은행대출이자", amount: 1263153, account: "이자비용", note: "하나은행 5/12회차", excluded: true },
+        { day: "20/23", vendor: "하나은행대출이자", amount: 1544707, account: "이자비용", note: "하나은행(토지매입) 5/12회차", excluded: true },
+        { day: "20/23", vendor: "하나은행대출원금", amount: 1000000, account: "장기차입금", note: "하나은행 5/12회차", excluded: true },
+        { day: "20/23", vendor: "하나은행대출원금", amount: 4000000, account: "장기차입금", note: "하나은행(토지매입) 5/12회차", excluded: true },
+        { day: "25", vendor: "하나카드-9055", amount: 2039060, account: "카드(판)", note: "방예진", excluded: false },
+        { day: "25", vendor: "하이패스-5907", amount: 68400, account: "카드(판)", note: "대표이사", excluded: false },
+        { day: "25", vendor: "하이패스-1958", amount: 28000, account: "카드(판)", note: "방예진", excluded: false },
+        { day: "25", vendor: "세무회계 터", amount: 660000, account: "지급수수료(판)", note: "기업", excluded: false },
+        { day: "27", vendor: "출국만기보험", amount: 190800, account: "퇴직보험예치금", note: "반남", excluded: false },
+        { day: "27", vendor: "출국만기보험", amount: 190800, account: "퇴직보험예치금", note: "융", excluded: false },
+        { day: "27", vendor: "출국만기보험", amount: 173900, account: "퇴직보험예치금", note: "두안2", excluded: false },
+        { day: "27", vendor: "출국만기보험", amount: 179000, account: "퇴직보험예치금", note: "티엔탄", excluded: false },
+        { day: "27", vendor: "출국만기보험", amount: 173900, account: "퇴직보험예치금", note: "홍", excluded: false },
+        { day: "27", vendor: "출국만기보험", amount: 173900, account: "퇴직보험예치금", note: "친", excluded: false },
+        { day: "27", vendor: "KDDI", amount: 16500, account: "지급수수료(판)", note: "IOT 통신료", excluded: false },
+        { day: "27", vendor: "KTHCN", amount: 66000, account: "지급수수료(판)", note: "CCTV 이용료 / 기업", excluded: false },
+        { day: "27", vendor: "청호나이스", amount: 136700, account: "복리후생비(제품)", note: "정수기렌탈", excluded: false },
+        { day: "말일", vendor: "상하수도요금", amount: 76880, account: "수도광열비(제품)", note: "", excluded: false },
+        { day: "말일", vendor: "대흥전력", amount: 154000, account: "지급수수료(제품)", note: "전기안전대행료", excluded: false },
       ],
     };
 
+    const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
+
+    function getCumulativeMonthlyStats(state) {
+      const months = Object.keys(state.monthlyLedgers).sort();
+      let cumIncluded = 0, cumExcluded = 0, cumTotal = 0, cumProdM2 = 0;
+      const rows = months.map((ym) => {
+        const m = state.monthlyLedgers[ym];
+        let total = 0, excluded = 0, included = 0;
+        (m.expenses || []).forEach((e) => {
+          const amt = Number(e.amount) || 0;
+          total += amt;
+          if (e.excluded) excluded += amt;
+          else included += amt;
+        });
+        const prod = Math.max(1, Number(m.prodM2) || 1);
+        cumTotal += total;
+        cumExcluded += excluded;
+        cumIncluded += included;
+        cumProdM2 += prod;
+        return {
+          ym,
+          total,
+          excluded,
+          included,
+          prodM2: prod,
+          unitCost: included / prod,
+          cumIncluded,
+          cumProdM2,
+          cumUnitCost: cumIncluded / cumProdM2,
+        };
+      });
+      return {
+        rows,
+        cumTotal,
+        cumExcluded,
+        cumIncluded,
+        cumProdM2,
+        cumUnitCost: cumProdM2 > 0 ? cumIncluded / cumProdM2 : 0,
+      };
+    }
+
     window.calculateCostModel = function (state) {
-      const data = window.RAON_DATA;
+      const bom = state.bom;
+      const base = window.RAON_BASELINE;
+
       const yarnPricePerM = {};
-      Object.keys(state.yarnPrices).forEach((k) => {
-        const spec = data.yarns[k];
-        yarnPricePerM[k] = (spec.coneKg * state.yarnPrices[k]) / spec.coneM;
+      Object.keys(bom.yarns).forEach((k) => {
+        const spec = bom.yarns[k];
+        yarnPricePerM[k] = spec.coneM > 0 ? (spec.coneKg * state.yarnPrices[k]) / spec.coneM : 0;
       });
 
-      const extraYarnDetails = Object.keys(data.extraYarnUsage).map((key) => {
-        const item = data.extraYarnUsage[key];
-        const mPerM2 = (item.ends * item.mult) / 2;
-        return { key, label: item.label, yarnKey: item.yarnKey, mPerM2, cost: yarnPricePerM[item.yarnKey] * mPerM2 };
+      const widthM = Math.max(0.1, Number(bom.fabricWidthM) || 2);
+      const extraYarnDetails = Object.keys(bom.extraYarnUsage).map((key) => {
+        const item = bom.extraYarnUsage[key];
+        const mPerM2 = (item.ends * item.mult) / widthM;
+        return { key, label: item.label, yarnKey: item.yarnKey, ends: item.ends, mult: item.mult, mPerM2, cost: (yarnPricePerM[item.yarnKey] || 0) * mPerM2 };
       });
       const extraYarnTotal = extraYarnDetails.reduce((s, d) => s + d.cost, 0);
 
+      const rM = (bom.tankDiaMm || 1200) / 2000;
+      const hM = (bom.tankHeightMm || 473) / 1000;
+      const tankVolumeM3 = rM * rM * hM * 3.14;
+
       let batchCost = 0, batchWeight = 0;
-      const coatingMixDetails = data.coatingMaterials.map((mat) => {
+      const coatingMixDetails = bom.coatingMaterials.map((mat) => {
         const unitPrice = state.coatingPrices[mat.key];
         const subtotal = unitPrice * mat.batchKg;
         batchCost += subtotal;
         batchWeight += mat.batchKg;
         return { ...mat, unitPrice, subtotal };
       });
-      const coatingCostPerM3 = batchCost / data.tankVolumeM3;
+      const coatingCostPerM3 = tankVolumeM3 > 0 ? batchCost / tankVolumeM3 : 0;
 
+      const cumStats = getCumulativeMonthlyStats(state);
       const overheadPerM2 =
-        state.overheadMode === "y2025" ? data.overheadBenchmarks.y2025.unitCost :
-        state.overheadMode === "y2026" ? data.overheadBenchmarks.y2026.unitCost :
+        state.overheadMode === "y2025" ? base.overheadBenchmarks.y2025.unitCost :
+        state.overheadMode === "y2026" ? base.overheadBenchmarks.y2026.unitCost :
+        state.overheadMode === "monthly" ? cumStats.cumUnitCost :
         state.customOverheadPerM2;
 
       const yarnLossMult = 1 + state.yarnLossPct / 100;
@@ -1012,22 +1022,22 @@
 
       let totalSalesQty = 0, totalProdQty = 0, totalBeginQty = 0, totalEndQty = 0, totalRevenue = 0, totalCogs = 0;
 
-      const productResults = data.products.map((prod) => {
-        const bom = state.bomOverrides?.[prod.id] || {};
-        const warpEnds = Number(bom.warpEnds ?? prod.warpEnds);
-        const coatingMeasure = Number(bom.coatingMeasure ?? prod.coatingMeasuredM3PerM2);
-        const warpCost = yarnPricePerM["4000D"] * ((warpEnds * prod.warpMult) / 2);
+      const productResults = bom.products.map((prod) => {
+        const warpLen = (prod.warpEnds * prod.warpMult) / widthM;
+        const warpCost = (yarnPricePerM["4000D"] || 0) * warpLen;
         const fabricCost = state.fabricMode === "excel"
           ? (prod.excelYarnLossApplied ? warpCost * yarnLossMult : warpCost)
           : (warpCost + extraYarnTotal) * yarnLossMult;
 
-        const coatingCost = (coatingMeasure * coatingCostPerM3 + Number(bom.coatingOffset ?? prod.coatingOffsetWon)) * coatingLossMult;
+        const coatingCost = (prod.coatingMeasuredM3PerM2 * coatingCostPerM3 + prod.coatingOffsetWon) * coatingLossMult;
 
-        const coreCost = state.corePrice / data.supplies.rollAreaM2;
-        const wrapCost = state.wrapPrices[prod.id] / data.supplies.rollAreaM2;
-        const clearTapeCost = ((2.1 + 4.273885350318471 * prod.circumference) * (state.clearTapePrice / data.supplies.tapeLengthM)) / data.supplies.rollAreaM2;
-        const colorTapeCost = ((4.5 * prod.circumference) * (state.colorTapePrice / data.supplies.tapeLengthM)) / data.supplies.rollAreaM2;
-        const suppliesCost = Number(bom.suppliesCost ?? (coreCost + wrapCost + clearTapeCost + colorTapeCost));
+        const rollM2 = Math.max(1, bom.supplies.rollAreaM2);
+        const tapeLenM = Math.max(1, bom.supplies.tapeLengthM);
+        const coreCost = bom.supplies.corePrice / rollM2;
+        const wrapCost = prod.wrapPrice / rollM2;
+        const clearTapeCost = ((2.1 + 4.273885350318471 * prod.circumference) * (bom.supplies.clearTapePrice / tapeLenM)) / rollM2;
+        const colorTapeCost = ((4.5 * prod.circumference) * (bom.supplies.colorTapePrice / tapeLenM)) / rollM2;
+        const suppliesCost = coreCost + wrapCost + clearTapeCost + colorTapeCost;
 
         const totalUnitCost = fabricCost + coatingCost + suppliesCost + overheadPerM2;
         const sellingPrice = state.sellingPrices[prod.id];
@@ -1044,7 +1054,7 @@
         totalRevenue += simRevenue; totalCogs += cogs;
 
         return {
-          ...prod, warpEnds, coatingIsEstimated: bom.coatingBasis ? bom.coatingBasis !== "actual" : prod.coatingIsEstimated, warpCost, fabricCost, coatingCost, suppliesCost, overheadPerM2,
+          ...prod, warpLen, warpCost, fabricCost, coatingCost, suppliesCost, overheadPerM2,
           totalUnitCost, sellingPrice, unitProfit, unitMarginPct, simRevenue, cogs, grossProfit, productMarginPct,
           bepPrice: totalUnitCost,
         };
@@ -1058,7 +1068,7 @@
       const totalGrossProfit = totalRevenue - totalCogs;
       return {
         yarnPricePerM, extraYarnDetails, extraYarnTotal, coatingMixDetails, batchCost, batchWeight,
-        coatingCostPerM3, overheadPerM2, productResults,
+        tankVolumeM3, coatingCostPerM3, overheadPerM2, cumStats, productResults,
         summary: {
           totalBeginQty, totalEndQty, totalProdQty, totalSalesQty, totalRevenue, totalCogs, totalGrossProfit,
           totalMarginPct: totalRevenue > 0 ? (totalGrossProfit / totalRevenue) * 100 : 0,
@@ -1070,15 +1080,13 @@
     window.RAON_CHARTS = (function () {
       const tipEl = () => document.getElementById("chartTooltip");
       function showTip(evt, html) {
-        const el = tipEl();
-        if (!el) return;
-        el.innerHTML = html;
-        el.style.display = "block";
+        const el = tipEl(); if (!el) return;
+        el.innerHTML = html; el.style.display = "block";
         el.style.left = Math.min(window.innerWidth - 270, evt.clientX + 14) + "px";
         el.style.top = Math.min(window.innerHeight - 120, evt.clientY + 14) + "px";
       }
       function hideTip() { const el = tipEl(); if (el) el.style.display = "none"; }
-      function fmt(n, d = 0) { return Number(n).toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+      const fmt = (n, d = 0) => Number(n).toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
       function attachTooltips(root) {
         root.querySelectorAll(".chart-hover").forEach((n) => {
           n.style.cursor = "pointer";
@@ -1213,33 +1221,34 @@
         attachTooltips(el);
       }
 
-      function renderExpenseDonut(id, groups) {
+      function renderExpenseDonut(id, groups, centerLabel) {
         const el = document.getElementById(id); if (!el) return;
         const palette = ["#2563eb", "#0ea5e9", "#059669", "#f59e0b", "#8b5cf6", "#ec4899", "#64748b", "#ef4444", "#14b8a6"];
-        const total = groups.reduce((s, g) => s + g.amount, 0);
+        const total = Math.max(1, groups.reduce((s, g) => s + g.amount, 0));
         const cx = 135, cy = 125, r = 82, innerR = 48;
         let start = -Math.PI / 2, paths = "";
         groups.forEach((g, idx) => {
           const slice = (g.amount / total) * Math.PI * 2, end = start + slice, large = slice > Math.PI ? 1 : 0;
+          if (slice <= 0) return;
           const x1 = cx + r * Math.cos(start), y1 = cy + r * Math.sin(start), x2 = cx + r * Math.cos(end), y2 = cy + r * Math.sin(end);
           const ix1 = cx + innerR * Math.cos(end), iy1 = cy + innerR * Math.sin(end), ix2 = cx + innerR * Math.cos(start), iy2 = cy + innerR * Math.sin(start);
-          const color = g.isCost ? palette[idx % palette.length] : "#cbd5e1";
+          const color = g.excluded ? "#cbd5e1" : palette[idx % palette.length];
           paths += `<path d="M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} L ${ix1} ${iy1} A ${innerR} ${innerR} 0 ${large} 0 ${ix2} ${iy2} Z" fill="${color}" stroke="#fff" stroke-width="1.5" class="chart-hover"
-            data-tip="<b>${g.label}</b><br>금액: ${fmt(g.amount)}원<br>비중: ${fmt((g.amount / total) * 100, 1)}%<br>${g.isCost ? "원가성 경비" : "비원가성 현금유출"}" />`;
+            data-tip="<b>${g.label}</b><br>금액: ${fmt(g.amount)}원<br>비중: ${fmt((g.amount / total) * 100, 1)}%<br>${g.excluded ? "제외 항목 (적금·이자·원금)" : "원가 산입 경비"}" />`;
           start = end;
         });
 
-        let legendHtml = `<div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:6px; font-size:12.5px;">`;
-        groups.forEach((g, idx) => {
-          const color = g.isCost ? palette[idx % palette.length] : "#cbd5e1";
+        let legendHtml = `<div style="flex:1; min-width:210px; display:flex; flex-direction:column; gap:5px; font-size:12px;">`;
+        groups.slice(0, 11).forEach((g, idx) => {
+          const color = g.excluded ? "#cbd5e1" : palette[idx % palette.length];
           legendHtml += `<div style="display:flex; justify-content:space-between; align-items:center; padding:3px 0; border-bottom:1px dashed #f1f5f9;">
-            <span style="display:flex; align-items:center; gap:7px;"><i class="legend-dot" style="background:${color}"></i><span>${g.label}</span>${!g.isCost ? '<span class="badge badge-warning">비원가</span>' : ""}</span>
+            <span style="display:flex; align-items:center; gap:6px;"><i class="legend-dot" style="background:${color}"></i><span>${g.label}</span>${g.excluded ? '<span class="badge badge-warning">제외</span>' : ""}</span>
             <span class="num" style="font-weight:700;">${fmt(Math.round(g.amount / 10000))}만원 (${fmt((g.amount / total) * 100, 1)}%)</span></div>`;
         });
         legendHtml += `</div>`;
-        el.innerHTML = `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:18px;">
-          <svg viewBox="0 0 270 250" style="width:230px; height:212px; flex-shrink:0;">${paths}
-            <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="11" fill="#64748b">9월 총지출</text>
+        el.innerHTML = `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:16px;">
+          <svg viewBox="0 0 270 250" style="width:220px; height:204px; flex-shrink:0;">${paths}
+            <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="11" fill="#64748b">${centerLabel} 총지출</text>
             <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">${fmt(Math.round(total / 10000))}만원</text>
           </svg>${legendHtml}</div>`;
         attachTooltips(el);
@@ -1250,31 +1259,82 @@
 
     /* ================= 3. 대시보드 컨트롤러 ================= */
     (function () {
-      const DATA = window.RAON_DATA;
+      const BASE = window.RAON_BASELINE;
       const CHARTS = window.RAON_CHARTS;
       const fmt = (n, d = 0) => Number(n).toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-      function createInitialState() {
-        const yarnPrices = {}, coatingPrices = {}, wrapPrices = {}, sellingPrices = {};
-        Object.keys(DATA.yarns).forEach((k) => (yarnPrices[k] = DATA.yarns[k].priceKg));
-        DATA.coatingMaterials.forEach((m) => (coatingPrices[m.key] = m.priceKg));
-        DATA.products.forEach((p) => {
-          wrapPrices[p.id] = p.wrapPrice;
-          sellingPrices[p.id] = p.revenue / p.salesQty;
-        });
+      function buildDefaultBom() {
         return {
-          activeTab: "overview", fabricMode: "excel", overheadMode: "y2026", customOverheadPerM2: 430,
-          yarnPrices, coatingPrices, yarnLossPct: 10, coatingLossPct: 5,
-          corePrice: DATA.supplies.corePrice, clearTapePrice: DATA.supplies.clearTapePrice, colorTapePrice: DATA.supplies.colorTapePrice,
-          wrapPrices, sellingPrices, activeScenarioKey: "7units", customCap: { ...DATA.scenarios[1] },
-          expenseFilter: { search: "", category: "ALL", type: "ALL" },
+          fabricWidthM: BASE.fabricWidthM,
+          tankDiaMm: BASE.tankDiaMm,
+          tankHeightMm: BASE.tankHeightMm,
+          yarns: deepClone(BASE.yarns),
+          extraYarnUsage: deepClone(BASE.extraYarnUsage),
+          coatingMaterials: deepClone(BASE.coatingMaterials),
+          supplies: deepClone(BASE.supplies),
+          products: deepClone(BASE.products),
         };
       }
 
-      let state = createInitialState();
-      try { state.bomOverrides = JSON.parse(localStorage.getItem("raon_cost_bom_v1") || "{}"); } catch (_) { state.bomOverrides = {}; }
-      let monthlyLedger = (() => { try { const v=JSON.parse(localStorage.getItem("raon_cost_monthly_v2")||"[]"); return Array.isArray(v)?v:[]; } catch (_) { return []; } })();
-      let mixPlan = (() => { try { return JSON.parse(localStorage.getItem("raon_cost_mix_v2")||"{}"); } catch (_) { return {}; } })();
+      function createInitialState() {
+        const bom = buildDefaultBom();
+        const yarnPrices = {}, coatingPrices = {}, sellingPrices = {};
+        Object.keys(bom.yarns).forEach((k) => (yarnPrices[k] = bom.yarns[k].priceKg));
+        bom.coatingMaterials.forEach((m) => (coatingPrices[m.key] = m.priceKg));
+        bom.products.forEach((p) => (sellingPrices[p.id] = p.revenue / p.salesQty));
+
+        return {
+          activeTab: "overview",
+          fabricMode: "excel",
+          overheadMode: "y2026",
+          customOverheadPerM2: 430,
+          bom,
+          yarnPrices,
+          coatingPrices,
+          yarnLossPct: 10,
+          coatingLossPct: 5,
+          sellingPrices,
+          activeScenarioKey: "7units",
+          customCap: { ...BASE.scenarios[1] },
+          activeMonth: "2026-09",
+          monthlyLedgers: {
+            "2026-09": {
+              writtenDate: "2026-10-19",
+              author: "강민혜 사원",
+              prodM2: 168000,
+              expenses: deepClone(BASE.septExpenses),
+            },
+          },
+          expenseFilter: { search: "", type: "ALL" },
+        };
+      }
+
+      function loadState() {
+        const def = createInitialState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return def;
+          const saved = JSON.parse(raw);
+          return {
+            ...def,
+            ...saved,
+            bom: saved.bom ? { ...def.bom, ...saved.bom } : def.bom,
+            monthlyLedgers: saved.monthlyLedgers || def.monthlyLedgers,
+          };
+        } catch (e) {
+          return def;
+        }
+      }
+
+      let state = loadState();
+
+      function persistState(msg = "자동 저장됨") {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const el = document.getElementById("saveStatusBadge");
+          if (el) el.textContent = msg;
+        } catch (e) {}
+      }
 
       function init() {
         document.querySelectorAll("#navTabs .tab-btn").forEach((btn) => {
@@ -1287,74 +1347,130 @@
         });
 
         document.querySelectorAll("#fabricModeSwitch button").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.fabricMode = btn.dataset.mode;
-            document.querySelectorAll("#fabricModeSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
-            renderAll();
-          });
+          btn.addEventListener("click", () => { state.fabricMode = btn.dataset.mode; persistState(); renderAll(); });
         });
 
         document.querySelectorAll("#overheadModeSwitch button").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.overheadMode = btn.dataset.mode;
-            document.querySelectorAll("#overheadModeSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
-            const isCustom = state.overheadMode === "custom";
-            document.getElementById("customOverheadBox").style.display = isCustom ? "block" : "none";
-            document.getElementById("topbarCustomOverhead").style.display = isCustom ? "inline-block" : "none";
-            renderAll();
-          });
+          btn.addEventListener("click", () => { state.overheadMode = btn.dataset.mode; persistState(); renderAll(); });
         });
 
         document.getElementById("topbarCustomOverhead").addEventListener("input", (e) => {
           state.customOverheadPerM2 = Math.max(0, Number(e.target.value) || 0);
           document.getElementById("customOverheadInput").value = state.customOverheadPerM2;
-          renderAll();
+          persistState(); renderAll();
         });
 
         document.getElementById("toggleAuditBtn").addEventListener("click", () => document.getElementById("auditDrawer").classList.toggle("open"));
         document.getElementById("closeAuditBtn").addEventListener("click", () => document.getElementById("auditDrawer").classList.remove("open"));
-        document.getElementById("resetBtn").addEventListener("click", () => { state = createInitialState(); syncInputs(); renderAll(); });
+
+        document.getElementById("resetBtn").addEventListener("click", () => {
+          if (!confirm("BOM, 단가, 월별 누적 관리비 데이터를 엑셀 원본 상태로 초기화하시겠습니까?")) return;
+          localStorage.removeItem(STORAGE_KEY);
+          state = createInitialState();
+          syncAllInputs(); renderAll();
+          persistState("원본 복구됨");
+        });
+
+        document.getElementById("resetBomBtn").addEventListener("click", () => {
+          state.bom = buildDefaultBom();
+          persistState("BOM 초기화됨"); renderAll();
+        });
+
+        // 백업 / 복원 (PC↔모바일 데이터 공유용)
+        document.getElementById("exportJsonBtn").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob), a = document.createElement("a");
+          a.href = url; a.download = `라온이앤지_원가BOM_월관리비백업.json`; a.click(); URL.revokeObjectURL(url);
+        });
+        document.getElementById("importJsonBtn").addEventListener("click", () => document.getElementById("importJsonFile").click());
+        document.getElementById("importJsonFile").addEventListener("change", (e) => {
+          const file = e.target.files[0]; if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (!parsed.bom || !parsed.monthlyLedgers) throw new Error("형식 오류");
+              state = { ...createInitialState(), ...parsed };
+              persistState("백업 복원 완료"); syncAllInputs(); renderAll();
+            } catch (err) { alert("올바른 라온이앤지 백업 JSON 파일이 아닙니다."); }
+          };
+          reader.readAsText(file);
+        });
+
         document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
 
         buildSimInputs();
+        buildBomHandlers();
         buildCapInputs();
-        buildExpFilters();
-        initManagement();
+        buildExpHandlers();
+        syncAllInputs();
         renderAll();
+      }
+
+      function syncTopControls(cumUnitCost) {
+        document.querySelectorAll("#fabricModeSwitch button").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.fabricMode));
+        document.querySelectorAll("#overheadModeSwitch button").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.overheadMode));
+        const isCustom = state.overheadMode === "custom";
+        document.getElementById("customOverheadBox").style.display = isCustom ? "block" : "none";
+        document.getElementById("topbarCustomOverhead").style.display = isCustom ? "inline-block" : "none";
+        document.getElementById("topbarCustomOverhead").value = state.customOverheadPerM2;
+        document.getElementById("customOverheadInput").value = state.customOverheadPerM2;
+        const monthlyBtn = document.getElementById("monthlyOhModeBtn");
+        if (monthlyBtn && typeof cumUnitCost === "number") monthlyBtn.textContent = `월누적 (${fmt(cumUnitCost, 1)}원)`;
+      }
+
+      function syncAllInputs() {
+        document.querySelectorAll("[data-yarn]").forEach((i) => (i.value = state.yarnPrices[i.dataset.yarn]));
+        document.querySelectorAll("[data-coat]").forEach((i) => (i.value = state.coatingPrices[i.dataset.coat]));
+        document.querySelectorAll("[data-sell]").forEach((i) => (i.value = state.sellingPrices[i.dataset.sell].toFixed(1)));
+        document.getElementById("yarnLossRange").value = state.yarnLossPct;
+        document.getElementById("yarnLossVal").textContent = `${state.yarnLossPct}%`;
+        document.getElementById("coatingLossRange").value = state.coatingLossPct;
+        document.getElementById("coatingLossVal").textContent = `${state.coatingLossPct}%`;
       }
 
       function buildSimInputs() {
         document.querySelectorAll("[data-preset]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const p = btn.dataset.preset;
-            DATA.coatingMaterials.forEach((m) => {
+            state.bom.coatingMaterials.forEach((m) => {
               state.coatingPrices[m.key] = p === "current" ? m.priceKg : p === "old1" ? m.old1 : (m.old2 !== null ? m.old2 : m.priceKg);
             });
-            syncInputs(); renderAll();
+            persistState(); syncAllInputs(); renderAll();
           });
         });
 
         const yarnWrap = document.getElementById("yarnInputs");
-        yarnWrap.innerHTML = Object.keys(DATA.yarns).map((k) => `<div class="input-row"><label>${DATA.yarns[k].name}</label><input type="number" class="input-box" data-yarn="${k}" value="${state.yarnPrices[k]}" step="50" /></div>`).join("");
-        yarnWrap.querySelectorAll("input").forEach((i) => i.addEventListener("input", () => { state.yarnPrices[i.dataset.yarn] = Math.max(0, Number(i.value) || 0); renderAll(); }));
+        yarnWrap.innerHTML = Object.keys(state.bom.yarns).map((k) => `<div class="input-row"><label>${state.bom.yarns[k].name}</label><input type="number" class="input-box" data-yarn="${k}" value="${state.yarnPrices[k]}" step="50" /></div>`).join("");
+        yarnWrap.querySelectorAll("input").forEach((i) => i.addEventListener("input", () => { state.yarnPrices[i.dataset.yarn] = Math.max(0, Number(i.value) || 0); persistState(); renderAll(); }));
 
-        document.getElementById("yarnLossRange").addEventListener("input", (e) => { state.yarnLossPct = Number(e.target.value); document.getElementById("yarnLossVal").textContent = `${state.yarnLossPct}%`; renderAll(); });
+        document.getElementById("yarnLossRange").addEventListener("input", (e) => { state.yarnLossPct = Number(e.target.value); document.getElementById("yarnLossVal").textContent = `${state.yarnLossPct}%`; persistState(); renderAll(); });
 
         const coatWrap = document.getElementById("coatingInputs");
-        coatWrap.innerHTML = DATA.coatingMaterials.map((m) => `<div class="input-row"><label>${m.name} <small>${m.spec} (${m.batchKg}kg)</small></label><input type="number" class="input-box" data-coat="${m.key}" value="${state.coatingPrices[m.key]}" step="10" /></div>`).join("");
-        coatWrap.querySelectorAll("input").forEach((i) => i.addEventListener("input", () => { state.coatingPrices[i.dataset.coat] = Math.max(0, Number(i.value) || 0); renderAll(); }));
+        coatWrap.innerHTML = state.bom.coatingMaterials.map((m) => `<div class="input-row"><label>${m.name} <small>${m.spec} (${m.batchKg}kg)</small></label><input type="number" class="input-box" data-coat="${m.key}" value="${state.coatingPrices[m.key]}" step="10" /></div>`).join("");
+        coatWrap.querySelectorAll("input").forEach((i) => i.addEventListener("input", () => { state.coatingPrices[i.dataset.coat] = Math.max(0, Number(i.value) || 0); persistState(); renderAll(); }));
 
-        document.getElementById("coatingLossRange").addEventListener("input", (e) => { state.coatingLossPct = Number(e.target.value); document.getElementById("coatingLossVal").textContent = `${state.coatingLossPct}%`; renderAll(); });
+        document.getElementById("coatingLossRange").addEventListener("input", (e) => { state.coatingLossPct = Number(e.target.value); document.getElementById("coatingLossVal").textContent = `${state.coatingLossPct}%`; persistState(); renderAll(); });
 
         const sellWrap = document.getElementById("sellingPriceInputs");
-        sellWrap.innerHTML = DATA.products.map((p) => `<div class="input-row"><label>${p.id} 판매단가</label><input type="number" class="input-box" data-sell="${p.id}" value="${state.sellingPrices[p.id].toFixed(1)}" step="10" /></div>`).join("");
-        sellWrap.querySelectorAll("input").forEach((i) => i.addEventListener("input", () => { state.sellingPrices[i.dataset.sell] = Math.max(0, Number(i.value) || 0); renderAll(); }));
+        sellWrap.innerHTML = state.bom.products.map((p) => `<div class="input-row"><label>${p.id} 판매단가</label><input type="number" class="input-box" data-sell="${p.id}" value="${state.sellingPrices[p.id].toFixed(1)}" step="10" /></div>`).join("");
+        sellWrap.querySelectorAll("input").forEach((i) => i.addEventListener("input", () => { state.sellingPrices[i.dataset.sell] = Math.max(0, Number(i.value) || 0); persistState(); renderAll(); }));
 
         document.getElementById("customOverheadInput").addEventListener("input", (e) => {
           state.customOverheadPerM2 = Math.max(0, Number(e.target.value) || 0);
           document.getElementById("topbarCustomOverhead").value = state.customOverheadPerM2;
-          renderAll();
+          persistState(); renderAll();
         });
+      }
+
+      function buildBomHandlers() {
+        document.getElementById("bomFabricWidth").addEventListener("input", (e) => { state.bom.fabricWidthM = Math.max(0.1, Number(e.target.value) || 2); persistState("BOM 저장됨"); renderAll(); });
+        document.getElementById("bomTankDia").addEventListener("input", (e) => { state.bom.tankDiaMm = Math.max(100, Number(e.target.value) || 1200); persistState("BOM 저장됨"); renderAll(); });
+        document.getElementById("bomTankHeight").addEventListener("input", (e) => { state.bom.tankHeightMm = Math.max(50, Number(e.target.value) || 473); persistState("BOM 저장됨"); renderAll(); });
+        document.getElementById("bomRollArea").addEventListener("input", (e) => { state.bom.supplies.rollAreaM2 = Math.max(1, Number(e.target.value) || 100); persistState("BOM 저장됨"); renderAll(); });
+        document.getElementById("bomCorePrice").addEventListener("input", (e) => { state.bom.supplies.corePrice = Math.max(0, Number(e.target.value) || 0); persistState("BOM 저장됨"); renderAll(); });
+        document.getElementById("bomClearTape").addEventListener("input", (e) => { state.bom.supplies.clearTapePrice = Math.max(0, Number(e.target.value) || 0); persistState("BOM 저장됨"); renderAll(); });
+        document.getElementById("bomColorTape").addEventListener("input", (e) => { state.bom.supplies.colorTapePrice = Math.max(0, Number(e.target.value) || 0); persistState("BOM 저장됨"); renderAll(); });
       }
 
       function buildCapInputs() {
@@ -1366,80 +1482,125 @@
           state.customCap = { ...state.customCap, targetProdM2: Number(prodR.value), expectedSalesM2: Number(salesR.value), maxCapM2: Math.max(100000, Number(maxI.value) || 100000), headcount: Math.max(1, Number(headI.value) || 1), laborCost: Math.max(0, Number(laborI.value) || 0), otherFixedCost: Math.max(0, Number(fixedI.value) || 0) };
           document.getElementById("capProdVal").textContent = `${fmt(state.customCap.targetProdM2)} ㎡`;
           document.getElementById("capSalesVal").textContent = `${fmt(state.customCap.expectedSalesM2)} ㎡`;
-          renderCapacity(window.calculateCostModel(state));
+          persistState(); renderCapacity(window.calculateCostModel(state));
         }));
       }
 
-      function buildExpFilters() {
-        const catSel = document.getElementById("expCategorySelect");
-        [...new Set(DATA.septExpenses.map((e) => e.category))].forEach((c) => {
-          const opt = document.createElement("option"); opt.value = c; opt.textContent = c; catSel.appendChild(opt);
+      function buildExpHandlers() {
+        document.getElementById("monthSelect").addEventListener("change", (e) => {
+          state.activeMonth = e.target.value; persistState(); renderAll();
         });
-        document.getElementById("expSearchInput").addEventListener("input", (e) => { state.expenseFilter.search = e.target.value.trim().toLowerCase(); renderExpenses(); });
-        catSel.addEventListener("change", (e) => { state.expenseFilter.category = e.target.value; renderExpenses(); });
-        document.getElementById("expTypeSelect").addEventListener("change", (e) => { state.expenseFilter.type = e.target.value; renderExpenses(); });
-      }
 
-      function syncInputs() {
-        document.querySelectorAll("#fabricModeSwitch button").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.fabricMode));
-        document.querySelectorAll("#overheadModeSwitch button").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.overheadMode));
-        const isCustom = state.overheadMode === "custom";
-        document.getElementById("customOverheadBox").style.display = isCustom ? "block" : "none";
-        document.getElementById("topbarCustomOverhead").style.display = isCustom ? "inline-block" : "none";
-        document.getElementById("topbarCustomOverhead").value = state.customOverheadPerM2;
-        document.getElementById("customOverheadInput").value = state.customOverheadPerM2;
-        document.querySelectorAll("[data-yarn]").forEach((i) => (i.value = state.yarnPrices[i.dataset.yarn]));
-        document.querySelectorAll("[data-coat]").forEach((i) => (i.value = state.coatingPrices[i.dataset.coat]));
-        document.querySelectorAll("[data-sell]").forEach((i) => (i.value = state.sellingPrices[i.dataset.sell].toFixed(1)));
-        document.getElementById("yarnLossRange").value = state.yarnLossPct; document.getElementById("yarnLossVal").textContent = `${state.yarnLossPct}%`;
-        document.getElementById("coatingLossRange").value = state.coatingLossPct; document.getElementById("coatingLossVal").textContent = `${state.coatingLossPct}%`;
+        function addMonth(copyFromCurrent) {
+          const ym = document.getElementById("newMonthPicker").value;
+          if (!ym) return;
+          if (state.monthlyLedgers[ym] && !confirm(`${ym} 데이터가 이미 있습니다. 새로 덮어쓸까요?`)) return;
+          const src = state.monthlyLedgers[state.activeMonth];
+          state.monthlyLedgers[ym] = {
+            writtenDate: new Date().toISOString().slice(0, 10),
+            author: src.author || "강민혜 사원",
+            prodM2: src.prodM2,
+            expenses: copyFromCurrent ? deepClone(src.expenses) : [{ day: "", vendor: "", amount: 0, account: "", note: "", excluded: false }],
+          };
+          state.activeMonth = ym;
+          persistState(`${ym} 월 추가됨`); renderAll();
+        }
+
+        document.getElementById("copyMonthBtn").addEventListener("click", () => addMonth(true));
+        document.getElementById("emptyMonthBtn").addEventListener("click", () => addMonth(false));
+
+        document.getElementById("monthlyProdM2Input").addEventListener("input", (e) => {
+          state.monthlyLedgers[state.activeMonth].prodM2 = Math.max(1, Number(e.target.value) || 1);
+          persistState("월 생산량 저장됨"); renderAll();
+        });
+        document.getElementById("presetProd168Btn").addEventListener("click", () => {
+          state.monthlyLedgers[state.activeMonth].prodM2 = 168000;
+          persistState(); renderAll();
+        });
+        document.getElementById("sheetDateInput").addEventListener("change", (e) => {
+          state.monthlyLedgers[state.activeMonth].writtenDate = e.target.value;
+          persistState();
+        });
+        document.getElementById("sheetAuthorInput").addEventListener("input", (e) => {
+          state.monthlyLedgers[state.activeMonth].author = e.target.value;
+          persistState();
+        });
+
+        document.getElementById("applyCumOhBtn").addEventListener("click", () => {
+          state.overheadMode = "monthly";
+          persistState("누적 월관리비 원가 반영됨"); renderAll();
+        });
+
+        document.getElementById("addExcelRowBtn").addEventListener("click", () => {
+          state.monthlyLedgers[state.activeMonth].expenses.push({ day: "", vendor: "", amount: 0, account: "", note: "", excluded: false });
+          persistState("행 추가됨"); renderAll();
+        });
+
+        document.getElementById("togglePasteBtn").addEventListener("click", () => document.getElementById("excelPasteBox").classList.toggle("open"));
+        document.getElementById("cancelPasteBtn").addEventListener("click", () => document.getElementById("excelPasteBox").classList.remove("open"));
+        document.getElementById("applyPasteBtn").addEventListener("click", () => {
+          const text = document.getElementById("excelPasteTextarea").value.trim();
+          if (!text) return;
+          const lines = text.split(/\r?\n/).filter((l) => l.trim());
+          let added = 0;
+          lines.forEach((line) => {
+            const cols = line.includes("\t") ? line.split("\t") : line.split(",");
+            const day = (cols[0] || "").trim();
+            const vendor = (cols[1] || "").trim();
+            const rawAmt = String(cols[2] || "0").replace(/[^0-9.-]/g, "");
+            const amount = Math.max(0, Number(rawAmt) || 0);
+            const account = (cols[3] || "").trim();
+            const note = (cols[4] || "").trim();
+            if (!vendor && !amount) return;
+            const excluded = isAutoExcludedExpense(vendor, account, "");
+            state.monthlyLedgers[state.activeMonth].expenses.push({ day, vendor, amount, account, note, excluded });
+            added++;
+          });
+          document.getElementById("excelPasteTextarea").value = "";
+          document.getElementById("excelPasteBox").classList.remove("open");
+          persistState(`${added}행 붙여넣기 완료`); renderAll();
+        });
+
+        document.getElementById("exportMonthCsvBtn").addEventListener("click", () => {
+          const m = state.monthlyLedgers[state.activeMonth];
+          const headers = ["납부일", "거래처", "금액", "계정과목", "비고", "원가제외여부"];
+          const rows = m.expenses.map((e) => [e.day, e.vendor, e.amount, e.account, e.note, e.excluded ? "제외(적금/이자/원금)" : "포함"]);
+          const blob = new Blob(["\uFEFF" + [headers, ...rows].map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob), a = document.createElement("a");
+          a.href = url; a.download = `라온이앤지_관리비_${state.activeMonth}.csv`; a.click(); URL.revokeObjectURL(url);
+        });
+
+        document.getElementById("resetMonthExpBtn").addEventListener("click", () => {
+          state.monthlyLedgers[state.activeMonth] = { writtenDate: "2026-10-19", author: "강민혜 사원", prodM2: 168000, expenses: deepClone(BASE.septExpenses) };
+          persistState("9월 원본 복구됨"); renderAll();
+        });
+
+        document.getElementById("expSearchInput").addEventListener("input", (e) => { state.expenseFilter.search = e.target.value.trim().toLowerCase(); renderExpenses(window.calculateCostModel(state)); });
+        document.getElementById("expTypeSelect").addEventListener("change", (e) => { state.expenseFilter.type = e.target.value; renderExpenses(window.calculateCostModel(state)); });
       }
 
       function renderAll() {
         const model = window.calculateCostModel(state);
+        syncTopControls(model.cumStats.cumUnitCost);
         renderOverview(model);
         renderSimulator(model);
+        renderBomEditor(model);
         renderCapacity(model);
-        renderExpenses();
-        renderManagement(model);
-      }
-
-      function initManagement() {
-        const now=new Date(); document.getElementById("monthlyMonth").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
-        document.getElementById("monthlyMonth").addEventListener("change",updateSelectedProduction);document.getElementById("syncProductionBtn").addEventListener("click",syncProductionFromSales);updateSelectedProduction();
-        document.getElementById("monthlyCostAddBtn").addEventListener("click",()=>{const month=document.getElementById("monthlyMonth").value,name=document.getElementById("monthlyName").value.trim(),amount=Number(document.getElementById("monthlyAmount").value);if(!month||!name||!(amount>=0))return;let row=monthlyLedger.find(x=>x.month===month);if(!row){row={month,area:0,expenses:[]};monthlyLedger.push(row);}row.expenses.push({id:`m${Date.now()}`,name,amount,class:document.getElementById("monthlyClass").value,behavior:document.getElementById("monthlyBehavior").value});document.getElementById("monthlyName").value="";document.getElementById("monthlyAmount").value="";saveMonthlyLedger();renderManagement(window.calculateCostModel(state));});
-        document.getElementById("monthlyExpenseTable").addEventListener("click",e=>{const id=e.target.dataset.monthDelete;if(!id)return;monthlyLedger.forEach(m=>m.expenses=m.expenses.filter(x=>x.id!==id));saveMonthlyLedger();renderManagement(window.calculateCostModel(state));});
-        document.getElementById("monthlyUtilBase").addEventListener("change",updateMonthlyUtilization);document.getElementById("monthlyUtilCapacity").addEventListener("input",updateMonthlyUtilization);
-        document.getElementById("saveBomBtn").addEventListener("click",()=>{document.querySelectorAll("[data-bom-product]").forEach(row=>{const id=row.dataset.bomProduct;state.bomOverrides[id]={machine:row.querySelector('[data-bom="machine"]').value.trim(),warpEnds:Number(row.querySelector('[data-bom="warpEnds"]').value),coatingMeasure:DATA.tankVolumeM3/Math.max(1,Number(row.querySelector('[data-bom="coatingCoverage"]').value)||1),coatingBasis:row.querySelector('[data-bom="coatingBasis"]').value,coatingOffset:Number(row.querySelector('[data-bom="coatingOffset"]').value)||0,suppliesCost:Number(row.querySelector('[data-bom="suppliesCost"]').value)||0};});try{localStorage.setItem("raon_cost_bom_v1",JSON.stringify(state.bomOverrides));}catch(_){}renderAll();});
-        document.getElementById("mixTable").addEventListener("input",e=>{const id=e.target.dataset.mixProduct;if(!id)return;mixPlan[id]??={};mixPlan[id][e.target.dataset.mixField]=Number(e.target.value)||0;try{localStorage.setItem("raon_cost_mix_v2",JSON.stringify(mixPlan));}catch(_){}renderMixSummary(window.calculateCostModel(state));});
-        document.getElementById("monthlyCsvBtn").addEventListener("click",()=>{const rows=[["월","생산량(㎡)","항목","구분","비용 성격","금액(원)"]];monthlyLedger.forEach(m=>{if(!m.expenses.length)rows.push([m.month,m.area,"","","",""]);m.expenses.forEach(x=>rows.push([m.month,m.area,x.name,x.class,x.behavior,x.amount]));});const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+rows.map(r=>r.join(",")).join("\n")],{type:"text/csv;charset=utf-8;"}));a.download="월별_생산관리비.csv";a.click();});
-        document.getElementById("costBackupBtn").addEventListener("click",()=>{const data={version:1,exportedAt:new Date().toISOString(),bomOverrides:state.bomOverrides,monthlyLedger,mixPlan};const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download=`라온_원가자료_백업_${new Date().toISOString().slice(0,10)}.json`;a.click();});
-        document.getElementById("costRestoreFile").addEventListener("change",e=>{const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!d||d.version!==1||!Array.isArray(d.monthlyLedger)||typeof d.bomOverrides!=="object")throw new Error("형식 불일치");state.bomOverrides=d.bomOverrides;monthlyLedger=d.monthlyLedger;mixPlan=d.mixPlan||{};localStorage.setItem("raon_cost_bom_v1",JSON.stringify(state.bomOverrides));localStorage.setItem("raon_cost_monthly_v2",JSON.stringify(monthlyLedger));localStorage.setItem("raon_cost_mix_v2",JSON.stringify(mixPlan));renderAll();}catch(_){alert("라온 원가 대시보드에서 받은 백업 JSON 파일인지 확인해 주세요.");}e.target.value="";};reader.readAsText(file);});
-      }
-      function updateSelectedProduction(){const month=document.getElementById('monthlyMonth').value,row=monthlyLedger.find(x=>x.month===month);document.getElementById('monthlyArea').value=row?.area?Number(row.area).toLocaleString('ko-KR'):'';}
-      async function syncProductionFromSales(){const status=document.getElementById('productionSyncStatus'),button=document.getElementById('syncProductionBtn');button.disabled=true;status.textContent='매출장 자료를 불러오는 중…';try{const url=new URL('https://uplyxlqwkjbguctqxzdm.supabase.co/rest/v1/ledger_prod');url.search=new URLSearchParams({select:'date,good',deleted_at:'is.null',order:'date.asc',limit:'50000'}).toString();const key='sb_publishable_JicPcm9v4pEx6Qad75_VNQ_vC7XS--d';const res=await fetch(url,{headers:{apikey:key,Authorization:'Bearer '+key}});if(!res.ok)throw Error('조회 실패 ('+res.status+')');const rows=await res.json(),totals={};rows.forEach(r=>{const m=String(r.date||'').slice(0,7);if(/^\d{4}-\d{2}$/.test(m))totals[m]=(totals[m]||0)+Number(r.good||0);});Object.entries(totals).forEach(([month,area])=>{let row=monthlyLedger.find(x=>x.month===month);if(!row){row={month,area:0,expenses:[]};monthlyLedger.push(row);}row.area=area;row.areaSource='sales-ledger';});monthlyLedger.sort((a,b)=>a.month.localeCompare(b.month));saveMonthlyLedger();renderManagement(window.calculateCostModel(state));updateSelectedProduction();status.textContent=Object.keys(totals).length+'개월 생산량을 갱신했습니다. 지출 내역은 유지했습니다.';}catch(e){status.textContent='불러오기 실패: '+e.message+' (기존 자료 유지)';}finally{button.disabled=false;}}
-      function saveMonthlyLedger(){try{localStorage.setItem("raon_cost_monthly_v2",JSON.stringify(monthlyLedger));}catch(_){}}
-      function renderManagement(model){document.getElementById("monthlyCount").textContent=monthlyLedger.length+"개월";const bom=document.getElementById("bomTable");if(bom){bom.innerHTML=`<thead><tr><th>품목</th><th>호기</th><th>경사 투입 본수</th><th>1회 배합 생산량 (㎡)</th><th>코팅비 기준</th><th>추가 코팅비 (원/㎡)</th><th>부자재 (원/㎡)</th></tr></thead><tbody>${DATA.products.map(p=>{const b=state.bomOverrides[p.id]||{};return `<tr data-bom-product="${p.id}"><td>${p.id}</td><td><input class="input-box" data-bom="machine" type="text" placeholder="예: 5호기" value="${b.machine||""}"></td><td><input class="input-box" data-bom="warpEnds" type="number" min="0" step="1" value="${b.warpEnds??p.warpEnds}"></td><td><input class="input-box" data-bom="coatingCoverage" type="number" min="1" step="1" title="액통 1회 배합으로 생산 가능한 면적" value="${fmt(DATA.tankVolumeM3/(b.coatingMeasure??p.coatingMeasuredM3PerM2),1)}"></td><td><select class="select-input" data-bom="coatingBasis"><option value="estimated" ${(b.coatingBasis|| (p.coatingIsEstimated?"estimated":"actual"))==="estimated"?"selected":""}>추정</option><option value="actual" ${(b.coatingBasis|| (p.coatingIsEstimated?"estimated":"actual"))==="actual"?"selected":""}>실측</option></select></td><td><input class="input-box" data-bom="coatingOffset" type="number" step="1" value="${b.coatingOffset??p.coatingOffsetWon}"></td><td><input class="input-box" data-bom="suppliesCost" type="number" min="0" step="0.1" value="${b.suppliesCost??(model.productResults.find(x=>x.id===p.id)?.suppliesCost||0)}"></td></tr>`;}).join("")}</tbody>`;}
-        const months=[...monthlyLedger].sort((a,b)=>a.month.localeCompare(b.month));let quarters={};months.forEach(m=>{const t={manufacturing:0,sga:0,interest:0};m.expenses.forEach(x=>t[x.class]=(t[x.class]||0)+Number(x.amount||0));const q=`${m.month.slice(0,4)}년 ${Math.ceil(Number(m.month.slice(5,7))/3)}분기`;quarters[q]??={area:0,manufacturing:0,sga:0,interest:0};quarters[q].area+=Number(m.area||0);Object.keys(t).forEach(k=>quarters[q][k]+=t[k]);});document.getElementById("quarterlySummaryTable").innerHTML=`<thead><tr><th>분기</th><th>생산량 (㎡)</th><th>제조경비/㎡</th><th>판관비</th><th>이자비용</th></tr></thead><tbody>${Object.entries(quarters).map(([q,v])=>`<tr><td>${q}</td><td>${fmt(v.area)}</td><td>${v.area?fmt(v.manufacturing/v.area,2):"—"}원</td><td>${fmt(v.sga)}원</td><td>${fmt(v.interest)}원</td></tr>`).join("")||'<tr><td colspan="5">월별 실적을 입력하면 분기 요약이 표시됩니다.</td></tr>'}</tbody>`;
-        const exp=months.flatMap(m=>m.expenses.map(x=>({...x,month:m.month})));document.getElementById("monthlyExpenseTable").innerHTML=`<thead><tr><th>월</th><th>항목</th><th>구분</th><th>비용 성격</th><th>금액</th><th></th></tr></thead><tbody>${exp.map(x=>`<tr><td>${x.month}</td><td>${x.name}</td><td>${x.class==="manufacturing"?"제조경비":x.class==="sga"?"판관비":"이자비용"}</td><td>${x.behavior==="fixed"?"고정비":x.behavior==="semi"?"준변동비":"변동비"}</td><td>${fmt(x.amount)}원</td><td><button class="btn" data-month-delete="${x.id}">삭제</button></td></tr>`).join("")||'<tr><td colspan="6">입력된 월별 비용이 없습니다.</td></tr>'}</tbody>`;
-        renderMonthlyChart(months);renderMixTable(model);const base=document.getElementById("monthlyUtilBase"),selected=base.value;base.innerHTML=months.filter(m=>m.area>0).map(m=>`<option value="${m.month}">${m.month}</option>`).join("");if(months.some(m=>m.month===selected&&m.area>0))base.value=selected;updateMonthlyUtilization();
-      }
-      function updateMonthlyUtilization(){const month=document.getElementById("monthlyUtilBase").value,m=monthlyLedger.find(x=>x.month===month),production=Number(m?.area)||0;let fixed=0,variable=0;(m?.expenses||[]).filter(x=>x.class==="manufacturing").forEach(x=>{const a=Number(x.amount)||0,part=x.behavior==="variable"?1:x.behavior==="semi"?.5:0;variable+=a*part;fixed+=a*(1-part);});const capacity=Number(document.getElementById("monthlyUtilCapacity").value)||0;document.getElementById("monthlyUtilTable").innerHTML=`<thead><tr><th>가동률</th><th>생산량 (㎡)</th><th>고정 제조경비</th><th>변동 제조경비</th><th>제조경비/㎡</th></tr></thead><tbody>${[50,75,100].map(r=>{const area=capacity*r/100,v=production?variable*area/production:0;return `<tr><td>${r}%</td><td>${fmt(area,1)}</td><td>${fmt(fixed)}원</td><td>${fmt(v)}원</td><td>${area?fmt((fixed+v)/area,2):"—"}원/㎡</td></tr>`;}).join("")}</tbody>`;}
-      function renderMonthlyChart(months){const el=document.getElementById("monthlyTrendChart");if(!months.length){el.innerHTML='<div class="text-muted" style="padding:24px">월별 생산량과 비용을 입력하면 추이 차트가 표시됩니다.</div>';return;}const W=900,H=280,L=55,R=55,T=30,B=42,maxA=Math.max(1,...months.map(m=>Number(m.area||0))),types=["manufacturing","sga","interest"],colors={manufacturing:"#059669",sga:"#f59e0b",interest:"#e11d48"},names={manufacturing:"제조경비",sga:"판관비",interest:"이자비용"},series=Object.fromEntries(types.map(k=>[k,months.map(m=>m.area?m.expenses.filter(e=>e.class===k).reduce((s,e)=>s+Number(e.amount||0),0)/m.area:null)])),maxC=Math.max(1,...types.flatMap(k=>series[k].filter(v=>v!==null)),512.94),x=i=>L+(months.length<2?0:i*(W-L-R)/(months.length-1)),yA=v=>T+(H-T-B)*(1-v/maxA),yC=v=>T+(H-T-B)*(1-v/maxC);const line=(key)=>series[key].map((v,i)=>v===null?"":`${i===0||series[key][i-1]===null?"M":"L"}${x(i)},${yC(v)}`).join(" ");el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" class="svg-chart"><line x1="${L}" y1="${yC(430)}" x2="${W-R}" y2="${yC(430)}" stroke="#64748b" stroke-dasharray="5 4"/><line x1="${L}" y1="${yC(512.94)}" x2="${W-R}" y2="${yC(512.94)}" stroke="#7c3aed" stroke-dasharray="5 4"/>${months.map((m,i)=>{const bw=Math.min(40,(W-L-R)/months.length*.55),area=Number(m.area)||0;return `<rect x="${x(i)-bw/2}" y="${yA(area)}" width="${bw}" height="${H-B-yA(area)}" fill="#93c5fd"/><text x="${x(i)}" y="${H-14}" text-anchor="middle" font-size="11">${m.month.slice(5)}</text>`;}).join("")}${types.map(k=>`<path d="${line(k)}" fill="none" stroke="${colors[k]}" stroke-width="2.5"/>`).join("")}<text x="${L}" y="13" font-size="11">생산량 막대 · 유형별 ㎡당 비용 선 · 기준선 430원 / 512.94원</text><text x="${L}" y="${H-1}" font-size="10" fill="#64748b">${types.map(k=>`${names[k]} ${colors[k]}`).join("   ·   ")}</text></svg>`;}
-      function renderMixTable(model){const el=document.getElementById("mixTable"),rows=model.productResults;el.innerHTML=`<thead><tr><th>품목</th><th>현재 원가 (원/㎡)</th><th>목표 마진 (%)</th><th>권장 판매가 (원/㎡)</th><th>판매 믹스 (%)</th><th>가중 이익</th></tr></thead><tbody>${rows.map(p=>{const pref=mixPlan[p.id]||{},share=Number(pref.share??(p.salesQty/model.summary.totalSalesQty*100)),margin=Number(pref.margin??5),sell=p.totalUnitCost/(1-Math.min(99.9,Math.max(0,margin))/100);return `<tr><td>${p.id}</td><td>${fmt(p.totalUnitCost,1)}</td><td><input class="input-box" data-mix-product="${p.id}" data-mix-field="margin" type="number" min="0" max="99.9" step="0.1" value="${margin}"></td><td>${fmt(sell,1)}</td><td><input class="input-box" data-mix-product="${p.id}" data-mix-field="share" type="number" min="0" max="100" step="0.1" value="${share}"></td><td>${fmt((sell-p.totalUnitCost)*share/100,1)}원</td></tr>`;}).join("")}</tbody>`;renderMixSummary(model);}
-      function renderMixSummary(model){const total=model.summary.totalSalesQty,rows=model.productResults;let shareSum=0,cost=0,sales=0;rows.forEach(p=>{const a=mixPlan[p.id]||{},share=Number(a.share??(p.salesQty/total*100)),margin=Number(a.margin??5),sell=p.totalUnitCost/(1-Math.min(99.9,Math.max(0,margin))/100);shareSum+=share;cost+=p.totalUnitCost*share/100;sales+=sell*share/100;});document.getElementById("mixSummary").innerHTML=`<b>믹스 합계 ${fmt(shareSum,1)}%</b> · 가중 원가 ${fmt(cost,1)}원/㎡ · 권장 매출 ${fmt(sales,1)}원/㎡ · 예상 이익 ${fmt(sales-cost,1)}원/㎡`;
+        renderExpenses(model);
       }
 
       function renderOverview(model) {
-        const { summary, productResults, overheadPerM2 } = model;
+        const { summary, productResults, overheadPerM2, cumStats } = model;
         const p6 = productResults[0];
+        const ohTag = state.overheadMode === "y2025" ? "2025" : state.overheadMode === "y2026" ? "2026" : state.overheadMode === "monthly" ? `월누적(${cumStats.rows.length}개월)` : "직접";
         document.getElementById("overviewKpis").innerHTML = `
           <div class="kpi-card"><div class="kpi-label"><span>1~9월 총 매출액</span><span class="badge badge-info">판매 ${fmt(summary.totalSalesQty)}㎡</span></div><div class="kpi-value num">${fmt(Math.round(summary.totalRevenue / 10000))}만원</div><div class="kpi-sub">생산량 ${fmt(summary.totalProdQty)}㎡ · 현재고 ${fmt(summary.totalEndQty)}㎡</div></div>
           <div class="kpi-card"><div class="kpi-label"><span>예상 매출총이익</span><span class="badge ${summary.totalGrossProfit >= 0 ? "badge-success" : "badge-danger"}">${fmt(summary.totalMarginPct, 2)}%</span></div><div class="kpi-value num ${summary.totalGrossProfit >= 0 ? "text-pos" : "text-neg"}">${summary.totalGrossProfit >= 0 ? "+" : ""}${fmt(Math.round(summary.totalGrossProfit / 10000))}만원</div><div class="kpi-sub">총 제조원가 ${fmt(Math.round(summary.totalCogs / 10000))}만원</div></div>
-          <div class="kpi-card"><div class="kpi-label"><span>적용 ㎡당 관리비</span><span class="badge badge-warning">${state.overheadMode === "y2025" ? "2025" : state.overheadMode === "y2026" ? "2026" : "직접"}</span></div><div class="kpi-value num">${fmt(overheadPerM2, 2)}원</div><div class="kpi-sub">2025년(430.0원) 대비 ${overheadPerM2 >= 430 ? "+" : ""}${fmt(((overheadPerM2 / 430.0025) - 1) * 100, 1)}%</div></div>
+          <div class="kpi-card"><div class="kpi-label"><span>적용 ㎡당 관리비</span><span class="badge badge-warning">${ohTag}</span></div><div class="kpi-value num">${fmt(overheadPerM2, 2)}원</div><div class="kpi-sub">2025년(430.0원) 대비 ${overheadPerM2 >= 430 ? "+" : ""}${fmt(((overheadPerM2 / 430.0025) - 1) * 100, 1)}%</div></div>
           <div class="kpi-card"><div class="kpi-label"><span>주력 6T 손익 (${fmt(p6.salesSharePct, 1)}%)</span><span class="badge ${p6.unitProfit >= 0 ? "badge-success" : "badge-danger"}">${fmt(p6.unitMarginPct, 2)}%</span></div><div class="kpi-value num ${p6.grossProfit >= 0 ? "text-pos" : "text-neg"}">${p6.grossProfit >= 0 ? "+" : ""}${fmt(Math.round(p6.grossProfit / 10000))}만원</div><div class="kpi-sub">㎡당 ${p6.unitProfit >= 0 ? "+" : ""}${fmt(p6.unitProfit, 1)}원 (BEP ${fmt(p6.bepPrice, 0)}원)</div></div>`;
 
-        document.getElementById("overviewModeLabel").textContent = `적용 기준: ${state.fabricMode === "excel" ? "엑셀 현행(경사 중심)" : "누락 보정(부가원사+전품목 로스)"} · ${state.overheadMode === "y2025" ? "2025년(430.00원/㎡)" : state.overheadMode === "y2026" ? "2026년 1~9월(512.94원/㎡)" : `직접입력(${fmt(overheadPerM2, 2)}원/㎡)`}`;
+        const ohLabel = state.overheadMode === "y2025" ? "2025년(430.00원/㎡)" : state.overheadMode === "y2026" ? "2026년 1~9월(512.94원/㎡)" : state.overheadMode === "monthly" ? `월누적 ${cumStats.rows.length}개월 평균(${fmt(overheadPerM2, 2)}원/㎡ · 적금/이자 제외)` : `직접입력(${fmt(overheadPerM2, 2)}원/㎡)`;
+        document.getElementById("overviewModeLabel").textContent = `적용 기준: ${state.fabricMode === "excel" ? "엑셀 현행(경사 중심)" : "누락 보정(부가원사+전품목 로스)"} · ${ohLabel}`;
 
         CHARTS.renderCostStructure("costStructureChart", productResults);
         CHARTS.renderProfitContrib("profitContribChart", productResults, summary.totalGrossProfit);
@@ -1452,20 +1613,77 @@
       }
 
       function renderSimulator(model) {
-        const { summary, productResults, coatingMixDetails, batchCost, batchWeight, coatingCostPerM3, extraYarnDetails, extraYarnTotal, yarnPricePerM } = model;
+        const { summary, productResults, coatingMixDetails, batchCost, batchWeight, tankVolumeM3, coatingCostPerM3, extraYarnDetails, extraYarnTotal, yarnPricePerM } = model;
         document.getElementById("simTotalProfitBadge").innerHTML = `<span class="badge ${summary.totalGrossProfit >= 0 ? "badge-success" : "badge-danger"}" style="font-size:13px; padding:6px 12px;">예상 총이익: ${summary.totalGrossProfit >= 0 ? "+" : ""}${fmt(Math.round(summary.totalGrossProfit / 10000))}만원 (${fmt(summary.totalMarginPct, 2)}%)</span>`;
 
         document.getElementById("simResultTable").innerHTML = `<thead><tr><th>품목</th><th>원단비</th><th>코팅비</th><th>부자재</th><th>관리비</th><th>제조원가(BEP)</th><th>목표 판매가</th><th>단위손익</th><th>1~9월 예상 총이익</th></tr></thead><tbody>${productResults.map((p) => `
           <tr><td>${p.id}</td><td class="num">${fmt(p.fabricCost, 1)}</td><td class="num">${fmt(p.coatingCost, 1)}</td><td class="num">${fmt(p.suppliesCost, 1)}</td><td class="num">${fmt(p.overheadPerM2, 1)}</td><td class="num" style="font-weight:700;">${fmt(p.bepPrice, 1)}원</td><td class="num">${fmt(p.sellingPrice, 1)}원</td><td class="num ${p.unitProfit >= 0 ? "text-pos" : "text-neg"}">${p.unitProfit >= 0 ? "+" : ""}${fmt(p.unitProfit, 1)}원</td><td class="num ${p.grossProfit >= 0 ? "text-pos" : "text-neg"}">${p.grossProfit >= 0 ? "+" : ""}${fmt(Math.round(p.grossProfit))}원</td></tr>`).join("")}</tbody>`;
 
-        document.getElementById("tankCostSubtitle").textContent = `액통 부피 ${fmt(DATA.tankVolumeM3, 4)}㎥ · 1회 배합 ${fmt(batchCost)}원 · ㎥당 ${fmt(Math.round(coatingCostPerM3))}원`;
-        document.getElementById("coatingBatchTable").innerHTML = `<thead><tr><th>원료명</th><th>규격</th><th>단가(kg)</th><th>배합(kg)</th><th>비중</th><th>금액(원)</th></tr></thead><tbody>${coatingMixDetails.map((m) => `<tr><td>${m.name}</td><td class="text-muted">${m.spec}</td><td class="num">${fmt(m.unitPrice)}</td><td class="num">${fmt(m.batchKg)}</td><td class="num">${fmt((m.batchKg / batchWeight) * 100, 1)}%</td><td class="num">${fmt(m.subtotal)}</td></tr>`).join("")}</tbody><tfoot><tr><td>합계</td><td></td><td></td><td class="num">${fmt(batchWeight)}kg</td><td class="num">100.0%</td><td class="num">${fmt(batchCost)}원</td></tr></tfoot>`;
-        document.getElementById("coatingLinesTable").innerHTML = `<thead><tr><th>호기</th><th>품목</th><th>투입액(㎥)</th><th>생산(㎡)</th><th>㎡당 코팅액</th><th>비고</th></tr></thead><tbody>${DATA.coatingLines.map((l) => `<tr><td>${l.line}</td><td>${l.product}</td><td class="num">${fmt(l.inputM3, 5)}</td><td class="num">${fmt(l.prodM2, 2)}</td><td class="num" style="font-weight:700;">${fmt((l.inputM3 * coatingCostPerM3) / l.prodM2, 1)}원</td><td class="text-muted" style="text-align:left;">${l.note}</td></tr>`).join("")}</tbody>`;
+        document.getElementById("tankCostSubtitle").textContent = `액통 부피 ${fmt(tankVolumeM3, 4)}㎥ · 1회 배합 ${fmt(batchCost)}원 · ㎥당 ${fmt(Math.round(coatingCostPerM3))}원`;
+        document.getElementById("coatingBatchTable").innerHTML = `<thead><tr><th>원료명</th><th>규격</th><th>단가(kg)</th><th>배합(kg)</th><th>비중</th><th>금액(원)</th></tr></thead><tbody>${coatingMixDetails.map((m) => `<tr><td>${m.name}</td><td class="text-muted">${m.spec}</td><td class="num">${fmt(m.unitPrice)}</td><td class="num">${fmt(m.batchKg)}</td><td class="num">${fmt((m.batchKg / Math.max(1, batchWeight)) * 100, 1)}%</td><td class="num">${fmt(m.subtotal)}</td></tr>`).join("")}</tbody><tfoot><tr><td>합계</td><td></td><td></td><td class="num">${fmt(batchWeight)}kg</td><td class="num">100.0%</td><td class="num">${fmt(batchCost)}원</td></tr></tfoot>`;
+        document.getElementById("coatingLinesTable").innerHTML = `<thead><tr><th>호기</th><th>품목</th><th>투입액(㎥)</th><th>생산(㎡)</th><th>㎡당 코팅액</th><th>비고</th></tr></thead><tbody>${BASE.coatingLines.map((l) => `<tr><td>${l.line}</td><td>${l.product}</td><td class="num">${fmt(l.inputM3, 5)}</td><td class="num">${fmt(l.prodM2, 2)}</td><td class="num" style="font-weight:700;">${fmt((l.inputM3 * coatingCostPerM3) / l.prodM2, 1)}원</td><td class="text-muted" style="text-align:left;">${l.note}</td></tr>`).join("")}</tbody>`;
 
         document.getElementById("extraYarnTotalSpan").textContent = fmt(extraYarnTotal, 2);
-        document.getElementById("yarnBreakdownTable").innerHTML = `<thead><tr><th>구분</th><th>원사 규격</th><th>1m당 단가</th><th>㎡당 길이(m)</th><th>㎡당 금액(원)</th><th>엑셀 요약표 반영</th></tr></thead><tbody>${productResults.map((p) => `<tr><td>경사 (${p.id})</td><td>4000D (${p.warpEnds}×${p.warpMult}÷2)</td><td class="num">${fmt(yarnPricePerM["4000D"], 4)}</td><td class="num">${fmt((p.warpEnds * p.warpMult) / 2)}</td><td class="num">${fmt(p.warpCost, 2)}</td><td><span class="badge ${p.excelYarnLossApplied ? "badge-success" : "badge-warning"}">${p.excelYarnLossApplied ? "반영 (로스 10%)" : "반영 (로스 누락)"}</span></td></tr>`).join("")}${extraYarnDetails.map((e) => `<tr><td>${e.label} (공통)</td><td>${e.yarnKey}</td><td class="num">${fmt(yarnPricePerM[e.yarnKey], 4)}</td><td class="num">${fmt(e.mPerM2)}</td><td class="num">${fmt(e.cost, 2)}</td><td><span class="badge ${state.fabricMode === "corrected" ? "badge-info" : "badge-danger"}">${state.fabricMode === "corrected" ? "보정모드 반영중" : "엑셀 현행 미반영"}</span></td></tr>`).join("")}</tbody>`;
+        document.getElementById("yarnBreakdownTable").innerHTML = `<thead><tr><th>구분</th><th>원사 규격</th><th>1m당 단가</th><th>㎡당 길이(m)</th><th>㎡당 금액(원)</th><th>엑셀 요약표 반영</th></tr></thead><tbody>${productResults.map((p) => `<tr><td>경사 (${p.id})</td><td>4000D (${p.warpEnds}×${p.warpMult}÷${state.bom.fabricWidthM})</td><td class="num">${fmt(yarnPricePerM["4000D"], 4)}</td><td class="num">${fmt(p.warpLen, 1)}</td><td class="num">${fmt(p.warpCost, 2)}</td><td><span class="badge ${p.excelYarnLossApplied ? "badge-success" : "badge-warning"}">${p.excelYarnLossApplied ? "반영 (로스적용)" : "로스 미적용"}</span></td></tr>`).join("")}${extraYarnDetails.map((e) => `<tr><td>${e.label} (공통)</td><td>${e.yarnKey}</td><td class="num">${fmt(yarnPricePerM[e.yarnKey], 4)}</td><td class="num">${fmt(e.mPerM2, 1)}</td><td class="num">${fmt(e.cost, 2)}</td><td><span class="badge ${state.fabricMode === "corrected" ? "badge-info" : "badge-danger"}">${state.fabricMode === "corrected" ? "보정모드 반영중" : "엑셀 현행 미반영"}</span></td></tr>`).join("")}</tbody>`;
       }
 
+      /* ---------------- TAB 3: BOM 수정 ---------------- */
+      function renderBomEditor(model) {
+        const bom = state.bom;
+        document.getElementById("bomFabricWidth").value = bom.fabricWidthM;
+        document.getElementById("bomTankDia").value = bom.tankDiaMm;
+        document.getElementById("bomTankHeight").value = bom.tankHeightMm;
+        document.getElementById("bomTankVolLabel").textContent = fmt(model.tankVolumeM3, 5);
+        document.getElementById("bomRollArea").value = bom.supplies.rollAreaM2;
+        document.getElementById("bomCorePrice").value = bom.supplies.corePrice;
+        document.getElementById("bomClearTape").value = bom.supplies.clearTapePrice;
+        document.getElementById("bomColorTape").value = bom.supplies.colorTapePrice;
+
+        const yarnSpecTbl = document.getElementById("bomYarnSpecTable");
+        yarnSpecTbl.innerHTML = `<thead><tr><th>원사</th><th>1콘 중량(kg)</th><th>1콘 길이(m)</th><th>1m당 단가</th></tr></thead><tbody>
+          ${Object.keys(bom.yarns).map((k) => `<tr><td>${k}</td><td><input type="number" class="input-box input-box-sm" data-byarn-kg="${k}" value="${bom.yarns[k].coneKg}" step="0.1" /></td><td><input type="number" class="input-box input-box-sm" style="width:90px;" data-byarn-m="${k}" value="${bom.yarns[k].coneM}" step="500" /></td><td class="num">${fmt(model.yarnPricePerM[k], 4)}원</td></tr>`).join("")}</tbody>`;
+        yarnSpecTbl.querySelectorAll("[data-byarn-kg]").forEach((i) => i.addEventListener("change", () => { state.bom.yarns[i.dataset.byarnKg].coneKg = Math.max(0.01, Number(i.value) || 1); persistState("원사 BOM 저장됨"); renderAll(); }));
+        yarnSpecTbl.querySelectorAll("[data-byarn-m]").forEach((i) => i.addEventListener("change", () => { state.bom.yarns[i.dataset.byarnM].coneM = Math.max(1, Number(i.value) || 1000); persistState("원사 BOM 저장됨"); renderAll(); }));
+
+        const extraTbl = document.getElementById("bomExtraYarnTable");
+        extraTbl.innerHTML = `<thead><tr><th>항목</th><th>원사</th><th>가닥수</th><th>배수</th><th>㎡당 길이</th><th>㎡당 금액</th></tr></thead><tbody>
+          ${Object.keys(bom.extraYarnUsage).map((k) => {
+            const e = bom.extraYarnUsage[k], det = model.extraYarnDetails.find((d) => d.key === k);
+            return `<tr><td>${e.label}</td><td><select class="select-input" data-bex-yarn="${k}" style="padding:3px 6px;">${Object.keys(bom.yarns).map((yk) => `<option value="${yk}" ${e.yarnKey === yk ? "selected" : ""}>${yk}</option>`).join("")}</select></td><td><input type="number" class="input-box input-box-sm" data-bex-ends="${k}" value="${e.ends}" min="0" /></td><td><input type="number" class="input-box input-box-sm" data-bex-mult="${k}" value="${e.mult}" min="0" /></td><td class="num">${fmt(det.mPerM2, 1)}m</td><td class="num">${fmt(det.cost, 2)}원</td></tr>`;
+          }).join("")}</tbody>`;
+        extraTbl.querySelectorAll("[data-bex-yarn]").forEach((s) => s.addEventListener("change", () => { state.bom.extraYarnUsage[s.dataset.bexYarn].yarnKey = s.value; persistState("부가원사 BOM 저장됨"); renderAll(); }));
+        extraTbl.querySelectorAll("[data-bex-ends]").forEach((i) => i.addEventListener("change", () => { state.bom.extraYarnUsage[i.dataset.bexEnds].ends = Math.max(0, Number(i.value) || 0); persistState("부가원사 BOM 저장됨"); renderAll(); }));
+        extraTbl.querySelectorAll("[data-bex-mult]").forEach((i) => i.addEventListener("change", () => { state.bom.extraYarnUsage[i.dataset.bexMult].mult = Math.max(0, Number(i.value) || 0); persistState("부가원사 BOM 저장됨"); renderAll(); }));
+
+        const warpTbl = document.getElementById("bomProductWarpTable");
+        warpTbl.innerHTML = `<thead><tr><th>품목</th><th>경사 가닥수</th><th>배수</th><th>㎡당 길이</th><th>경사 원가</th><th>현행모드 로스 적용</th><th>최종 원단비</th></tr></thead><tbody>
+          ${bom.products.map((p, idx) => {
+            const res = model.productResults[idx];
+            return `<tr><td>${p.id}</td><td><input type="number" class="input-box input-box-sm" data-bwarp-ends="${idx}" value="${p.warpEnds}" min="0" /></td><td><input type="number" class="input-box input-box-sm" data-bwarp-mult="${idx}" value="${p.warpMult}" min="0" /></td><td class="num">${fmt(res.warpLen, 1)}m</td><td class="num">${fmt(res.warpCost, 2)}원</td><td style="text-align:center;"><input type="checkbox" data-bwarp-loss="${idx}" ${p.excelYarnLossApplied ? "checked" : ""} /></td><td class="num" style="font-weight:700;">${fmt(res.fabricCost, 2)}원</td></tr>`;
+          }).join("")}</tbody>`;
+        warpTbl.querySelectorAll("[data-bwarp-ends]").forEach((i) => i.addEventListener("change", () => { state.bom.products[i.dataset.bwarpEnds].warpEnds = Math.max(0, Number(i.value) || 0); persistState("경사 BOM 저장됨"); renderAll(); }));
+        warpTbl.querySelectorAll("[data-bwarp-mult]").forEach((i) => i.addEventListener("change", () => { state.bom.products[i.dataset.bwarpMult].warpMult = Math.max(0, Number(i.value) || 0); persistState("경사 BOM 저장됨"); renderAll(); }));
+        warpTbl.querySelectorAll("[data-bwarp-loss]").forEach((c) => c.addEventListener("change", () => { state.bom.products[c.dataset.bwarpLoss].excelYarnLossApplied = c.checked; persistState("로스 설정 저장됨"); renderAll(); }));
+
+        const mixTbl = document.getElementById("bomCoatingMixTable");
+        mixTbl.innerHTML = `<thead><tr><th>원료</th><th>규격</th><th>배합량(kg)</th><th>비율</th><th>배합금액(원)</th></tr></thead><tbody>
+          ${bom.coatingMaterials.map((m, idx) => `<tr><td>${m.name}</td><td class="text-muted">${m.spec}</td><td><input type="number" class="input-box input-box-sm" data-bmix-kg="${idx}" value="${m.batchKg}" min="0" step="1" /></td><td class="num">${fmt((m.batchKg / Math.max(1, model.batchWeight)) * 100, 1)}%</td><td class="num">${fmt(m.batchKg * state.coatingPrices[m.key])}</td></tr>`).join("")}</tbody>
+          <tfoot><tr><td>합계</td><td></td><td class="num">${fmt(model.batchWeight)}kg</td><td class="num">100.0%</td><td class="num">${fmt(model.batchCost)}원</td></tr></tfoot>`;
+        mixTbl.querySelectorAll("[data-bmix-kg]").forEach((i) => i.addEventListener("change", () => { state.bom.coatingMaterials[i.dataset.bmixKg].batchKg = Math.max(0, Number(i.value) || 0); persistState("코팅 배합 BOM 저장됨"); renderAll(); }));
+
+        const supTbl = document.getElementById("bomProductSuppliesTable");
+        supTbl.innerHTML = `<thead><tr><th>품목</th><th>코팅소모(㎥/㎡)</th><th>추가보정(원)</th><th>포장지(원/롤)</th><th>둘레(m)</th><th>코팅비</th><th>부자재비</th></tr></thead><tbody>
+          ${bom.products.map((p, idx) => {
+            const res = model.productResults[idx];
+            return `<tr><td>${p.id}</td><td><input type="number" class="input-box input-box-sm" style="width:92px;" data-bcoat-m3="${idx}" value="${p.coatingMeasuredM3PerM2.toFixed(6)}" step="0.00001" /></td><td><input type="number" class="input-box input-box-sm" data-bcoat-off="${idx}" value="${p.coatingOffsetWon}" step="10" /></td><td><input type="number" class="input-box input-box-sm" data-bwrap="${idx}" value="${p.wrapPrice}" step="10" /></td><td><input type="number" class="input-box input-box-sm" data-bcirc="${idx}" value="${p.circumference}" step="0.01" /></td><td class="num">${fmt(res.coatingCost, 1)}</td><td class="num">${fmt(res.suppliesCost, 1)}</td></tr>`;
+          }).join("")}</tbody>`;
+        supTbl.querySelectorAll("[data-bcoat-m3]").forEach((i) => i.addEventListener("change", () => { state.bom.products[i.dataset.bcoatM3].coatingMeasuredM3PerM2 = Math.max(0, Number(i.value) || 0); persistState("코팅 BOM 저장됨"); renderAll(); }));
+        supTbl.querySelectorAll("[data-bcoat-off]").forEach((i) => i.addEventListener("change", () => { state.bom.products[i.dataset.bcoatOff].coatingOffsetWon = Number(i.value) || 0; persistState("코팅 BOM 저장됨"); renderAll(); }));
+        supTbl.querySelectorAll("[data-bwrap]").forEach((i) => i.addEventListener("change", () => { state.bom.products[i.dataset.bwrap].wrapPrice = Math.max(0, Number(i.value) || 0); persistState("부자재 BOM 저장됨"); renderAll(); }));
+        supTbl.querySelectorAll("[data-bcirc]").forEach((i) => i.addEventListener("change", () => { state.bom.products[i.dataset.bcirc].circumference = Math.max(0.1, Number(i.value) || 0.86); persistState("부자재 BOM 저장됨"); renderAll(); }));
+      }
+
+      /* ---------------- TAB 4: 가동률 시나리오 ---------------- */
       function renderCapacity(model) {
         const prodList = model.productResults, totalSalesQty = model.summary.totalSalesQty;
         const avgSell = model.summary.totalRevenue / totalSalesQty;
@@ -1473,19 +1691,19 @@
         const avgContrib = avgSell - avgVar, p6 = prodList[0], p6Var = p6.fabricCost + p6.coatingCost + p6.suppliesCost;
 
         const cardsEl = document.getElementById("scenarioCards");
-        cardsEl.innerHTML = DATA.scenarios.map((sc) => {
+        cardsEl.innerHTML = BASE.scenarios.map((sc) => {
           const tot = sc.laborCost + sc.otherFixedCost, oh = tot / sc.targetProdM2, sixT = p6.sellingPrice - (p6Var + oh);
           return `<button type="button" class="scenario-card ${state.activeScenarioKey === sc.key ? "active" : ""}" data-sc="${sc.key}"><h4>${sc.name}</h4><p>${sc.desc}</p><div class="scenario-stat"><span>가동률</span><strong class="num">${fmt((sc.targetProdM2 / sc.maxCapM2) * 100, 1)}%</strong></div><div class="scenario-stat"><span>㎡당 관리비</span><strong class="num">${fmt(oh, 1)}원</strong></div><div class="scenario-stat"><span>6T 단위손익</span><strong class="num ${sixT >= 0 ? "text-pos" : "text-neg"}">${sixT >= 0 ? "+" : ""}${fmt(sixT, 1)}원</strong></div><div class="scenario-stat"><span>엑셀 예상총이익</span><strong class="num text-pos">${fmt(Math.round(sc.excelProfit / 10000))}만원</strong></div></button>`;
         }).join("");
 
         cardsEl.querySelectorAll(".scenario-card").forEach((btn) => btn.addEventListener("click", () => {
-          const sc = DATA.scenarios.find((s) => s.key === btn.dataset.sc); if (!sc) return;
+          const sc = BASE.scenarios.find((s) => s.key === btn.dataset.sc); if (!sc) return;
           state.activeScenarioKey = sc.key; state.customCap = { ...sc };
           document.getElementById("capProdRange").value = sc.targetProdM2; document.getElementById("capProdVal").textContent = `${fmt(sc.targetProdM2)} ㎡`;
           document.getElementById("capSalesRange").value = sc.expectedSalesM2; document.getElementById("capSalesVal").textContent = `${fmt(sc.expectedSalesM2)} ㎡`;
           document.getElementById("capMaxInput").value = sc.maxCapM2; document.getElementById("capHeadInput").value = sc.headcount;
           document.getElementById("capLaborInput").value = sc.laborCost; document.getElementById("capFixedInput").value = sc.otherFixedCost;
-          renderCapacity(window.calculateCostModel(state));
+          persistState(); renderCapacity(window.calculateCostModel(state));
         }));
 
         const c = state.customCap, totalFixed = c.laborCost + c.otherFixedCost, ohPerM2 = totalFixed / c.targetProdM2;
@@ -1503,39 +1721,142 @@
 
         CHARTS.renderOverheadCurve("overheadCurveChart", { totalFixedCost: totalFixed, prodM2: c.targetProdM2, sixTVarCost: p6Var, sixTSellPrice: p6.sellingPrice });
 
-        document.getElementById("scenarioCompareTable").innerHTML = `<thead><tr><th>시나리오</th><th>가동률</th><th>목표생산(㎡)</th><th>예상판매(㎡)</th><th>재고변동</th><th>인원</th><th>총관리비</th><th>㎡당 관리비</th><th>6T 원가</th><th>6T 손익</th><th>엑셀 예상총이익</th></tr></thead><tbody>${DATA.scenarios.map((sc) => {
+        document.getElementById("scenarioCompareTable").innerHTML = `<thead><tr><th>시나리오</th><th>가동률</th><th>목표생산(㎡)</th><th>예상판매(㎡)</th><th>재고변동</th><th>인원</th><th>총관리비</th><th>㎡당 관리비</th><th>6T 원가</th><th>6T 손익</th><th>엑셀 예상총이익</th></tr></thead><tbody>${BASE.scenarios.map((sc) => {
           const tot = sc.laborCost + sc.otherFixedCost, oh = tot / sc.targetProdM2, c6 = p6Var + oh, p6Net = p6.sellingPrice - c6, inv = sc.targetProdM2 - sc.expectedSalesM2;
           return `<tr style="${state.activeScenarioKey === sc.key ? "background:#ecfdf5;" : ""}"><td>${sc.name}</td><td class="num">${fmt((sc.targetProdM2 / sc.maxCapM2) * 100, 1)}%</td><td class="num">${fmt(sc.targetProdM2)}</td><td class="num">${fmt(sc.expectedSalesM2)}</td><td class="num ${inv > 300000 ? "text-neg" : ""}">${inv >= 0 ? "+" : ""}${fmt(inv)}</td><td class="num">${sc.headcount}명</td><td class="num">${fmt(Math.round(tot / 10000))}만</td><td class="num">${fmt(oh, 1)}원</td><td class="num">${fmt(c6, 1)}원</td><td class="num ${p6Net >= 0 ? "text-pos" : "text-neg"}">${p6Net >= 0 ? "+" : ""}${fmt(p6Net, 1)}원</td><td class="num text-pos">${fmt(Math.round(sc.excelProfit / 10000))}만원</td></tr>`;
         }).join("")}</tbody>`;
       }
 
-      function renderExpenses() {
-        const expenses = DATA.septExpenses, total = expenses.reduce((s, e) => s + e.amount, 0), costOnly = expenses.filter((e) => e.isCost).reduce((s, e) => s + e.amount, 0), nonCost = total - costOnly;
+      /* ---------------- TAB 5: 월별관리비 입력 & 누적 ---------------- */
+      function renderExpenses(model) {
+        const { cumStats } = model;
+        const months = Object.keys(state.monthlyLedgers).sort();
+        if (!state.monthlyLedgers[state.activeMonth]) state.activeMonth = months[0];
+
+        const monthSelect = document.getElementById("monthSelect");
+        monthSelect.innerHTML = months.map((m) => `<option value="${m}" ${m === state.activeMonth ? "selected" : ""}>${m}</option>`).join("");
+
+        const ledger = state.monthlyLedgers[state.activeMonth];
+        document.getElementById("monthlyProdM2Input").value = ledger.prodM2;
+        document.getElementById("sheetMonthTitle").textContent = state.activeMonth;
+        document.getElementById("sheetDateInput").value = ledger.writtenDate || "";
+        document.getElementById("sheetAuthorInput").value = ledger.author || "";
+
+        // 현재 월 합계
+        const expenses = ledger.expenses;
+        let curTotal = 0, curExcluded = 0, curIncluded = 0;
+        expenses.forEach((e) => {
+          const amt = Number(e.amount) || 0;
+          curTotal += amt;
+          if (e.excluded) curExcluded += amt; else curIncluded += amt;
+        });
+
         document.getElementById("expenseKpis").innerHTML = `
-          <div class="kpi-card"><div class="kpi-label"><span>9월 거래처 지출 총합계</span><span class="badge badge-info">${expenses.length}건</span></div><div class="kpi-value num">${fmt(total)}원</div><div class="kpi-sub">분류표(79,296,377원)와 124,360원 차이</div></div>
-          <div class="kpi-card"><div class="kpi-label"><span>실질 원가성 경비</span><span class="badge badge-success">${fmt((costOnly / total) * 100, 1)}%</span></div><div class="kpi-value num">${fmt(costOnly)}원</div><div class="kpi-sub">급여·복리후생·전력·이자·수수료 등</div></div>
-          <div class="kpi-card"><div class="kpi-label"><span>비원가성 현금유출</span><span class="badge badge-warning">${fmt((nonCost / total) * 100, 1)}%</span></div><div class="kpi-value num">${fmt(nonCost)}원</div><div class="kpi-sub">정기적금 950만원 + 대출원금 500만원</div></div>
-          <div class="kpi-card"><div class="kpi-label"><span>최대 비중 항목 (급여·세금)</span><span class="badge badge-info">59.7%</span></div><div class="kpi-value num">${fmt(47266360)}원</div><div class="kpi-sub">급여 3,612만 + 세금·보험 1,115만</div></div>`;
+          <div class="kpi-card"><div class="kpi-label"><span>누적 원가산입 관리비</span><span class="badge badge-info">${cumStats.rows.length}개월 누적</span></div><div class="kpi-value num">${fmt(cumStats.cumIncluded)}원</div><div class="kpi-sub">총 지출 ${fmt(cumStats.cumTotal)}원 중 제외 ${fmt(cumStats.cumExcluded)}원</div></div>
+          <div class="kpi-card"><div class="kpi-label"><span>누적 평균 ㎡당 관리비</span><span class="badge ${state.overheadMode === "monthly" ? "badge-success" : "badge-warning"}">${state.overheadMode === "monthly" ? "원가 적용중" : "미적용"}</span></div><div class="kpi-value num text-pos">${fmt(cumStats.cumUnitCost, 2)}원/㎡</div><div class="kpi-sub">누적 생산량 ${fmt(cumStats.cumProdM2)}㎡ 기준</div></div>
+          <div class="kpi-card"><div class="kpi-label"><span>${state.activeMonth} 원가산입 관리비</span><span class="badge badge-success">${fmt(curIncluded / Math.max(1, ledger.prodM2), 1)}원/㎡</span></div><div class="kpi-value num">${fmt(curIncluded)}원</div><div class="kpi-sub">당월 생산 ${fmt(ledger.prodM2)}㎡ · ${expenses.filter((e) => !e.excluded).length}건</div></div>
+          <div class="kpi-card"><div class="kpi-label"><span>${state.activeMonth} 제외 (적금·이자·원금)</span><span class="badge badge-warning">${curTotal > 0 ? fmt((curExcluded / curTotal) * 100, 1) : 0}%</span></div><div class="kpi-value num text-muted">${fmt(curExcluded)}원</div><div class="kpi-sub">${expenses.filter((e) => e.excluded).length}건 원가 산입에서 제외됨</div></div>`;
 
+        // 월별 누적 현황표
+        const accTbl = document.getElementById("monthlyAccumTable");
+        accTbl.innerHTML = `<thead><tr><th>월</th><th>총지출</th><th>제외(적금·이자)</th><th>원가산입</th><th>생산량(㎡)</th><th>당월 ㎡단가</th><th>누적 관리비</th><th>누적 ㎡단가</th><th>삭제</th></tr></thead><tbody>
+          ${cumStats.rows.map((r) => `
+            <tr style="${r.ym === state.activeMonth ? "background:#ecfdf5; font-weight:700;" : ""}">
+              <td><button type="button" class="btn" style="padding:2px 8px; font-size:12px;" data-pick-month="${r.ym}">${r.ym}</button></td>
+              <td class="num">${fmt(r.total)}</td>
+              <td class="num text-muted">${fmt(r.excluded)}</td>
+              <td class="num">${fmt(r.included)}</td>
+              <td class="num">${fmt(r.prodM2)}</td>
+              <td class="num">${fmt(r.unitCost, 1)}원</td>
+              <td class="num">${fmt(r.cumIncluded)}</td>
+              <td class="num text-pos">${fmt(r.cumUnitCost, 1)}원</td>
+              <td style="text-align:center;">${months.length > 1 ? `<button type="button" class="btn btn-danger-ghost" data-del-month="${r.ym}">삭제</button>` : "-"}</td>
+            </tr>`).join("")}</tbody>
+          <tfoot><tr><td>누적 계</td><td class="num">${fmt(cumStats.cumTotal)}</td><td class="num">${fmt(cumStats.cumExcluded)}</td><td class="num">${fmt(cumStats.cumIncluded)}</td><td class="num">${fmt(cumStats.cumProdM2)}</td><td class="num">-</td><td class="num">${fmt(cumStats.cumIncluded)}</td><td class="num text-pos">${fmt(cumStats.cumUnitCost, 1)}원</td><td></td></tr></tfoot>`;
+
+        accTbl.querySelectorAll("[data-pick-month]").forEach((b) => b.addEventListener("click", () => { state.activeMonth = b.dataset.pickMonth; persistState(); renderAll(); }));
+        accTbl.querySelectorAll("[data-del-month]").forEach((b) => b.addEventListener("click", () => {
+          const ym = b.dataset.delMonth;
+          if (!confirm(`${ym} 월 데이터를 삭제하시겠습니까?`)) return;
+          delete state.monthlyLedgers[ym];
+          state.activeMonth = Object.keys(state.monthlyLedgers).sort()[0];
+          persistState(`${ym} 삭제됨`); renderAll();
+        }));
+
+        // 도넛 차트 (계정과목 기준 묶음)
+        document.getElementById("donutTitle").textContent = `${state.activeMonth} 계정과목별 지출 비중`;
         const gMap = {};
-        expenses.forEach((e) => { if (!gMap[e.category]) gMap[e.category] = { label: e.category, amount: 0, isCost: e.isCost }; gMap[e.category].amount += e.amount; });
-        CHARTS.renderExpenseDonut("expenseDonutChart", Object.values(gMap).sort((a, b) => b.amount - a.amount));
+        expenses.forEach((e) => {
+          const key = (e.account || e.vendor || "기타").trim() || "기타";
+          if (!gMap[key]) gMap[key] = { label: key, amount: 0, excluded: !!e.excluded };
+          gMap[key].amount += Number(e.amount) || 0;
+        });
+        CHARTS.renderExpenseDonut("expenseDonutChart", Object.values(gMap).sort((a, b) => b.amount - a.amount), state.activeMonth);
 
-        const b25 = DATA.overheadBenchmarks.y2025, b26 = DATA.overheadBenchmarks.y2026;
-        document.getElementById("overheadCompareTable").innerHTML = `<thead><tr><th>항목</th><th>2025년 (12개월)</th><th>2026년 (1~9월)</th><th>2026 연환산</th></tr></thead><tbody>
-          <tr><td>일반 관리비</td><td class="num">${fmt(b25.overheadCost)}</td><td class="num">${fmt(b26.overheadCost)}</td><td class="num">${fmt(Math.round((b26.overheadCost / 9) * 12))}</td></tr>
-          <tr><td>생산직 급여</td><td class="num">${fmt(b25.prodSalary)}</td><td class="num">${fmt(b26.prodSalary)}</td><td class="num">${fmt(Math.round((b26.prodSalary / 9) * 12))}</td></tr>
-          <tr><td>퇴직 예치금</td><td class="num">${fmt(b25.retirementDeposit)}</td><td class="num">${fmt(b26.retirementDeposit)}</td><td class="num">${fmt(Math.round((b26.retirementDeposit / 9) * 12))}</td></tr>
-          <tr><td>적금 (원가 제외)</td><td class="num text-muted">0</td><td class="num text-muted">${fmt(b26.savings)}</td><td class="num text-muted">${fmt(Math.round((b26.savings / 9) * 12))}</td></tr>
-          <tr><td>생산량 (㎡)</td><td class="num">${fmt(b25.productionM2)}</td><td class="num">${fmt(b26.productionM2)}</td><td class="num">${fmt(Math.round((b26.productionM2 / 9) * 12))}</td></tr>
-        </tbody><tfoot>
-          <tr><td>원가 산입 관리비 계</td><td class="num">${fmt(b25.totalIncluded)}</td><td class="num">${fmt(b26.totalIncluded)}</td><td class="num">${fmt(Math.round((b26.totalIncluded / 9) * 12))}</td></tr>
-          <tr><td>㎡당 관리비 단가</td><td class="num">${fmt(b25.unitCost, 2)}원</td><td class="num text-neg">${fmt(b26.unitCost, 2)}원</td><td class="num">${fmt(b26.unitCost, 2)}원</td></tr>
-        </tfoot>`;
+        // 엑셀 스타일 직접 편집 시트
+        const { search, type } = state.expenseFilter;
+        const indexed = expenses.map((e, idx) => ({ ...e, _idx: idx })).filter((e) =>
+          (type !== "COST" || !e.excluded) &&
+          (type !== "EXCLUDED" || e.excluded) &&
+          (!search || `${e.vendor} ${e.account} ${e.note}`.toLowerCase().includes(search))
+        );
 
-        const { search, category, type } = state.expenseFilter;
-        const filtered = expenses.filter((e) => (category === "ALL" || e.category === category) && (type !== "COST" || e.isCost) && (type !== "NON_COST" || !e.isCost) && (!search || `${e.vendor} ${e.account} ${e.category} ${e.note}`.toLowerCase().includes(search)));
-        document.getElementById("expenseLedgerTable").innerHTML = `<thead><tr><th>납부일</th><th>거래처</th><th>계정과목</th><th>분류</th><th>성격</th><th>금액(원)</th><th>비고</th></tr></thead><tbody>${filtered.map((e) => `<tr><td>${e.day}</td><td style="text-align:left; font-weight:600;">${e.vendor}</td><td style="text-align:left;">${e.account}</td><td style="text-align:left;">${e.category}</td><td style="text-align:center;"><span class="badge ${e.isCost ? "badge-info" : "badge-warning"}">${e.isCost ? "원가성" : "적금/원금"}</span></td><td class="num">${fmt(e.amount)}</td><td class="text-muted" style="text-align:left;">${e.note}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="5">조회 합계 (${filtered.length}건)</td><td class="num">${fmt(filtered.reduce((s, e) => s + e.amount, 0))}원</td><td></td></tr></tfoot>`;
+        const tbl = document.getElementById("expenseLedgerTable");
+        tbl.innerHTML = `<thead><tr><th style="width:44px;">No</th><th style="width:74px;">납부일</th><th>거래처</th><th style="width:130px;">금액 (원)</th><th style="width:155px;">계정과목</th><th>비고</th><th style="width:105px;">제외(적금·이자)</th><th style="width:54px;">삭제</th></tr></thead>
+          <tbody>
+            ${indexed.map((e, rowNo) => `
+              <tr class="${e.excluded ? "excel-row-excluded" : ""}">
+                <td style="text-align:center;" class="num text-muted">${rowNo + 1}</td>
+                <td><input type="text" class="excel-cell-input" data-ex-field="day" data-idx="${e._idx}" value="${escapeHtml(e.day)}" /></td>
+                <td><input type="text" class="excel-cell-input" data-ex-field="vendor" data-idx="${e._idx}" value="${escapeHtml(e.vendor)}" /></td>
+                <td><input type="number" class="excel-cell-input excel-cell-num" data-ex-field="amount" data-idx="${e._idx}" value="${e.amount}" step="100" /></td>
+                <td><input type="text" class="excel-cell-input" data-ex-field="account" data-idx="${e._idx}" value="${escapeHtml(e.account)}" /></td>
+                <td><input type="text" class="excel-cell-input" data-ex-field="note" data-idx="${e._idx}" value="${escapeHtml(e.note)}" /></td>
+                <td style="text-align:center;">
+                  <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-size:11.5px; font-weight:700;">
+                    <input type="checkbox" data-ex-excl="${e._idx}" ${e.excluded ? "checked" : ""} />
+                    <span>${e.excluded ? "제외됨" : "산입"}</span>
+                  </label>
+                </td>
+                <td style="text-align:center;"><button type="button" class="btn btn-danger-ghost" data-ex-del="${e._idx}">삭제</button></td>
+              </tr>`).join("")}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3">총 지출 (${expenses.length}건)</td>
+              <td class="num">${fmt(curTotal)}원</td>
+              <td colspan="2">제외(적금·이자·원금): <span class="num text-neg">-${fmt(curExcluded)}원</span></td>
+              <td colspan="2">실질 원가산입: <span class="num text-pos">${fmt(curIncluded)}원</span></td>
+            </tr>
+          </tfoot>`;
+
+        tbl.querySelectorAll("[data-ex-field]").forEach((inp) => inp.addEventListener("change", () => {
+          const idx = Number(inp.dataset.idx), field = inp.dataset.exField;
+          const row = state.monthlyLedgers[state.activeMonth].expenses[idx];
+          if (field === "amount") {
+            row.amount = Math.max(0, Number(inp.value) || 0);
+          } else {
+            row[field] = inp.value;
+            if ((field === "vendor" || field === "account") && isAutoExcludedExpense(row.vendor, row.account, "")) {
+              row.excluded = true;
+            }
+          }
+          persistState("월관리비 수정 저장됨"); renderAll();
+        }));
+
+        tbl.querySelectorAll("[data-ex-excl]").forEach((chk) => chk.addEventListener("change", () => {
+          state.monthlyLedgers[state.activeMonth].expenses[Number(chk.dataset.exExcl)].excluded = chk.checked;
+          persistState("제외 설정 변경됨"); renderAll();
+        }));
+
+        tbl.querySelectorAll("[data-ex-del]").forEach((btn) => btn.addEventListener("click", () => {
+          state.monthlyLedgers[state.activeMonth].expenses.splice(Number(btn.dataset.exDel), 1);
+          persistState("행 삭제됨"); renderAll();
+        }));
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       }
 
       function exportCsv() {
@@ -1552,4 +1873,3 @@
   </script>
 </body>
 </html>
-
