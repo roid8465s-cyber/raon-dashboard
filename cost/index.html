@@ -10,6 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" id="pwaManifestLink" href="#" />
   <title>제품 원가 산출 대시보드 · ㈜라온이앤지</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -417,12 +418,12 @@
           <input type="number" class="input-box" id="topbarCustomOverhead" value="430" step="10" style="width:72px; display:none;" title="직접입력 ㎡당 관리비(원)" />
         </div>
 
-        <button type="button" class="btn" id="ghOpenModalBtn" title="GitHub 저장소 연동 설정">
-          <span class="sync-dot" id="ghSyncDot"></span>
-          <span id="ghStatusText">GitHub 연동</span>
+        <button type="button" class="btn" id="openCloudModalBtn" title="Supabase 클라우드 DB 연동 설정">
+          <span class="sync-dot" id="cloudDot"></span>
+          <span id="cloudStatusText">클라우드 연결 중...</span>
         </button>
-        <button type="button" class="btn" id="ghPullBtn" title="GitHub(cost/data.json)에서 최신 자료 불러오기">불러오기</button>
-        <button type="button" class="btn btn-emerald" id="ghPushBtn" title="수정한 BOM·월관리비를 GitHub에 저장">GitHub 저장</button>
+        <button type="button" class="btn" id="cloudPullBtn" title="Supabase 클라우드에서 최신 자료 새로고침">클라우드 새로고침</button>
+        <button type="button" class="btn btn-emerald" id="cloudPushBtn" title="현재 자료 즉시 클라우드 저장">클라우드 저장</button>
         <button type="button" class="btn" id="exportJsonBtn" title="JSON 파일 백업">백업</button>
         <button type="button" class="btn" id="importJsonBtn" title="백업 파일 불러오기">복원</button>
         <input type="file" id="importJsonFile" accept="application/json" style="display:none;" />
@@ -826,67 +827,98 @@
 
   <div class="chart-tooltip" id="chartTooltip"></div>
 
-  <!-- GitHub 자료 연동 모달 -->
-  <div class="modal-backdrop" id="ghModalBackdrop">
+  <!-- Supabase 클라우드 DB 연동 모달 -->
+  <div class="modal-backdrop" id="cloudModalBackdrop">
     <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
         <div>
-          <h3 style="font-size:16px; font-weight:800;">GitHub 자료 실시간 연동 설정</h3>
-          <p style="font-size:12px; color:var(--text-subtle);">BOM 및 월별 누적 관리비를 GitHub 저장소(<code>cost/data.json</code>)에 직접 저장·동기화합니다.</p>
+          <h3 style="font-size:16px; font-weight:800;">Supabase 클라우드 DB 연동</h3>
+          <p style="font-size:12px; color:var(--text-subtle);">원사·매출장 대시보드와 동일한 Supabase 클라우드에 BOM 및 월별 관리비를 저장·동기화합니다.</p>
         </div>
-        <button type="button" class="btn" id="ghCloseModalBtn" style="white-space:nowrap; flex-shrink:0;">닫기</button>
+        <button type="button" class="btn" id="cloudCloseModalBtn" style="white-space:nowrap; flex-shrink:0;">닫기</button>
       </div>
 
-      <div class="modal-field">
-        <label>GitHub 저장소 (owner/repo)</label>
-        <input type="text" id="ghRepoInput" value="roid8465s-cyber/raon-dashboard" />
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <div class="modal-field">
-          <label>브랜치 (Branch)</label>
-          <input type="text" id="ghBranchInput" value="main" />
-        </div>
-        <div class="modal-field">
-          <label>데이터 파일 경로</label>
-          <input type="text" id="ghPathInput" value="cost/data.json" />
-        </div>
-      </div>
-      <div class="modal-field">
-        <label>GitHub Personal Access Token (PAT · 저장용, 이 기기 브라우저에만 저장됨)</label>
-        <input type="password" id="ghTokenInput" placeholder="github_pat_... 또는 ghp_..." autocomplete="off" />
+      <div id="cloudModalMsg" style="font-size:12px; padding:9px 11px; border-radius:8px; background:var(--surface-alt); border:1px solid var(--border); margin-bottom:12px; color:var(--text-muted);">
+        클라우드 연결 상태 확인 중...
       </div>
 
-      <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; margin-bottom:12px; cursor:pointer;">
-        <input type="checkbox" id="ghAutoLoadChk" checked />
-        <span>페이지 열 때 GitHub 최신 자료 자동 불러오기 (조회 전용 기기는 토큰 없이도 자동 동기화)</span>
+      <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; margin-bottom:8px; cursor:pointer;">
+        <input type="checkbox" id="sbAutoPushChk" checked />
+        <span>수정 시 2초 후 Supabase 클라우드 자동저장</span>
       </label>
 
       <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; margin-bottom:12px; cursor:pointer;">
-        <input type="checkbox" id="ghAutoPushChk" checked />
-        <span>수정 시 5초 후 GitHub 자동저장 (PAT 토큰 등록 시 자동 커밋)</span>
+        <input type="checkbox" id="sbAutoPollChk" checked />
+        <span>15초마다 클라우드 최신 자료 자동 동기화 (PC ↔ 모바일 실시간 반영)</span>
       </label>
 
-      <div id="ghModalMsg" style="font-size:12px; padding:8px 10px; border-radius:8px; background:var(--surface-alt); border:1px solid var(--border); margin-bottom:12px; color:var(--text-muted);">
-        상태 확인 중...
+      <!-- 선택적 관리자 로그인 (sales 모듈과 동일한 Supabase Auth 계정) -->
+      <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:11px 12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; font-size:12px;">
+          <span id="sbAuthStateRow" style="font-weight:700; color:var(--text);">현재 상태: 비로그인 (익명 접근)</span>
+          <button type="button" class="btn btn-danger-ghost" id="sbLogoutBtn" style="display:none;">로그아웃</button>
+        </div>
+        <form id="sbLoginForm" style="display:grid; grid-template-columns:1fr 1fr auto; gap:6px; align-items:center;">
+          <input type="text" id="sbLoginId" class="input-box" style="text-align:left; font-weight:500;" placeholder="관리자 아이디 또는 이메일" autocomplete="username" />
+          <input type="password" id="sbLoginPw" class="input-box" style="text-align:left; font-weight:500;" placeholder="비밀번호" autocomplete="current-password" />
+          <button type="submit" class="btn" id="sbLoginBtn">로그인</button>
+        </form>
       </div>
 
-      <details style="font-size:12px; color:var(--text-muted); margin-bottom:14px; background:var(--surface-alt); padding:9px 12px; border-radius:8px; border:1px solid var(--border);">
-        <summary style="font-weight:700; cursor:pointer; color:var(--text);">토큰(PAT) 발급 30초 안내 (저장 시 1회만 입력)</summary>
-        <ol style="margin-top:7px; padding-left:18px; line-height:1.6;">
-          <li>GitHub 로그인 → 우측 상단 프로필 → <b>Settings</b> → <b>Developer settings</b></li>
-          <li><b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b></li>
-          <li>Repository access에서 <b>Only select repositories</b> → <code>raon-dashboard</code> 선택</li>
-          <li>Permissions → Repository permissions → <b>Contents: Read and write</b> 선택 후 생성</li>
-          <li>생성된 토큰을 위 입력칸에 붙여넣고 <b>설정 저장</b>을 누르면 완료됩니다.</li>
-        </ol>
+      <!-- 테이블 생성 SQL (최초 1회) -->
+      <details id="sbSqlDetails" style="font-size:12px; color:var(--text-muted); margin-bottom:12px; background:var(--surface-alt); padding:9px 12px; border-radius:8px; border:1px solid var(--border);">
+        <summary style="font-weight:700; cursor:pointer; color:var(--text);">Supabase 테이블 생성 SQL (최초 1회 실행)</summary>
+        <p style="margin:7px 0; line-height:1.5;">Supabase 대시보드 → <b>SQL Editor</b>에서 아래 SQL을 1회 실행하면 즉시 모든 기기에서 자동저장됩니다.</p>
+        <pre id="sbSetupSql" style="background:#0f172a; color:#e2e8f0; padding:10px; border-radius:8px; font-size:11px; overflow-x:auto; line-height:1.45; margin-bottom:8px;">create table if not exists public.cost_dashboard_state (
+  id text primary key,
+  payload jsonb not null,
+  updated_at timestamptz not null default now(),
+  updated_by text
+);
+
+alter table public.cost_dashboard_state enable row level security;
+
+-- 1) 조회 허용 (모든 기기에서 대시보드 조회)
+create policy "Allow read cost_dashboard_state"
+  on public.cost_dashboard_state for select
+  using (true);
+
+-- 2) 저장 허용 (yarn 모듈과 동일하게 바로 자동저장하려면 아래 정책 사용)
+create policy "Allow write cost_dashboard_state"
+  on public.cost_dashboard_state for all
+  using (true)
+  with check (true);
+
+-- ※ sales 모듈처럼 관리자 로그인 후에만 저장하게 하려면 위 2번 대신 아래를 사용하세요:
+-- create policy "Allow auth write cost_dashboard_state"
+--   on public.cost_dashboard_state for all
+--   to authenticated using (true) with check (true);</pre>
+        <button type="button" class="btn" id="copySbSqlBtn">SQL 복사</button>
       </details>
 
-      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between;">
-        <button type="button" class="btn btn-danger-ghost" id="ghClearTokenBtn">이 기기 토큰 삭제</button>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn" id="ghModalPullBtn">GitHub에서 불러오기</button>
-          <button type="button" class="btn btn-emerald" id="ghModalSavePushBtn">설정 저장 + GitHub에 저장</button>
+      <!-- 고급 연결 설정 -->
+      <details style="font-size:12px; color:var(--text-muted); margin-bottom:14px; background:var(--surface-alt); padding:9px 12px; border-radius:8px; border:1px solid var(--border);">
+        <summary style="font-weight:700; cursor:pointer; color:var(--text);">고급 연결 설정 (URL · Key · 테이블)</summary>
+        <div style="margin-top:8px;">
+          <div class="modal-field">
+            <label>Supabase Project URL</label>
+            <input type="text" id="sbUrlInput" />
+          </div>
+          <div class="modal-field">
+            <label>Supabase Publishable / Anon Key</label>
+            <input type="text" id="sbKeyInput" />
+          </div>
+          <div class="modal-field">
+            <label>테이블명</label>
+            <input type="text" id="sbTableInput" />
+          </div>
+          <button type="button" class="btn" id="sbSaveCfgBtn">연결 설정 적용</button>
         </div>
+      </details>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn" id="cloudModalPullBtn">클라우드에서 불러오기</button>
+        <button type="button" class="btn btn-emerald" id="cloudModalPushBtn">지금 클라우드에 저장</button>
       </div>
     </div>
   </div>
@@ -1419,69 +1451,102 @@
       }
 
       let state = loadState();
-      const GH_CFG_KEY = "RAON_GH_SYNC_CFG_V1";
+      const SB_CFG_KEY = "raon_cost_sb_cfg_v1";
+      const DEFAULT_SB_CFG = {
+        url: "https://uplyxlqwkjbguctqxzdm.supabase.co",
+        anonKey: "sb_publishable_JicPcm9v4pEx6Qad75_VNQ_vC7XS--d",
+        table: "cost_dashboard_state",
+        rowId: "main",
+        autoPush: true,
+        autoPoll: true,
+      };
 
-      function loadGhConfig() {
-        const def = { repo: "roid8465s-cyber/raon-dashboard", branch: "main", path: "cost/data.json", token: "", autoLoad: true, autoPush: true, lastSha: "", lastSyncAt: "", localDirty: false };
+      function loadSbConfig() {
         try {
-          const raw = localStorage.getItem(GH_CFG_KEY);
-          return raw ? { ...def, ...JSON.parse(raw) } : def;
-        } catch (e) { return def; }
+          const raw = localStorage.getItem(SB_CFG_KEY);
+          return raw ? { ...DEFAULT_SB_CFG, ...JSON.parse(raw) } : { ...DEFAULT_SB_CFG };
+        } catch (e) { return { ...DEFAULT_SB_CFG }; }
       }
-      let ghCfg = loadGhConfig();
-      let ghAutoPushTimer = null;
-      let ghPushInFlight = false;
-      let ghPushQueued = false;
+      let sbCfg = loadSbConfig();
+      let sbClient = null;
+      let sbUser = null;
+      let sbConnected = false;
+      let sbTableMissing = false;
+      let sbLastSyncAt = "";
+      let sbLastUpdatedAt = "";
+      let sbLocalDirty = false;
+      let sbAutoPushTimer = null;
+      let sbPushInFlight = false;
+      let sbPushQueued = false;
+      let sbPollTimer = null;
 
-      function scheduleAutoPush() {
-        if (ghAutoPushTimer) clearTimeout(ghAutoPushTimer);
-        if (!ghCfg.autoPush || !ghCfg.token) return;
-        const badge = document.getElementById("saveStatusBadge");
-        if (badge) badge.textContent = "5초 후 GitHub 자동저장...";
-        ghAutoPushTimer = setTimeout(() => {
-          ghAutoPushTimer = null;
-          pushToGithub(true);
-        }, 5000);
-      }
-
-      function saveGhConfig() {
-        try { localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghCfg)); } catch (e) {}
-        updateGhStatusUi();
+      function saveSbConfig() {
+        try { localStorage.setItem(SB_CFG_KEY, JSON.stringify(sbCfg)); } catch (e) {}
+        updateCloudUi();
       }
 
-      function utf8ToBase64(str) {
-        const bytes = new TextEncoder().encode(str);
-        let bin = "";
-        bytes.forEach((b) => { bin += String.fromCharCode(b); });
-        return btoa(bin);
+      function isMissingTableError(err) {
+        if (!err) return false;
+        const msg = `${err.message || ""} ${err.details || ""} ${err.hint || ""}`;
+        return err.code === "42P01" || err.code === "PGRST205" || /does not exist|Could not find the table/i.test(msg);
       }
 
-      function base64ToUtf8(b64) {
-        const bin = atob(b64.replace(/\s/g, ""));
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return new TextDecoder().decode(bytes);
+      function isRlsError(err) {
+        if (!err) return false;
+        const msg = `${err.message || ""} ${err.details || ""}`;
+        return err.code === "42501" || /row-level security|permission denied/i.test(msg);
       }
 
-      function updateGhStatusUi(overrideMsg) {
-        const dot = document.getElementById("ghSyncDot");
-        const txt = document.getElementById("ghStatusText");
-        const msgEl = document.getElementById("ghModalMsg");
+      function updateAuthUi() {
+        const row = document.getElementById("sbAuthStateRow");
+        const logoutBtn = document.getElementById("sbLogoutBtn");
+        const loginForm = document.getElementById("sbLoginForm");
+        if (row) {
+          row.textContent = sbUser ? `로그인됨: ${sbUser.email}` : "현재 상태: 비로그인 (익명 접근)";
+        }
+        if (logoutBtn) logoutBtn.style.display = sbUser ? "inline-flex" : "none";
+        if (loginForm) loginForm.style.display = sbUser ? "none" : "grid";
+      }
+
+      function updateCloudUi(overrideMsg) {
+        const dot = document.getElementById("cloudDot");
+        const txt = document.getElementById("cloudStatusText");
+        const msgEl = document.getElementById("cloudModalMsg");
         if (dot) {
-          dot.className = "sync-dot " + (ghCfg.localDirty ? "dirty" : ghCfg.lastSyncAt ? "ok" : "");
+          dot.className = "sync-dot " + (sbTableMissing ? "dirty" : sbLocalDirty ? "dirty" : sbConnected ? "ok" : "");
         }
         if (txt) {
-          txt.textContent = ghCfg.localDirty
-            ? (ghCfg.autoPush && ghCfg.token ? "자동저장 대기" : "미저장 수정 있음")
-            : ghCfg.lastSyncAt
-              ? (ghCfg.autoPush && ghCfg.token ? "GitHub 자동저장 ON" : "GitHub 연동됨")
-              : "GitHub 연동";
+          if (!sbClient) txt.textContent = "오프라인 (로컬 모드)";
+          else if (sbTableMissing) txt.textContent = "DB 테이블 생성 필요";
+          else if (sbLocalDirty) txt.textContent = sbCfg.autoPush ? "클라우드 저장 대기" : "미저장 수정 있음";
+          else if (sbConnected) txt.textContent = sbCfg.autoPush ? "클라우드 자동저장 ON" : "클라우드 DB 연결됨";
+          else txt.textContent = "클라우드 확인 중...";
         }
         if (msgEl) {
-          msgEl.textContent = overrideMsg || (ghCfg.lastSyncAt
-            ? `마지막 동기화: ${ghCfg.lastSyncAt} · 커밋 SHA: ${(ghCfg.lastSha || "-").slice(0, 7)}${ghCfg.localDirty ? " (로컬 수정 미저장)" : ""}`
-            : "아직 동기화 전입니다. 조회(불러오기)는 토큰 없이도 가능하며, 저장 시 PAT 토큰이 필요합니다.");
+          if (overrideMsg) {
+            msgEl.textContent = overrideMsg;
+          } else if (!sbClient) {
+            msgEl.textContent = "Supabase SDK를 불러오지 못해 로컬 모드로 동작 중입니다.";
+          } else if (sbTableMissing) {
+            msgEl.textContent = `Supabase에 '${sbCfg.table}' 테이블이 아직 없습니다. 아래 [Supabase 테이블 생성 SQL]을 SQL Editor에서 1회 실행해 주세요.`;
+          } else if (sbConnected) {
+            msgEl.textContent = `클라우드 DB 연결됨 (${sbCfg.table}) · 마지막 동기화: ${sbLastSyncAt || "-"}${sbLocalDirty ? " (미저장 수정 있음)" : ""}`;
+          } else {
+            msgEl.textContent = "Supabase 클라우드 DB 연결 확인 중...";
+          }
         }
+        updateAuthUi();
+      }
+
+      function scheduleAutoPush() {
+        if (sbAutoPushTimer) clearTimeout(sbAutoPushTimer);
+        if (!sbCfg.autoPush || !sbClient || sbTableMissing) return;
+        const badge = document.getElementById("saveStatusBadge");
+        if (badge) badge.textContent = "2초 후 클라우드 자동저장...";
+        sbAutoPushTimer = setTimeout(() => {
+          sbAutoPushTimer = null;
+          pushToCloud(true);
+        }, 2000);
       }
 
       function buildSyncPayload() {
@@ -1524,121 +1589,184 @@
         renderAll();
       }
 
-      async function pullFromGithub(silent = false) {
-        const apiUrl = `https://api.github.com/repos/${ghCfg.repo}/contents/${ghCfg.path}?ref=${encodeURIComponent(ghCfg.branch)}&_=${Date.now()}`;
-        const headers = { Accept: "application/vnd.github+json" };
-        if (ghCfg.token) headers.Authorization = `Bearer ${ghCfg.token}`;
-
+      async function pullFromCloud(silent = false) {
+        if (!sbClient) {
+          updateCloudUi();
+          if (!silent) alert("Supabase 연결을 초기화할 수 없습니다.");
+          return;
+        }
         try {
-          let payload = null, sha = "";
-          const res = await fetch(apiUrl, { headers, cache: "no-store" });
-          if (res.ok) {
-            const json = await res.json();
-            sha = json.sha || "";
-            payload = JSON.parse(base64ToUtf8(json.content));
-          } else {
-            // Rate limit 등 fallback: 동일 출처 정적 ./data.json
-            const fallback = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
-            if (!fallback.ok) throw new Error(`GitHub 응답 오류 (${res.status})`);
-            payload = await fallback.json();
+          const { data, error } = await sbClient
+            .from(sbCfg.table)
+            .select("id, payload, updated_at, updated_by")
+            .eq("id", sbCfg.rowId)
+            .maybeSingle();
+
+          if (error) {
+            if (isMissingTableError(error)) {
+              sbTableMissing = true;
+              sbConnected = false;
+              const det = document.getElementById("sbSqlDetails");
+              if (det) det.open = true;
+              updateCloudUi();
+              if (!silent) openCloudModal();
+              return;
+            }
+            throw error;
           }
-          applySyncPayload(payload);
-          ghCfg.lastSha = sha || ghCfg.lastSha;
-          ghCfg.lastSyncAt = new Date().toLocaleString("ko-KR");
-          ghCfg.localDirty = false;
-          saveGhConfig();
+
+          sbTableMissing = false;
+          sbConnected = true;
+
+          if (!data) {
+            sbLastSyncAt = new Date().toLocaleTimeString("ko-KR");
+            updateCloudUi();
+            if (sbCfg.autoPush) await pushToCloud(true);
+            return;
+          }
+
+          if (data.payload) {
+            applySyncPayload(data.payload);
+          }
+          sbLastUpdatedAt = data.updated_at || "";
+          sbLastSyncAt = new Date().toLocaleTimeString("ko-KR");
+          sbLocalDirty = false;
+          updateCloudUi();
           const badge = document.getElementById("saveStatusBadge");
-          if (badge) badge.textContent = "GitHub 동기화됨";
-          if (!silent) alert("GitHub 저장소에서 최신 자료를 불러왔습니다.");
+          if (badge) badge.textContent = "클라우드 동기화됨";
+          if (!silent) alert("Supabase 클라우드에서 최신 자료를 불러왔습니다.");
         } catch (err) {
-          if (!silent) alert("GitHub 불러오기 실패: " + err.message);
-          updateGhStatusUi("불러오기 실패: " + err.message);
+          sbConnected = false;
+          updateCloudUi("클라우드 조회 오류: " + (err.message || err));
+          if (!silent) alert("클라우드 불러오기 실패: " + (err.message || err));
         }
       }
 
-      async function pushToGithub(silent = false) {
-        if (!ghCfg.token) {
-          if (silent) return;
-          openGhModal();
-          updateGhStatusUi("GitHub에 저장하려면 먼저 Personal Access Token(PAT)을 입력해 주세요.");
+      async function pushToCloud(silent = false) {
+        if (!sbClient) {
+          if (!silent) alert("Supabase 연결을 초기화할 수 없습니다.");
           return;
         }
-        if (ghAutoPushTimer) {
-          clearTimeout(ghAutoPushTimer);
-          ghAutoPushTimer = null;
+        if (sbAutoPushTimer) {
+          clearTimeout(sbAutoPushTimer);
+          sbAutoPushTimer = null;
         }
-        if (ghPushInFlight) {
-          ghPushQueued = true;
+        if (sbPushInFlight) {
+          sbPushQueued = true;
           return;
         }
-        ghPushInFlight = true;
-        const apiUrl = `https://api.github.com/repos/${ghCfg.repo}/contents/${ghCfg.path}`;
-        const headers = {
-          Accept: "application/vnd.github+json",
-          Authorization: `Bearer ${ghCfg.token}`,
-          "Content-Type": "application/json",
-        };
+        sbPushInFlight = true;
+        const badge = document.getElementById("saveStatusBadge");
         try {
-          const badge = document.getElementById("saveStatusBadge");
-          if (badge) badge.textContent = silent ? "GitHub 자동저장 중..." : "GitHub 저장 중...";
-          updateGhStatusUi(silent ? "GitHub 자동저장 중..." : "GitHub에 저장(커밋) 중...");
-          // 최신 sha 조회 (파일이 존재할 경우)
-          let sha = undefined;
-          const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghCfg.branch)}&_=${Date.now()}`, { headers, cache: "no-store" });
-          if (getRes.ok) {
-            const existing = await getRes.json();
-            sha = existing.sha;
-          }
-          const contentStr = JSON.stringify(buildSyncPayload(), null, 2);
-          const body = {
-            message: `Sync RAON cost & monthly overhead data (${new Date().toLocaleString("ko-KR")})`,
-            content: utf8ToBase64(contentStr),
-            branch: ghCfg.branch,
+          if (badge) badge.textContent = silent ? "클라우드 자동저장 중..." : "클라우드 저장 중...";
+          updateCloudUi(silent ? "클라우드 자동저장 중..." : "Supabase 클라우드에 저장 중...");
+          const nowIso = new Date().toISOString();
+          const row = {
+            id: sbCfg.rowId,
+            payload: buildSyncPayload(),
+            updated_at: nowIso,
+            updated_by: (sbUser && sbUser.email) || "anonymous",
           };
-          if (sha) body.sha = sha;
-
-          const putRes = await fetch(apiUrl, { method: "PUT", headers, body: JSON.stringify(body) });
-          const putJson = await putRes.json();
-          if (!putRes.ok) throw new Error(putJson.message || `HTTP ${putRes.status}`);
-
-          ghCfg.lastSha = (putJson.content && putJson.content.sha) || "";
-          ghCfg.lastSyncAt = new Date().toLocaleString("ko-KR");
-          ghCfg.localDirty = false;
-          saveGhConfig();
-          if (badge) badge.textContent = silent ? "GitHub 자동저장됨" : "GitHub 저장 완료";
-          if (!silent) {
-            alert(`GitHub에 저장되었습니다!\n커밋: ${(putJson.commit && putJson.commit.sha ? putJson.commit.sha.slice(0, 7) : "완료")}`);
+          const { error } = await sbClient.from(sbCfg.table).upsert(row, { onConflict: "id" });
+          if (error) {
+            if (isMissingTableError(error)) {
+              sbTableMissing = true;
+              sbConnected = false;
+              const det = document.getElementById("sbSqlDetails");
+              if (det) det.open = true;
+              updateCloudUi();
+              if (badge) badge.textContent = "DB 테이블 필요";
+              if (!silent) openCloudModal();
+              return;
+            }
+            if (isRlsError(error)) {
+              updateCloudUi("권한 오류(RLS): 관리자 로그인이 필요하거나 쓰기 정책을 확인해 주세요.");
+              if (badge) badge.textContent = "로그인 필요";
+              if (!silent) {
+                openCloudModal();
+                alert("클라우드 저장 권한이 없습니다. 모달에서 관리자 로그인을 하거나 테이블 RLS 정책을 확인해 주세요.");
+              }
+              return;
+            }
+            throw error;
           }
+
+          sbTableMissing = false;
+          sbConnected = true;
+          sbLastUpdatedAt = nowIso;
+          sbLastSyncAt = new Date().toLocaleTimeString("ko-KR");
+          sbLocalDirty = false;
+          updateCloudUi();
+          if (badge) badge.textContent = silent ? "클라우드 자동저장됨" : "클라우드 저장 완료";
+          if (!silent) alert("Supabase 클라우드에 저장되었습니다.");
         } catch (err) {
-          updateGhStatusUi("저장 실패: " + err.message);
-          const badge = document.getElementById("saveStatusBadge");
-          if (badge) badge.textContent = "GitHub 저장 실패";
-          if (!silent) alert("GitHub 저장 실패: " + err.message);
+          updateCloudUi("클라우드 저장 실패: " + (err.message || err));
+          if (badge) badge.textContent = "클라우드 저장 실패";
+          if (!silent) alert("클라우드 저장 실패: " + (err.message || err));
         } finally {
-          ghPushInFlight = false;
-          if (ghPushQueued) {
-            ghPushQueued = false;
-            pushToGithub(true);
+          sbPushInFlight = false;
+          if (sbPushQueued) {
+            sbPushQueued = false;
+            pushToCloud(true);
           }
         }
       }
 
-      function openGhModal() {
-        document.getElementById("ghRepoInput").value = ghCfg.repo;
-        document.getElementById("ghBranchInput").value = ghCfg.branch;
-        document.getElementById("ghPathInput").value = ghCfg.path;
-        document.getElementById("ghTokenInput").value = ghCfg.token;
-        document.getElementById("ghAutoLoadChk").checked = ghCfg.autoLoad;
-        document.getElementById("ghAutoPushChk").checked = ghCfg.autoPush;
-        updateGhStatusUi();
-        document.getElementById("ghModalBackdrop").classList.add("open");
+      async function pollCloudForUpdates() {
+        if (!sbCfg.autoPoll || !sbClient || sbLocalDirty || sbPushInFlight || sbTableMissing) return;
+        if (document.visibilityState !== "visible") return;
+        try {
+          const { data, error } = await sbClient
+            .from(sbCfg.table)
+            .select("updated_at")
+            .eq("id", sbCfg.rowId)
+            .maybeSingle();
+          if (error || !data || !data.updated_at) return;
+          if (data.updated_at !== sbLastUpdatedAt) {
+            await pullFromCloud(true);
+          }
+        } catch (e) {}
+      }
+
+      function initSupabaseClient() {
+        if (sbPollTimer) {
+          clearInterval(sbPollTimer);
+          sbPollTimer = null;
+        }
+        sbClient = window.supabase && typeof window.supabase.createClient === "function"
+          ? window.supabase.createClient(sbCfg.url, sbCfg.anonKey)
+          : null;
+        if (!sbClient) {
+          updateCloudUi();
+          return;
+        }
+        sbClient.auth.getSession().then(({ data }) => {
+          sbUser = data && data.session ? data.session.user : null;
+          updateAuthUi();
+        }).catch(() => {});
+        sbClient.auth.onAuthStateChange((_event, session) => {
+          sbUser = session ? session.user : null;
+          updateAuthUi();
+        });
+        if (!sbLocalDirty) pullFromCloud(true);
+        sbPollTimer = setInterval(pollCloudForUpdates, 15000);
+      }
+
+      function openCloudModal() {
+        document.getElementById("sbUrlInput").value = sbCfg.url;
+        document.getElementById("sbKeyInput").value = sbCfg.anonKey;
+        document.getElementById("sbTableInput").value = sbCfg.table;
+        document.getElementById("sbAutoPushChk").checked = sbCfg.autoPush;
+        document.getElementById("sbAutoPollChk").checked = sbCfg.autoPoll;
+        updateCloudUi();
+        document.getElementById("cloudModalBackdrop").classList.add("open");
       }
 
       function persistState(msg = "자동 저장됨") {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          ghCfg.localDirty = true;
-          saveGhConfig();
+          sbLocalDirty = true;
+          updateCloudUi();
           const el = document.getElementById("saveStatusBadge");
           if (el) el.textContent = msg;
           scheduleAutoPush();
@@ -1708,41 +1836,65 @@
 
         document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
 
-        // GitHub 연동 이벤트
-        document.getElementById("ghOpenModalBtn").addEventListener("click", openGhModal);
-        document.getElementById("ghCloseModalBtn").addEventListener("click", () => document.getElementById("ghModalBackdrop").classList.remove("open"));
-        document.getElementById("ghPullBtn").addEventListener("click", () => pullFromGithub(false));
-        document.getElementById("ghPushBtn").addEventListener("click", () => pushToGithub(false));
-        document.getElementById("ghAutoPushChk").addEventListener("change", (e) => {
-          ghCfg.autoPush = e.target.checked;
-          saveGhConfig();
-          if (ghCfg.autoPush && ghCfg.localDirty && ghCfg.token) scheduleAutoPush();
+        // Supabase 클라우드 연동 이벤트
+        document.getElementById("openCloudModalBtn").addEventListener("click", openCloudModal);
+        document.getElementById("cloudCloseModalBtn").addEventListener("click", () => document.getElementById("cloudModalBackdrop").classList.remove("open"));
+        document.getElementById("cloudPullBtn").addEventListener("click", () => pullFromCloud(false));
+        document.getElementById("cloudPushBtn").addEventListener("click", () => pushToCloud(false));
+        document.getElementById("cloudModalPullBtn").addEventListener("click", () => pullFromCloud(false));
+        document.getElementById("cloudModalPushBtn").addEventListener("click", () => pushToCloud(false));
+
+        document.getElementById("sbAutoPushChk").addEventListener("change", (e) => {
+          sbCfg.autoPush = e.target.checked;
+          saveSbConfig();
+          if (sbCfg.autoPush && sbLocalDirty && sbClient && !sbTableMissing) scheduleAutoPush();
         });
-        document.getElementById("ghModalPullBtn").addEventListener("click", () => {
-          ghCfg.repo = document.getElementById("ghRepoInput").value.trim() || ghCfg.repo;
-          ghCfg.branch = document.getElementById("ghBranchInput").value.trim() || ghCfg.branch;
-          ghCfg.path = document.getElementById("ghPathInput").value.trim() || ghCfg.path;
-          ghCfg.token = document.getElementById("ghTokenInput").value.trim();
-          ghCfg.autoLoad = document.getElementById("ghAutoLoadChk").checked;
-          ghCfg.autoPush = document.getElementById("ghAutoPushChk").checked;
-          saveGhConfig();
-          pullFromGithub(false);
+        document.getElementById("sbAutoPollChk").addEventListener("change", (e) => {
+          sbCfg.autoPoll = e.target.checked;
+          saveSbConfig();
         });
-        document.getElementById("ghModalSavePushBtn").addEventListener("click", () => {
-          ghCfg.repo = document.getElementById("ghRepoInput").value.trim() || ghCfg.repo;
-          ghCfg.branch = document.getElementById("ghBranchInput").value.trim() || ghCfg.branch;
-          ghCfg.path = document.getElementById("ghPathInput").value.trim() || ghCfg.path;
-          ghCfg.token = document.getElementById("ghTokenInput").value.trim();
-          ghCfg.autoLoad = document.getElementById("ghAutoLoadChk").checked;
-          ghCfg.autoPush = document.getElementById("ghAutoPushChk").checked;
-          saveGhConfig();
-          pushToGithub(false);
+
+        document.getElementById("copySbSqlBtn").addEventListener("click", async () => {
+          const sql = document.getElementById("sbSetupSql").textContent;
+          try {
+            await navigator.clipboard.writeText(sql);
+            const btn = document.getElementById("copySbSqlBtn");
+            btn.textContent = "복사 완료!";
+            setTimeout(() => (btn.textContent = "SQL 복사"), 2000);
+          } catch (e) {
+            alert("복사 권한이 없어 직접 선택해 복사해 주세요.");
+          }
         });
-        document.getElementById("ghClearTokenBtn").addEventListener("click", () => {
-          ghCfg.token = "";
-          document.getElementById("ghTokenInput").value = "";
-          saveGhConfig();
-          updateGhStatusUi("이 기기에서 토큰을 삭제했습니다.");
+
+        document.getElementById("sbSaveCfgBtn").addEventListener("click", () => {
+          sbCfg.url = document.getElementById("sbUrlInput").value.trim() || DEFAULT_SB_CFG.url;
+          sbCfg.anonKey = document.getElementById("sbKeyInput").value.trim() || DEFAULT_SB_CFG.anonKey;
+          sbCfg.table = document.getElementById("sbTableInput").value.trim() || DEFAULT_SB_CFG.table;
+          saveSbConfig();
+          initSupabaseClient();
+        });
+
+        document.getElementById("sbLoginForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!sbClient) return;
+          let email = document.getElementById("sbLoginId").value.trim();
+          const password = document.getElementById("sbLoginPw").value;
+          if (!email || !password) return;
+          if (!email.includes("@")) email = `${email}@raon.local`;
+          const { error } = await sbClient.auth.signInWithPassword({ email, password });
+          if (error) {
+            alert("로그인 실패: " + error.message);
+            return;
+          }
+          document.getElementById("sbLoginPw").value = "";
+          updateCloudUi("관리자 로그인 완료");
+        });
+
+        document.getElementById("sbLogoutBtn").addEventListener("click", async () => {
+          if (!sbClient) return;
+          await sbClient.auth.signOut();
+          sbUser = null;
+          updateCloudUi("로그아웃되었습니다.");
         });
 
         buildSimInputs();
@@ -1751,10 +1903,8 @@
         buildExpHandlers();
         syncAllInputs();
         renderAll();
-        updateGhStatusUi();
-        if (ghCfg.autoLoad && !ghCfg.localDirty) {
-          pullFromGithub(true);
-        }
+        updateCloudUi();
+        initSupabaseClient();
       }
 
       function syncTopControls(cumUnitCost) {
