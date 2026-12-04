@@ -313,6 +313,50 @@
       background: var(--emerald-soft); border: 1px solid #a7f3d0; border-radius: 12px; padding: 12px 16px;
     }
 
+    .year-month-picker { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+    .year-switcher-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .year-nav { display: inline-flex; align-items: center; gap: 6px; }
+    .year-label { font-size: 15px; font-weight: 800; color: #065f46; min-width: 66px; text-align: center; }
+    .month-grid-12 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+    .month-pill {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      padding: 7px 9px; border-radius: 9px; border: 1.5px solid #cbd5e1;
+      background: #ffffff; cursor: pointer; text-align: left; transition: all 0.14s; font-family: inherit;
+    }
+    .month-pill:hover { border-color: var(--emerald); transform: translateY(-1px); }
+    .month-pill.has-data { border-color: #6ee7b7; background: #f0fdf4; }
+    .month-pill.active {
+      border-color: var(--emerald); background: var(--emerald); color: #ffffff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.22);
+    }
+    .month-pill.active .mp-sub, .month-pill.active .mp-prod { color: rgba(255, 255, 255, 0.9); }
+    .month-pill.pending {
+      border-color: #f59e0b; background: #fffbeb; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
+    }
+    .mp-top { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 800; }
+    .mp-sub { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .mp-prod { font-size: 10px; color: #047857; font-weight: 600; }
+
+    .new-month-box {
+      display: none; background: #f0fdf4; border: 1.5px dashed var(--emerald);
+      border-radius: 12px; padding: 22px 18px; text-align: center; margin-top: 4px;
+    }
+    .new-month-box.open { display: block; }
+
+    .sheet-save-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; background: #f8fafc; border: 1px solid var(--border-strong);
+      border-radius: 10px; margin-bottom: 12px;
+    }
+    .sheet-save-bar.bottom { margin-top: 12px; margin-bottom: 0; background: #f0fdf4; border-color: #a7f3d0; }
+
+    .draft-status-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 700; background: #e2e8f0; color: #475569;
+    }
+    .draft-status-pill.dirty { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .draft-status-pill.saved { background: #d1fae5; color: #065f46; }
+
     .excel-meta-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       background: #f8fafc; border: 1px solid var(--border-strong); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 12.5px;
@@ -370,11 +414,17 @@
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-2, .grid-sidebar { grid-template-columns: 1fr; }
     }
+    @media (max-width: 900px) {
+      .month-grid-12 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
     @media (max-width: 640px) {
       .kpi-grid { grid-template-columns: 1fr; }
       .main-wrap { padding: 12px; }
       .portal-nav-inner { padding: 8px 12px; }
       .module-header-card { padding: 14px; }
+    }
+    @media (max-width: 560px) {
+      .month-grid-12 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -803,92 +853,123 @@
       <!-- 월 선택 및 엑셀 양식 시트 -->
       <div class="card">
         <div class="month-bar" style="margin-bottom:14px;">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-            <label style="font-size:13px; font-weight:800; color:#065f46;">편집할 월:</label>
-            <select class="select-input" id="monthSelect" style="font-weight:700;"></select>
-            <input type="month" class="select-input" id="newMonthPicker" value="2026-10" />
-            <button type="button" class="btn" id="copyMonthBtn">+ 전월 양식 복사해 새 월 추가</button>
-            <button type="button" class="btn" id="emptyMonthBtn">+ 빈 시트로 새 월 추가</button>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-            <label style="font-size:12.5px; font-weight:700; color:#065f46;">월 생산량(㎡):</label>
-            <span class="badge badge-info" id="monthlyProdSourceBadge">수동 입력</span>
-            <input type="number" class="input-box" id="monthlyProdM2Input" style="width:110px;" step="100" min="1" />
-            <button type="button" class="btn" id="presetProd168Btn">168,000㎡</button>
-          </div>
-        </div>
-
-        <!-- 엑셀 시트 상단 메타 정보 (작성일 / 작성자 / 법인명) -->
-        <div class="excel-meta-bar">
-          <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
-            <span><strong>㈜라온이앤지</strong> · <span id="sheetMonthTitle"></span> 관리비 내역</span>
-            <span>작성일: <input type="date" class="select-input" id="sheetDateInput" style="padding:3px 7px;" /></span>
-            <span>작성자: <input type="text" class="select-input" id="sheetAuthorInput" style="width:110px; padding:3px 7px;" placeholder="예: 강민혜 사원" /></span>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <button type="button" class="btn" id="togglePasteBtn">엑셀 복사·붙여넣기 일괄입력</button>
-            <button type="button" class="btn" id="exportMonthCsvBtn">이 월 엑셀(CSV) 저장</button>
-            <button type="button" class="btn" id="resetMonthExpBtn">9월 원본 복구</button>
+          <div class="year-month-picker">
+            <div class="year-switcher-row">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+                <div class="year-nav">
+                  <button type="button" class="btn" id="expYearPrevBtn" style="padding:4px 9px;">◀</button>
+                  <span class="year-label" id="expYearLabel">2026년</span>
+                  <button type="button" class="btn" id="expYearNextBtn" style="padding:4px 9px;">▶</button>
+                </div>
+                <span style="font-size:12.5px; font-weight:700; color:#065f46;">월을 클릭해 바로 작성하거나 새 월을 시작하세요.</span>
+              </div>
+              <div id="monthlyProdControls" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <label style="font-size:12.5px; font-weight:700; color:#065f46;">월 생산량(㎡):</label>
+                <span class="badge badge-info" id="monthlyProdSourceBadge">수동 입력</span>
+                <input type="number" class="input-box" id="monthlyProdM2Input" style="width:110px;" step="100" min="1" />
+                <button type="button" class="btn" id="presetProd168Btn">168,000㎡</button>
+              </div>
+            </div>
+            <div class="month-grid-12" id="monthGrid12"></div>
           </div>
         </div>
 
-        <!-- 신규 관리비 항목 등록 폼 -->
-        <form id="addExpenseForm" class="form-grid">
-          <div class="form-field"><label>납부일</label><input type="text" id="newExpDay" placeholder="예: 15" value="15" required /></div>
-          <div class="form-field"><label>거래처</label><input type="text" id="newExpVendor" placeholder="예: 한국전력공사" required /></div>
-          <div class="form-field"><label>금액 (원)</label><input type="number" id="newExpAmount" placeholder="금액" min="0" step="100" required /></div>
-          <div class="form-field">
-            <label>계정과목</label>
-            <input type="text" id="newExpAccount" list="accountDatalist" placeholder="예: 전력비(제)" required />
-            <datalist id="accountDatalist">
-              <option value="급여(제품)"></option>
-              <option value="직원급여(판)"></option>
-              <option value="임원급여(판)"></option>
-              <option value="복리후생비(제품)"></option>
-              <option value="세금과공과(제품)"></option>
-              <option value="전력비(제)"></option>
-              <option value="수도광열비(제품)"></option>
-              <option value="지급수수료(판)"></option>
-              <option value="지급수수료(제품)"></option>
-              <option value="통신비(판)"></option>
-              <option value="카드(판)"></option>
-              <option value="접대비-카드(판)"></option>
-              <option value="이자비용"></option>
-              <option value="장기차입금"></option>
-              <option value="퇴직급여"></option>
-              <option value="퇴직보험예치금"></option>
-              <option value="예수금"></option>
-              <option value="정기예.적금"></option>
-            </datalist>
-          </div>
-          <div class="form-field"><label>비고</label><input type="text" id="newExpNote" placeholder="메모" /></div>
-          <div class="form-field"><button type="submit" class="btn btn-emerald" style="width:100%; justify-content:center;">+ 항목 등록</button></div>
-        </form>
-
-        <!-- 엑셀 붙여넣기 박스 -->
-        <div class="paste-box" id="excelPasteBox">
-          <div style="font-size:12.5px; font-weight:700; color:var(--text);">엑셀에서 <code>납부일 / 거래처 / 금액 / 계정과목 / 비고</code> 열을 드래그 복사(Ctrl+C)한 뒤 아래에 붙여넣고 [행 일괄 추가]를 누르세요. (정기적금만 자동 제외)</div>
-          <textarea id="excelPasteTextarea" placeholder="예)&#10;5	한국전력공사	5797490	전력비(제)	10월 전기세&#10;3	정기적금	2000000	정기예.적금	적금 (자동 제외)"></textarea>
-          <div style="display:flex; gap:8px; justify-content:flex-end;">
-            <button type="button" class="btn" id="cancelPasteBtn">닫기</button>
-            <button type="button" class="btn btn-emerald" id="applyPasteBtn">행 일괄 추가</button>
+        <!-- 미생성 월 빠른 시작 안내 -->
+        <div class="new-month-box" id="newMonthStartBox">
+          <h3 id="newMonthTitle" style="font-size:15px; font-weight:800; color:#065f46; margin-bottom:6px;"></h3>
+          <p id="newMonthSub" style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;"></p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+            <button type="button" class="btn btn-emerald" id="startCopyMonthBtn" style="padding:9px 16px; font-size:13px;"></button>
+            <button type="button" class="btn" id="startEmptyMonthBtn" style="padding:9px 16px; font-size:13px;">빈 시트로 작성 시작 (5행)</button>
           </div>
         </div>
 
-        <div class="filter-bar">
-          <input type="text" class="search-input" id="expSearchInput" placeholder="거래처, 계정과목, 비고 검색..." />
-          <select class="select-input" id="expAccountFilter"><option value="ALL">전체 계정과목</option></select>
-          <select class="select-input" id="expTypeSelect">
-            <option value="ALL">전체 (관리비 + 적금)</option>
-            <option value="COST">원가산입 관리비만 (적금 제외)</option>
-            <option value="EXCLUDED">제외 항목(적금)만 보기</option>
-          </select>
-          <span style="font-size:12px; color:var(--text-subtle);">※ 정기적금(정기예.적금) 항목만 자동 제외됩니다. 입력된 내역은 <b>[수정]</b> 버튼을 눌러야 수정할 수 있습니다.</span>
-        </div>
+        <!-- 선택 월 직접 입력 시트 -->
+        <div id="activeMonthSheetWrap">
+          <datalist id="accountDatalist">
+            <option value="급여(제품)"></option>
+            <option value="직원급여(판)"></option>
+            <option value="임원급여(판)"></option>
+            <option value="복리후생비(제품)"></option>
+            <option value="세금과공과(제품)"></option>
+            <option value="전력비(제)"></option>
+            <option value="수도광열비(제품)"></option>
+            <option value="지급수수료(판)"></option>
+            <option value="지급수수료(제품)"></option>
+            <option value="통신비(판)"></option>
+            <option value="카드(판)"></option>
+            <option value="접대비-카드(판)"></option>
+            <option value="이자비용"></option>
+            <option value="장기차입금"></option>
+            <option value="퇴직급여"></option>
+            <option value="퇴직보험예치금"></option>
+            <option value="예수금"></option>
+            <option value="정기예.적금"></option>
+          </datalist>
 
-        <!-- 엑셀 스타일 관리비 시트 (잠금형: 수정 클릭 시 편집) -->
-        <div class="table-wrap">
-          <table class="excel-table" id="expenseLedgerTable"></table>
+          <!-- 엑셀 시트 상단 메타 정보 (작성일 / 작성자 / 법인명) -->
+          <div class="excel-meta-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+              <span><strong>㈜라온이앤지</strong> · <span id="sheetMonthTitle"></span> 관리비 내역</span>
+              <span>작성일: <input type="date" class="select-input" id="sheetDateInput" style="padding:3px 7px;" /></span>
+              <span>작성자: <input type="text" class="select-input" id="sheetAuthorInput" style="width:110px; padding:3px 7px;" placeholder="예: 강민혜 사원" /></span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn" id="togglePasteBtn">엑셀 복사·붙여넣기 일괄입력</button>
+              <button type="button" class="btn" id="exportMonthCsvBtn">이 월 엑셀(CSV) 저장</button>
+              <button type="button" class="btn" id="resetMonthExpBtn">9월 원본 복구</button>
+            </div>
+          </div>
+
+          <!-- 상단 행 추가 & 저장 바 -->
+          <div class="sheet-save-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <button type="button" class="btn" id="addExpRowBtn">+ 행 추가</button>
+              <button type="button" class="btn" id="addExp5RowsBtn">+ 5행 추가</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <span class="draft-status-pill saved" id="monthDraftStatus">✓ 저장됨</span>
+              <button type="button" class="btn btn-emerald" id="saveMonthExpensesBtn" style="padding:7px 16px; font-weight:800;">이 월 관리비 저장</button>
+            </div>
+          </div>
+
+          <!-- 엑셀 붙여넣기 박스 -->
+          <div class="paste-box" id="excelPasteBox">
+            <div style="font-size:12.5px; font-weight:700; color:var(--text);">엑셀에서 <code>납부일 / 거래처 / 금액 / 계정과목 / 비고</code> 열을 드래그 복사(Ctrl+C)한 뒤 아래에 붙여넣고 [행 일괄 추가]를 누르세요. (정기적금만 자동 제외)</div>
+            <textarea id="excelPasteTextarea" placeholder="예)&#10;5	한국전력공사	5797490	전력비(제)	10월 전기세&#10;3	정기적금	2000000	정기예.적금	적금 (자동 제외)"></textarea>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" class="btn" id="cancelPasteBtn">닫기</button>
+              <button type="button" class="btn btn-emerald" id="applyPasteBtn">행 일괄 추가</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <input type="text" class="search-input" id="expSearchInput" placeholder="거래처, 계정과목, 비고 검색..." />
+            <select class="select-input" id="expAccountFilter"><option value="ALL">전체 계정과목</option></select>
+            <select class="select-input" id="expTypeSelect">
+              <option value="ALL">전체 (관리비 + 적금)</option>
+              <option value="COST">원가산입 관리비만 (적금 제외)</option>
+              <option value="EXCLUDED">제외 항목(적금)만 보기</option>
+            </select>
+            <span style="font-size:12px; color:var(--text-subtle);">※ 표에서 바로 입력·수정한 뒤 <b>[이 월 관리비 저장]</b> 버튼을 누르면 클라우드에 저장됩니다. 정기적금(정기예.적금) 항목만 자동 제외됩니다.</span>
+          </div>
+
+          <!-- 엑셀 스타일 직접 입력 관리비 시트 -->
+          <div class="table-wrap">
+            <table class="excel-table" id="expenseLedgerTable"></table>
+          </div>
+
+          <!-- 하단 행 추가 & 저장 바 -->
+          <div class="sheet-save-bar bottom">
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <button type="button" class="btn" id="addExpRowBtnBottom">+ 행 추가</button>
+              <button type="button" class="btn" id="addExp5RowsBtnBottom">+ 5행 추가</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <span class="draft-status-pill saved" id="monthDraftStatusBottom">✓ 저장됨</span>
+              <button type="button" class="btn btn-emerald" id="saveMonthExpensesBtnBottom" style="padding:7px 16px; font-weight:800;">이 월 관리비 저장</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1615,7 +1696,6 @@ create policy "Allow write cost_dashboard_state"
         };
       }
 
-      let editingExpenseIdx = null;
       let editingMaterialIdx = null;
 
       function loadState() {
@@ -1636,6 +1716,11 @@ create policy "Allow write cost_dashboard_state"
       }
 
       let state = loadState();
+      let selectedExpYear = Number(String(state.activeMonth || "2026-09").slice(0, 4)) || 2026;
+      let pendingNewMonth = null;
+      let monthDraft = [];
+      let monthDraftMonth = null;
+      let monthDraftDirty = false;
       const SB_CFG_KEY = "raon_cost_sb_cfg_v1";
       const DEFAULT_SB_CFG = {
         url: "https://uplyxlqwkjbguctqxzdm.supabase.co",
@@ -1755,8 +1840,12 @@ create policy "Allow write cost_dashboard_state"
 
       function applySyncPayload(data) {
         if (!data || !data.bom || !data.monthlyLedgers) throw new Error("데이터 형식이 올바르지 않습니다.");
-        editingExpenseIdx = null;
         editingMaterialIdx = null;
+        pendingNewMonth = null;
+        monthDraftMonth = null;
+        monthDraftDirty = false;
+        const nextActiveMonth = data.activeMonth || Object.keys(data.monthlyLedgers).sort()[0];
+        selectedExpYear = Number(String(nextActiveMonth || "2026-09").slice(0, 4)) || 2026;
         state = {
           ...createInitialState(),
           ...state,
@@ -1769,7 +1858,7 @@ create policy "Allow write cost_dashboard_state"
           coatingPrices: data.coatingPrices || state.coatingPrices,
           sellingPrices: data.sellingPrices || state.sellingPrices,
           bom: { ...buildDefaultBom(), ...data.bom },
-          activeMonth: data.activeMonth || Object.keys(data.monthlyLedgers).sort()[0],
+          activeMonth: nextActiveMonth,
           monthlyLedgers: data.monthlyLedgers,
           materialReceipts: Array.isArray(data.materialReceipts) ? data.materialReceipts : (state.materialReceipts || []),
         };
@@ -1902,7 +1991,7 @@ create policy "Allow write cost_dashboard_state"
       }
 
       async function pollCloudForUpdates() {
-        if (!sbCfg.autoPoll || !sbClient || sbLocalDirty || sbPushInFlight || sbTableMissing) return;
+        if (!sbCfg.autoPoll || !sbClient || sbLocalDirty || monthDraftDirty || sbPushInFlight || sbTableMissing) return;
         if (document.visibilityState !== "visible") return;
         try {
           const { data, error } = await sbClient
@@ -2034,7 +2123,11 @@ create policy "Allow write cost_dashboard_state"
         document.getElementById("resetBtn").addEventListener("click", () => {
           if (!confirm("BOM, 단가, 월별 누적 관리비 데이터를 엑셀 원본 상태로 초기화하시겠습니까?")) return;
           localStorage.removeItem(STORAGE_KEY);
+          pendingNewMonth = null;
+          monthDraftMonth = null;
+          monthDraftDirty = false;
           state = createInitialState();
+          selectedExpYear = Number(String(state.activeMonth || "2026-09").slice(0, 4)) || 2026;
           syncAllInputs(); renderAll();
           persistState("원본 복구됨");
         });
@@ -2058,7 +2151,11 @@ create policy "Allow write cost_dashboard_state"
             try {
               const parsed = JSON.parse(ev.target.result);
               if (!parsed.bom || !parsed.monthlyLedgers) throw new Error("형식 오류");
+              pendingNewMonth = null;
+              monthDraftMonth = null;
+              monthDraftDirty = false;
               state = { ...createInitialState(), ...parsed };
+              selectedExpYear = Number(String(state.activeMonth || "2026-09").slice(0, 4)) || 2026;
               persistState("백업 복원 완료"); syncAllInputs(); renderAll();
             } catch (err) { alert("올바른 라온이앤지 백업 JSON 파일이 아닙니다."); }
           };
@@ -2218,45 +2315,199 @@ create policy "Allow write cost_dashboard_state"
         }));
       }
 
-      function buildExpHandlers() {
-        document.getElementById("monthSelect").addEventListener("change", (e) => {
-          state.activeMonth = e.target.value;
-          editingExpenseIdx = null;
-          persistState(); renderAll();
+      function syncMonthDraftFromState(force = false) {
+        const ledger = state.monthlyLedgers[state.activeMonth];
+        const source = ledger && Array.isArray(ledger.expenses) ? ledger.expenses : [];
+        if (force || monthDraftMonth !== state.activeMonth || !monthDraftDirty) {
+          monthDraft = deepClone(source);
+          monthDraftMonth = state.activeMonth;
+          monthDraftDirty = false;
+        }
+      }
+
+      function confirmLeaveDirtyMonth() {
+        if (!monthDraftDirty) return true;
+        return confirm("저장하지 않은 관리비 입력/수정 내용이 있습니다. 저장하지 않고 다른 월로 이동하시겠습니까?");
+      }
+
+      function getBestCopySourceMonth(targetYm) {
+        const keys = Object.keys(state.monthlyLedgers).sort();
+        const prev = keys.filter((k) => k < targetYm);
+        if (prev.length) return prev[prev.length - 1];
+        if (state.monthlyLedgers[state.activeMonth]) return state.activeMonth;
+        return keys[keys.length - 1];
+      }
+
+      function getFilteredDraftRows() {
+        const { search, account: accFilter, type } = state.expenseFilter;
+        return monthDraft.map((e, idx) => ({ ...e, _idx: idx, _excl: isExcludedSavings(e.vendor, e.account) })).filter((e) => {
+          const eAcc = (e.account || "미분류").trim() || "미분류";
+          if (accFilter !== "ALL" && eAcc !== accFilter) return false;
+          if (type === "COST" && e._excl) return false;
+          if (type === "EXCLUDED" && !e._excl) return false;
+          if (search && !`${e.vendor} ${e.account} ${e.note}`.toLowerCase().includes(search)) return false;
+          return true;
+        });
+      }
+
+      function updateDraftUiStatus() {
+        const label = `${state.activeMonth} 관리비 저장`;
+        ["saveMonthExpensesBtn", "saveMonthExpensesBtnBottom"].forEach((id) => {
+          const btn = document.getElementById(id);
+          if (btn && btn.dataset.flashSaved !== "1") btn.textContent = label;
+        });
+        ["monthDraftStatus", "monthDraftStatusBottom"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.className = "draft-status-pill " + (monthDraftDirty ? "dirty" : "saved");
+          el.textContent = monthDraftDirty ? "● 미저장 변경사항 있음 · 저장 버튼을 눌러주세요" : "✓ 저장됨";
         });
 
-        function addMonth(copyFromCurrent) {
-          const ym = document.getElementById("newMonthPicker").value;
-          if (!ym) return;
-          if (state.monthlyLedgers[ym] && !confirm(`${ym} 데이터가 이미 있습니다. 새로 덮어쓸까요?`)) return;
-          const src = state.monthlyLedgers[state.activeMonth];
-          state.monthlyLedgers[ym] = {
+        let draftExcluded = 0, draftIncluded = 0;
+        monthDraft.forEach((e) => {
+          const amt = Number(e.amount) || 0;
+          if (isExcludedSavings(e.vendor, e.account)) draftExcluded += amt;
+          else draftIncluded += amt;
+        });
+        const filtered = getFilteredDraftRows();
+        const filteredSum = filtered.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+        const countEl = document.getElementById("expFootCount");
+        const sumEl = document.getElementById("expFootFilteredSum");
+        const exclEl = document.getElementById("expFootExcluded");
+        const inclEl = document.getElementById("expFootIncluded");
+        if (countEl) countEl.textContent = `조회 합계 (${filtered.length}건 / 전체 ${monthDraft.length}건)`;
+        if (sumEl) sumEl.textContent = `${fmt(filteredSum)}원`;
+        if (exclEl) exclEl.textContent = `-${fmt(draftExcluded)}원`;
+        if (inclEl) inclEl.textContent = `${fmt(draftIncluded)}원`;
+      }
+
+      function saveMonthExpenses() {
+        const ledger = state.monthlyLedgers[state.activeMonth];
+        if (!ledger) return;
+        const cleaned = monthDraft
+          .map((e) => ({
+            day: String(e.day ?? "").trim(),
+            vendor: String(e.vendor ?? "").trim(),
+            amount: Math.max(0, Number(e.amount) || 0),
+            account: String(e.account ?? "").trim(),
+            note: String(e.note ?? "").trim(),
+          }))
+          .filter((e) => e.vendor || e.account || e.note || e.amount > 0);
+        ledger.expenses = cleaned;
+        monthDraft = deepClone(cleaned);
+        monthDraftMonth = state.activeMonth;
+        monthDraftDirty = false;
+        persistState(`${state.activeMonth} 관리비 저장됨`);
+        pushToCloud(true);
+        renderAll();
+        ["saveMonthExpensesBtn", "saveMonthExpensesBtnBottom"].forEach((id) => {
+          const btn = document.getElementById(id);
+          if (!btn) return;
+          btn.dataset.flashSaved = "1";
+          btn.textContent = "✓ 저장 완료!";
+          setTimeout(() => {
+            btn.dataset.flashSaved = "0";
+            btn.textContent = `${state.activeMonth} 관리비 저장`;
+          }, 1400);
+        });
+      }
+
+      function appendBlankDraftRows(count) {
+        if (!state.monthlyLedgers[state.activeMonth]) return;
+        const startIdx = monthDraft.length;
+        for (let i = 0; i < count; i++) {
+          monthDraft.push({ day: "", vendor: "", amount: 0, account: "", note: "" });
+        }
+        if (state.expenseFilter.search || state.expenseFilter.account !== "ALL" || state.expenseFilter.type !== "ALL") {
+          state.expenseFilter = { search: "", account: "ALL", type: "ALL" };
+          const sEl = document.getElementById("expSearchInput");
+          const aEl = document.getElementById("expAccountFilter");
+          const tEl = document.getElementById("expTypeSelect");
+          if (sEl) sEl.value = "";
+          if (aEl) aEl.value = "ALL";
+          if (tEl) tEl.value = "ALL";
+        }
+        monthDraftDirty = true;
+        renderExpenses(window.calculateCostModel(state));
+        const focusEl = document.querySelector(`#expenseLedgerTable [data-draft-idx="${startIdx}"][data-draft-field="day"]`);
+        if (focusEl) focusEl.focus();
+      }
+
+      function buildExpHandlers() {
+        document.getElementById("expYearPrevBtn").addEventListener("click", () => {
+          selectedExpYear -= 1;
+          renderExpenses(window.calculateCostModel(state));
+        });
+        document.getElementById("expYearNextBtn").addEventListener("click", () => {
+          selectedExpYear += 1;
+          renderExpenses(window.calculateCostModel(state));
+        });
+
+        document.getElementById("startCopyMonthBtn").addEventListener("click", () => {
+          if (!pendingNewMonth) return;
+          const srcYm = getBestCopySourceMonth(pendingNewMonth);
+          const src = state.monthlyLedgers[srcYm] || {};
+          state.monthlyLedgers[pendingNewMonth] = {
             writtenDate: new Date().toISOString().slice(0, 10),
             author: src.author || "강민혜 사원",
-            prodM2: salesProdByMonth[ym] || src.prodM2,
-            expenses: copyFromCurrent ? deepClone(src.expenses) : [],
+            prodM2: salesProdByMonth[pendingNewMonth] || src.prodM2 || 168000,
+            expenses: deepClone(src.expenses || []),
           };
-          state.activeMonth = ym;
-          editingExpenseIdx = null;
-          persistState(`${ym} 월 추가됨`); renderAll();
-        }
+          state.activeMonth = pendingNewMonth;
+          pendingNewMonth = null;
+          monthDraftMonth = null;
+          monthDraftDirty = false;
+          persistState(`${state.activeMonth} 복사 생성됨`);
+          pushToCloud(true);
+          renderAll();
+        });
 
-        document.getElementById("copyMonthBtn").addEventListener("click", () => addMonth(true));
-        document.getElementById("emptyMonthBtn").addEventListener("click", () => addMonth(false));
+        document.getElementById("startEmptyMonthBtn").addEventListener("click", () => {
+          if (!pendingNewMonth) return;
+          const cur = state.monthlyLedgers[state.activeMonth] || {};
+          state.monthlyLedgers[pendingNewMonth] = {
+            writtenDate: new Date().toISOString().slice(0, 10),
+            author: cur.author || "강민혜 사원",
+            prodM2: salesProdByMonth[pendingNewMonth] || 168000,
+            expenses: [],
+          };
+          state.activeMonth = pendingNewMonth;
+          pendingNewMonth = null;
+          monthDraft = Array.from({ length: 5 }, () => ({ day: "", vendor: "", amount: 0, account: "", note: "" }));
+          monthDraftMonth = state.activeMonth;
+          monthDraftDirty = false;
+          persistState(`${state.activeMonth} 새 시트 생성됨`);
+          pushToCloud(true);
+          renderAll();
+          const firstCell = document.querySelector('#expenseLedgerTable [data-draft-idx="0"][data-draft-field="day"]');
+          if (firstCell) firstCell.focus();
+        });
+
+        document.getElementById("addExpRowBtn").addEventListener("click", () => appendBlankDraftRows(1));
+        document.getElementById("addExp5RowsBtn").addEventListener("click", () => appendBlankDraftRows(5));
+        document.getElementById("addExpRowBtnBottom").addEventListener("click", () => appendBlankDraftRows(1));
+        document.getElementById("addExp5RowsBtnBottom").addEventListener("click", () => appendBlankDraftRows(5));
+        document.getElementById("saveMonthExpensesBtn").addEventListener("click", saveMonthExpenses);
+        document.getElementById("saveMonthExpensesBtnBottom").addEventListener("click", saveMonthExpenses);
 
         document.getElementById("monthlyProdM2Input").addEventListener("input", (e) => {
+          if (!state.monthlyLedgers[state.activeMonth]) return;
           state.monthlyLedgers[state.activeMonth].prodM2 = Math.max(1, Number(e.target.value) || 1);
           persistState("월 생산량 저장됨"); renderAll();
         });
         document.getElementById("presetProd168Btn").addEventListener("click", () => {
+          if (!state.monthlyLedgers[state.activeMonth]) return;
           state.monthlyLedgers[state.activeMonth].prodM2 = 168000;
           persistState(); renderAll();
         });
         document.getElementById("sheetDateInput").addEventListener("change", (e) => {
+          if (!state.monthlyLedgers[state.activeMonth]) return;
           state.monthlyLedgers[state.activeMonth].writtenDate = e.target.value;
           persistState();
         });
         document.getElementById("sheetAuthorInput").addEventListener("input", (e) => {
+          if (!state.monthlyLedgers[state.activeMonth]) return;
           state.monthlyLedgers[state.activeMonth].author = e.target.value;
           persistState();
         });
@@ -2272,22 +2523,6 @@ create policy "Allow write cost_dashboard_state"
         document.getElementById("applyCumOhBtn").addEventListener("click", () => {
           state.overheadMode = "monthly";
           persistState("누적 월관리비 원가 반영됨"); renderAll();
-        });
-
-        document.getElementById("addExpenseForm").addEventListener("submit", (e) => {
-          e.preventDefault();
-          const day = document.getElementById("newExpDay").value.trim();
-          const vendor = document.getElementById("newExpVendor").value.trim();
-          const amount = Math.max(0, Number(document.getElementById("newExpAmount").value) || 0);
-          const account = document.getElementById("newExpAccount").value.trim();
-          const note = document.getElementById("newExpNote").value.trim();
-          if (!vendor || !account) return;
-          state.monthlyLedgers[state.activeMonth].expenses.push({ day, vendor, amount, account, note });
-          document.getElementById("newExpVendor").value = "";
-          document.getElementById("newExpAmount").value = "";
-          document.getElementById("newExpNote").value = "";
-          editingExpenseIdx = null;
-          persistState("관리비 항목 등록됨"); renderAll();
         });
 
         document.getElementById("togglePasteBtn").addEventListener("click", () => document.getElementById("excelPasteBox").classList.toggle("open"));
@@ -2306,19 +2541,22 @@ create policy "Allow write cost_dashboard_state"
             const account = (cols[3] || "").trim();
             const note = (cols[4] || "").trim();
             if (!vendor && !amount) return;
-            state.monthlyLedgers[state.activeMonth].expenses.push({ day, vendor, amount, account, note });
+            monthDraft.push({ day, vendor, amount, account, note });
             added++;
           });
           document.getElementById("excelPasteTextarea").value = "";
           document.getElementById("excelPasteBox").classList.remove("open");
-          editingExpenseIdx = null;
-          persistState(`${added}행 붙여넣기 완료`); renderAll();
+          if (added > 0) {
+            monthDraftDirty = true;
+            const badge = document.getElementById("saveStatusBadge");
+            if (badge) badge.textContent = `${added}행 붙여넣기됨 · [이 월 관리비 저장]을 눌러주세요`;
+          }
+          renderExpenses(window.calculateCostModel(state));
         });
 
         document.getElementById("exportMonthCsvBtn").addEventListener("click", () => {
-          const m = state.monthlyLedgers[state.activeMonth];
           const headers = ["납부일", "거래처", "금액", "계정과목", "비고", "적금제외여부"];
-          const rows = m.expenses.map((e) => [e.day, e.vendor, e.amount, e.account, e.note, isExcludedSavings(e.vendor, e.account) ? "적금제외" : "포함"]);
+          const rows = monthDraft.map((e) => [e.day, e.vendor, e.amount, e.account, e.note, isExcludedSavings(e.vendor, e.account) ? "적금제외" : "포함"]);
           const blob = new Blob(["\uFEFF" + [headers, ...rows].map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
           const url = URL.createObjectURL(blob), a = document.createElement("a");
           a.href = url; a.download = `라온이앤지_관리비_${state.activeMonth}.csv`; a.click(); URL.revokeObjectURL(url);
@@ -2327,23 +2565,23 @@ create policy "Allow write cost_dashboard_state"
         document.getElementById("resetMonthExpBtn").addEventListener("click", () => {
           if (!confirm(`${state.activeMonth} 내역을 9월 엑셀 원본으로 복구하시겠습니까?`)) return;
           state.monthlyLedgers[state.activeMonth] = { writtenDate: "2026-10-19", author: "강민혜 사원", prodM2: 168000, expenses: deepClone(BASE.septExpenses) };
-          editingExpenseIdx = null;
-          persistState("9월 원본 복구됨"); renderAll();
+          monthDraftMonth = null;
+          monthDraftDirty = false;
+          persistState("9월 원본 복구됨");
+          pushToCloud(true);
+          renderAll();
         });
 
         document.getElementById("expSearchInput").addEventListener("input", (e) => {
           state.expenseFilter.search = e.target.value.trim().toLowerCase();
-          editingExpenseIdx = null;
           renderExpenses(window.calculateCostModel(state));
         });
         document.getElementById("expAccountFilter").addEventListener("change", (e) => {
           state.expenseFilter.account = e.target.value;
-          editingExpenseIdx = null;
           renderExpenses(window.calculateCostModel(state));
         });
         document.getElementById("expTypeSelect").addEventListener("change", (e) => {
           state.expenseFilter.type = e.target.value;
-          editingExpenseIdx = null;
           renderExpenses(window.calculateCostModel(state));
         });
       }
@@ -2615,10 +2853,12 @@ create policy "Allow write cost_dashboard_state"
       function renderExpenses(model) {
         const { cumStats } = model;
         const months = Object.keys(state.monthlyLedgers).sort();
-        if (!state.monthlyLedgers[state.activeMonth]) state.activeMonth = months[0];
-
-        const monthSelect = document.getElementById("monthSelect");
-        monthSelect.innerHTML = months.map((m) => `<option value="${m}" ${m === state.activeMonth ? "selected" : ""}>${m}</option>`).join("");
+        if (!state.monthlyLedgers[state.activeMonth]) {
+          state.activeMonth = months[0];
+          monthDraftMonth = null;
+          monthDraftDirty = false;
+        }
+        syncMonthDraftFromState(false);
 
         const ledger = state.monthlyLedgers[state.activeMonth];
         const activeSalesProd = Number(salesProdByMonth[state.activeMonth]) || 0;
@@ -2632,6 +2872,72 @@ create policy "Allow write cost_dashboard_state"
           prodBadge.textContent = activeSalesProd > 0 ? "매출장 연동" : "수동 입력";
           prodBadge.className = "badge " + (activeSalesProd > 0 ? "badge-success" : "badge-info");
         }
+
+        // 연도 · 12개월 간편 네비게이션
+        document.getElementById("expYearLabel").textContent = `${selectedExpYear}년`;
+        const gridEl = document.getElementById("monthGrid12");
+        gridEl.innerHTML = Array.from({ length: 12 }, (_, idx) => {
+          const m = idx + 1;
+          const ym = `${selectedExpYear}-${String(m).padStart(2, "0")}`;
+          const mLedger = state.monthlyLedgers[ym];
+          const hasData = !!mLedger;
+          let inclSum = 0;
+          if (hasData) {
+            (mLedger.expenses || []).forEach((e) => {
+              if (!isExcludedSavings(e.vendor, e.account)) inclSum += Number(e.amount) || 0;
+            });
+          }
+          const sProd = Number(salesProdByMonth[ym]) || 0;
+          const isActive = !pendingNewMonth && ym === state.activeMonth;
+          const isPending = pendingNewMonth === ym;
+          const cls = ["month-pill", hasData ? "has-data" : "", isActive ? "active" : "", isPending ? "pending" : ""].filter(Boolean).join(" ");
+          const statusIcon = isActive ? "편집중" : isPending ? "선택" : hasData ? "✓" : "";
+          const subText = hasData ? `${fmt(Math.round(inclSum / 10000))}만원` : "+ 작성하기";
+          const prodLine = sProd > 0 ? `<span class="mp-prod">생산 ${fmt(sProd)}㎡</span>` : "";
+          return `<button type="button" class="${cls}" data-grid-ym="${ym}"><div class="mp-top"><span>${m}월</span><span style="font-size:10.5px;">${statusIcon}</span></div><span class="mp-sub">${subText}</span>${prodLine}</button>`;
+        }).join("");
+
+        gridEl.querySelectorAll("[data-grid-ym]").forEach((btn) => btn.addEventListener("click", () => {
+          const ym = btn.dataset.gridYm;
+          if (!pendingNewMonth && ym === state.activeMonth) return;
+          if (pendingNewMonth === ym) return;
+          if (!confirmLeaveDirtyMonth()) return;
+          if (state.monthlyLedgers[ym]) {
+            pendingNewMonth = null;
+            state.activeMonth = ym;
+            monthDraftMonth = null;
+            monthDraftDirty = false;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            renderAll();
+          } else {
+            pendingNewMonth = ym;
+            renderExpenses(window.calculateCostModel(state));
+          }
+        }));
+
+        // 미생성 월 빠른 시작 안내 vs 선택 월 직접 입력 시트 토글
+        const newBox = document.getElementById("newMonthStartBox");
+        const sheetWrap = document.getElementById("activeMonthSheetWrap");
+        const prodCtrl = document.getElementById("monthlyProdControls");
+        if (pendingNewMonth) {
+          newBox.classList.add("open");
+          sheetWrap.style.display = "none";
+          prodCtrl.style.display = "none";
+          const copySrc = getBestCopySourceMonth(pendingNewMonth);
+          const pSales = Number(salesProdByMonth[pendingNewMonth]) || 0;
+          document.getElementById("newMonthTitle").textContent = `${pendingNewMonth} 관리비 시트가 아직 작성되지 않았습니다`;
+          document.getElementById("newMonthSub").textContent = pSales > 0
+            ? `매출장 생산량(${fmt(pSales)}㎡)이 이미 연동되어 있습니다. 직전 월 내역을 복사하거나 빈 시트(5행)로 바로 작성해 보세요.`
+            : "직전 월의 고정 항목(급여·공과금·수수료 등)을 복사해 금액만 수정하거나, 빈 시트(5행)로 바로 시작할 수 있습니다.";
+          document.getElementById("startCopyMonthBtn").textContent = `${copySrc} 내역 복사해서 작성 시작`;
+        } else {
+          newBox.classList.remove("open");
+          sheetWrap.style.display = "block";
+          prodCtrl.style.display = "flex";
+        }
+
+        const resetMonthBtn = document.getElementById("resetMonthExpBtn");
+        if (resetMonthBtn) resetMonthBtn.style.display = state.activeMonth === "2026-09" ? "" : "none";
 
         const statusBar = document.getElementById("salesProdStatusBar");
         if (statusBar) {
@@ -2650,7 +2956,7 @@ create policy "Allow write cost_dashboard_state"
         document.getElementById("sheetDateInput").value = ledger.writtenDate || "";
         document.getElementById("sheetAuthorInput").value = ledger.author || "";
 
-        // 현재 월 합계 (적금만 제외)
+        // 현재 월 저장된 합계 (적금만 제외)
         const expenses = ledger.expenses || [];
         let curTotal = 0, curExcluded = 0, curIncluded = 0, curExcludedCount = 0;
         expenses.forEach((e) => {
@@ -2690,9 +2996,16 @@ create policy "Allow write cost_dashboard_state"
           <tfoot><tr><td>누적 계</td><td class="num">${fmt(cumStats.cumTotal)}</td><td class="num">${fmt(cumStats.cumExcluded)}</td><td class="num">${fmt(cumStats.cumIncluded)}</td><td class="num">${fmt(cumStats.cumProdM2)}</td><td class="num">-</td><td class="num">${fmt(cumStats.cumIncluded)}</td><td class="num text-pos">${fmt(cumStats.cumUnitCost, 1)}원</td><td></td></tr></tfoot>`;
 
         accTbl.querySelectorAll("[data-pick-month]").forEach((b) => b.addEventListener("click", () => {
-          state.activeMonth = b.dataset.pickMonth;
-          editingExpenseIdx = null;
-          persistState(); renderAll();
+          const ym = b.dataset.pickMonth;
+          if (!pendingNewMonth && ym === state.activeMonth) return;
+          if (!confirmLeaveDirtyMonth()) return;
+          pendingNewMonth = null;
+          state.activeMonth = ym;
+          selectedExpYear = Number(ym.slice(0, 4)) || selectedExpYear;
+          monthDraftMonth = null;
+          monthDraftDirty = false;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderAll();
         }));
         accTbl.querySelectorAll("[data-acc-prod]").forEach((inp) => inp.addEventListener("change", () => {
           const ym = inp.dataset.accProd;
@@ -2704,9 +3017,14 @@ create policy "Allow write cost_dashboard_state"
           const ym = b.dataset.delMonth;
           if (!confirm(`${ym} 월 데이터를 삭제하시겠습니까?`)) return;
           delete state.monthlyLedgers[ym];
+          pendingNewMonth = null;
           state.activeMonth = Object.keys(state.monthlyLedgers).sort()[0];
-          editingExpenseIdx = null;
-          persistState(`${ym} 삭제됨`); renderAll();
+          selectedExpYear = Number(String(state.activeMonth || "2026-09").slice(0, 4)) || selectedExpYear;
+          monthDraftMonth = null;
+          monthDraftDirty = false;
+          persistState(`${ym} 삭제됨`);
+          pushToCloud(true);
+          renderAll();
         }));
 
         // 도넛 차트 (계정과목 기준)
@@ -2774,98 +3092,69 @@ create policy "Allow write cost_dashboard_state"
             </tr>
           </tfoot>`;
 
-        // 계정과목 필터 옵션 갱신
+        // 계정과목 필터 옵션 갱신 (monthDraft 기준)
         const accFilterEl = document.getElementById("expAccountFilter");
-        const distinctAccs = [...new Set(expenses.map((e) => (e.account || "미분류").trim() || "미분류"))];
+        const distinctAccs = [...new Set(monthDraft.map((e) => (e.account || "미분류").trim() || "미분류"))];
         if (state.expenseFilter.account !== "ALL" && !distinctAccs.includes(state.expenseFilter.account)) state.expenseFilter.account = "ALL";
         accFilterEl.innerHTML = `<option value="ALL">전체 계정과목</option>` + distinctAccs.map((a) => `<option value="${escapeHtml(a)}" ${a === state.expenseFilter.account ? "selected" : ""}>${escapeHtml(a)}</option>`).join("");
 
-        // 엑셀 스타일 관리비 시트 (수정 버튼 클릭 시에만 편집)
-        const { search, account: accFilter, type } = state.expenseFilter;
-        const indexed = expenses.map((e, idx) => ({ ...e, _idx: idx, _excl: isExcludedSavings(e.vendor, e.account) })).filter((e) => {
-          const eAcc = (e.account || "미분류").trim() || "미분류";
-          if (accFilter !== "ALL" && eAcc !== accFilter) return false;
-          if (type === "COST" && e._excl) return false;
-          if (type === "EXCLUDED" && !e._excl) return false;
-          if (search && !`${e.vendor} ${e.account} ${e.note}`.toLowerCase().includes(search)) return false;
-          return true;
-        });
-
+        // 엑셀 스타일 직접 입력 관리비 시트
+        const indexed = getFilteredDraftRows();
         const tbl = document.getElementById("expenseLedgerTable");
-        tbl.innerHTML = `<thead><tr><th style="width:42px;">No</th><th style="width:74px;">납부일</th><th>거래처</th><th style="width:130px;">금액 (원)</th><th style="width:165px;">계정과목</th><th>비고</th><th style="width:116px;">수정 / 삭제</th></tr></thead>
+        tbl.innerHTML = `<thead><tr><th style="width:42px;">No</th><th style="width:70px;">납부일</th><th>거래처</th><th style="width:136px;">금액 (원)</th><th style="width:185px;">계정과목</th><th>비고</th><th style="width:68px;">삭제</th></tr></thead>
           <tbody>
-            ${indexed.map((e, rowNo) => {
-              const isEdit = editingExpenseIdx === e._idx;
-              if (isEdit) {
-                return `
-                  <tr style="background:#ecfdf5;">
-                    <td style="text-align:center;" class="num">${rowNo + 1}</td>
-                    <td><input type="text" class="excel-cell-input" data-edit-exp="day" value="${escapeHtml(e.day)}" /></td>
-                    <td><input type="text" class="excel-cell-input" data-edit-exp="vendor" value="${escapeHtml(e.vendor)}" /></td>
-                    <td><input type="number" class="excel-cell-input excel-cell-num" data-edit-exp="amount" value="${e.amount}" step="100" min="0" /></td>
-                    <td><input type="text" class="excel-cell-input" data-edit-exp="account" list="accountDatalist" value="${escapeHtml(e.account)}" /></td>
-                    <td><input type="text" class="excel-cell-input" data-edit-exp="note" value="${escapeHtml(e.note)}" /></td>
-                    <td style="text-align:center;">
-                      <div style="display:inline-flex; gap:4px;">
-                        <button type="button" class="btn btn-emerald" style="padding:4px 8px; font-size:11.5px;" data-exp-save="${e._idx}">저장</button>
-                        <button type="button" class="btn" style="padding:4px 8px; font-size:11.5px;" data-exp-cancel>취소</button>
-                      </div>
-                    </td>
-                  </tr>`;
-              }
-              return `
-                <tr class="${e._excl ? "excel-row-excluded" : ""}">
-                  <td style="text-align:center;" class="num text-muted">${rowNo + 1}</td>
-                  <td style="text-align:center;">${escapeHtml(e.day)}</td>
-                  <td style="text-align:left; font-weight:600;">${escapeHtml(e.vendor)}</td>
-                  <td class="num" style="font-weight:700;">${fmt(e.amount)}</td>
-                  <td style="text-align:left;">${escapeHtml(e.account)} ${e._excl ? '<span class="badge badge-warning">적금제외</span>' : ""}</td>
-                  <td style="text-align:left;" class="text-muted">${escapeHtml(e.note)}</td>
-                  <td style="text-align:center;">
-                    <div style="display:inline-flex; gap:4px;">
-                      <button type="button" class="btn" style="padding:4px 8px; font-size:11.5px;" data-exp-edit="${e._idx}">수정</button>
-                      <button type="button" class="btn btn-danger-ghost" data-exp-del="${e._idx}">삭제</button>
-                    </div>
-                  </td>
-                </tr>`;
-            }).join("")}
+            ${indexed.length === 0 ? `<tr><td colspan="7" style="text-align:center; padding:18px;" class="text-muted">입력된 항목이 없습니다. 상단/하단의 [+ 행 추가] 버튼을 눌러 작성해 주세요.</td></tr>` : indexed.map((e, rowNo) => `
+              <tr class="${e._excl ? "excel-row-excluded" : ""}">
+                <td style="text-align:center;" class="num text-muted">${rowNo + 1}</td>
+                <td><input type="text" class="excel-cell-input" style="text-align:center;" data-draft-idx="${e._idx}" data-draft-field="day" value="${escapeHtml(e.day)}" placeholder="일" /></td>
+                <td><input type="text" class="excel-cell-input" style="font-weight:600;" data-draft-idx="${e._idx}" data-draft-field="vendor" value="${escapeHtml(e.vendor)}" placeholder="거래처명" /></td>
+                <td><input type="number" class="excel-cell-input excel-cell-num" data-draft-idx="${e._idx}" data-draft-field="amount" value="${e.amount === 0 && !e.vendor && !e.account ? "" : e.amount}" placeholder="0" step="100" min="0" /></td>
+                <td>
+                  <div style="display:flex; align-items:center; gap:4px;">
+                    <input type="text" class="excel-cell-input" data-draft-idx="${e._idx}" data-draft-field="account" list="accountDatalist" value="${escapeHtml(e.account)}" placeholder="계정과목" />
+                    <span class="badge badge-warning draft-excl-badge" style="flex-shrink:0; ${e._excl ? "" : "display:none;"}">적금제외</span>
+                  </div>
+                </td>
+                <td><input type="text" class="excel-cell-input" data-draft-idx="${e._idx}" data-draft-field="note" value="${escapeHtml(e.note)}" placeholder="비고" /></td>
+                <td style="text-align:center;"><button type="button" class="btn btn-danger-ghost" data-draft-del="${e._idx}">삭제</button></td>
+              </tr>`).join("")}
           </tbody>
           <tfoot>
             <tr>
-              <td colspan="3">조회 합계 (${indexed.length}건 / 전체 ${expenses.length}건)</td>
-              <td class="num">${fmt(indexed.reduce((s, e) => s + (Number(e.amount) || 0), 0))}원</td>
-              <td colspan="3">당월 적금제외: <span class="num text-muted">-${fmt(curExcluded)}원</span> · 실질 관리비 계: <span class="num text-pos">${fmt(curIncluded)}원</span></td>
+              <td colspan="3" id="expFootCount"></td>
+              <td class="num" id="expFootFilteredSum"></td>
+              <td colspan="3">당월 적금제외: <span class="num text-muted" id="expFootExcluded"></span> · 실질 관리비 계: <span class="num text-pos" id="expFootIncluded"></span></td>
             </tr>
           </tfoot>`;
 
-        tbl.querySelectorAll("[data-exp-edit]").forEach((btn) => btn.addEventListener("click", () => {
-          editingExpenseIdx = Number(btn.dataset.expEdit);
+        tbl.querySelectorAll("[data-draft-idx]").forEach((inp) => inp.addEventListener("input", () => {
+          const idx = Number(inp.dataset.draftIdx);
+          const field = inp.dataset.draftField;
+          const row = monthDraft[idx];
+          if (!row) return;
+          row[field] = field === "amount" ? Math.max(0, Number(inp.value) || 0) : inp.value;
+          monthDraftDirty = true;
+          const tr = inp.closest("tr");
+          const excl = isExcludedSavings(row.vendor, row.account);
+          if (tr) {
+            tr.classList.toggle("excel-row-excluded", excl);
+            const exclBadge = tr.querySelector(".draft-excl-badge");
+            if (exclBadge) exclBadge.style.display = excl ? "" : "none";
+          }
+          updateDraftUiStatus();
+        }));
+
+        tbl.querySelectorAll("[data-draft-del]").forEach((btn) => btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.draftDel);
+          const row = monthDraft[idx];
+          if (!row) return;
+          if ((row.vendor || (Number(row.amount) || 0) > 0) && !confirm(`'${row.vendor || "미입력"}' (${fmt(row.amount || 0)}원) 항목을 삭제하시겠습니까?`)) return;
+          monthDraft.splice(idx, 1);
+          monthDraftDirty = true;
           renderExpenses(window.calculateCostModel(state));
         }));
-        tbl.querySelectorAll("[data-exp-cancel]").forEach((btn) => btn.addEventListener("click", () => {
-          editingExpenseIdx = null;
-          renderExpenses(window.calculateCostModel(state));
-        }));
-        tbl.querySelectorAll("[data-exp-save]").forEach((btn) => btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.expSave);
-          const tr = btn.closest("tr");
-          const row = state.monthlyLedgers[state.activeMonth].expenses[idx];
-          row.day = tr.querySelector('[data-edit-exp="day"]').value.trim();
-          row.vendor = tr.querySelector('[data-edit-exp="vendor"]').value.trim();
-          row.amount = Math.max(0, Number(tr.querySelector('[data-edit-exp="amount"]').value) || 0);
-          row.account = tr.querySelector('[data-edit-exp="account"]').value.trim();
-          row.note = tr.querySelector('[data-edit-exp="note"]').value.trim();
-          editingExpenseIdx = null;
-          persistState("월관리비 수정 저장됨"); renderAll();
-        }));
-        tbl.querySelectorAll("[data-exp-del]").forEach((btn) => btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.expDel);
-          const row = state.monthlyLedgers[state.activeMonth].expenses[idx];
-          if (!confirm(`'${row.vendor}' (${fmt(row.amount)}원) 항목을 삭제하시겠습니까?`)) return;
-          state.monthlyLedgers[state.activeMonth].expenses.splice(idx, 1);
-          editingExpenseIdx = null;
-          persistState("관리비 항목 삭제됨"); renderAll();
-        }));
+
+        updateDraftUiStatus();
       }
 
       /* ---------------- TAB 6: 원자재 입고현황 ---------------- */
