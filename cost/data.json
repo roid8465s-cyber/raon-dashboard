@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-04T04:29:40.981Z",
+  "updatedAt": "2026-12-04T04:29:48.273Z",
   "fabricMode": "excel",
   "overheadMode": "y2026",
   "customOverheadPerM2": 430,
@@ -706,7 +706,7 @@
           "day": "10",
           "vendor": "국민건강보험",
           "amount": 20940,
-          "account": "예수금",
+          "account": "보험료(제품)",
           "note": "삼미기사님 산재보험료",
           "excluded": false
         },
