@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-04T04:29:28.303Z",
+  "updatedAt": "2026-12-04T04:29:40.981Z",
   "fabricMode": "excel",
   "overheadMode": "y2026",
   "customOverheadPerM2": 430,
@@ -689,7 +689,7 @@
         {
           "day": "10",
           "vendor": "지방소득세",
-          "amount": 257490,
+          "amount": 312610,
           "account": "세금과공과(제품)",
           "note": "",
           "excluded": false
@@ -697,7 +697,7 @@
         {
           "day": "10",
           "vendor": "건강보험료외",
-          "amount": 8303840,
+          "amount": 8244020,
           "account": "복리후생비(제품)",
           "note": "기업",
           "excluded": false
@@ -705,7 +705,7 @@
         {
           "day": "10",
           "vendor": "국민건강보험",
-          "amount": 12340,
+          "amount": 20940,
           "account": "예수금",
           "note": "삼미기사님 산재보험료",
           "excluded": false
