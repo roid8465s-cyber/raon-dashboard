@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-04T04:29:04.268Z",
+  "updatedAt": "2026-12-04T04:29:18.618Z",
   "fabricMode": "excel",
   "overheadMode": "y2026",
   "customOverheadPerM2": 430,
@@ -657,7 +657,7 @@
         {
           "day": "5",
           "vendor": "식대",
-          "amount": 2487100,
+          "amount": 2610300,
           "account": "복리후생비(제품)",
           "note": "이가네식당",
           "excluded": false
@@ -665,7 +665,7 @@
         {
           "day": "5",
           "vendor": "한국전력공사",
-          "amount": 5797490,
+          "amount": 8602940,
           "account": "전력비(제)",
           "note": "9월 전기세",
           "excluded": false
