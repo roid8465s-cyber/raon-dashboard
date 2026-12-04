@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-04T04:30:22.853Z",
+  "updatedAt": "2026-12-04T04:30:36.609Z",
   "fabricMode": "excel",
   "overheadMode": "y2026",
   "customOverheadPerM2": 430,
@@ -745,7 +745,7 @@
         {
           "day": "10",
           "vendor": "반남",
-          "amount": 2346600,
+          "amount": 2276420,
           "account": "급여(제품)",
           "note": "",
           "excluded": false
@@ -753,7 +753,7 @@
         {
           "day": "10",
           "vendor": "친",
-          "amount": 2211530,
+          "amount": 2240620,
           "account": "급여(제품)",
           "note": "",
           "excluded": false
@@ -761,7 +761,7 @@
         {
           "day": "10",
           "vendor": "융",
-          "amount": 2342220,
+          "amount": 2284130,
           "account": "급여(제품)",
           "note": "",
           "excluded": false
