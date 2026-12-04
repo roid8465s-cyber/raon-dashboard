@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-04T04:31:47.268Z",
+  "updatedAt": "2026-12-04T04:32:02.036Z",
   "fabricMode": "excel",
   "overheadMode": "y2026",
   "customOverheadPerM2": 430,
@@ -953,7 +953,7 @@
         {
           "day": "27",
           "vendor": "출국만기보험",
-          "amount": 173900,
+          "amount": 179000,
           "account": "퇴직보험예치금",
           "note": "친",
           "excluded": false
