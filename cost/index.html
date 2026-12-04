@@ -508,10 +508,10 @@
       </div>
 
       <div class="card">
-        <div class="card-header">
+          <div class="card-header">
           <div>
             <div class="card-title">재고 · 생산 · 매출 · 손익 종합현황 (1~9월)</div>
-            <div class="card-subtitle">품목 자체 이익률과 전체 매출 대비 이익 기여율 병기</div>
+            <div class="card-subtitle">품목 자체 이익률과 전체 매출 대비 이익 기여율 병기 (기초재고·생산·판매·현재고 직접 수정 가능)</div>
           </div>
         </div>
         <div class="table-wrap"><table id="pnlInventoryTable"></table></div>
@@ -834,7 +834,7 @@
           <h3 style="font-size:16px; font-weight:800;">GitHub 자료 실시간 연동 설정</h3>
           <p style="font-size:12px; color:var(--text-subtle);">BOM 및 월별 누적 관리비를 GitHub 저장소(<code>cost/data.json</code>)에 직접 저장·동기화합니다.</p>
         </div>
-        <button type="button" class="btn" id="ghCloseModalBtn">닫기</button>
+        <button type="button" class="btn" id="ghCloseModalBtn" style="white-space:nowrap; flex-shrink:0;">닫기</button>
       </div>
 
       <div class="modal-field">
@@ -859,6 +859,11 @@
       <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; margin-bottom:12px; cursor:pointer;">
         <input type="checkbox" id="ghAutoLoadChk" checked />
         <span>페이지 열 때 GitHub 최신 자료 자동 불러오기 (조회 전용 기기는 토큰 없이도 자동 동기화)</span>
+      </label>
+
+      <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; margin-bottom:12px; cursor:pointer;">
+        <input type="checkbox" id="ghAutoPushChk" checked />
+        <span>수정 시 5초 후 GitHub 자동저장 (PAT 토큰 등록 시 자동 커밋)</span>
       </label>
 
       <div id="ghModalMsg" style="font-size:12px; padding:8px 10px; border-radius:8px; background:var(--surface-alt); border:1px solid var(--border); margin-bottom:12px; color:var(--text-muted);">
@@ -1357,6 +1362,7 @@
           yarns: deepClone(BASE.yarns),
           extraYarnUsage: deepClone(BASE.extraYarnUsage),
           coatingMaterials: deepClone(BASE.coatingMaterials),
+          coatingLines: deepClone(BASE.coatingLines),
           supplies: deepClone(BASE.supplies),
           products: deepClone(BASE.products),
         };
@@ -1416,13 +1422,27 @@
       const GH_CFG_KEY = "RAON_GH_SYNC_CFG_V1";
 
       function loadGhConfig() {
-        const def = { repo: "roid8465s-cyber/raon-dashboard", branch: "main", path: "cost/data.json", token: "", autoLoad: true, lastSha: "", lastSyncAt: "", localDirty: false };
+        const def = { repo: "roid8465s-cyber/raon-dashboard", branch: "main", path: "cost/data.json", token: "", autoLoad: true, autoPush: true, lastSha: "", lastSyncAt: "", localDirty: false };
         try {
           const raw = localStorage.getItem(GH_CFG_KEY);
           return raw ? { ...def, ...JSON.parse(raw) } : def;
         } catch (e) { return def; }
       }
       let ghCfg = loadGhConfig();
+      let ghAutoPushTimer = null;
+      let ghPushInFlight = false;
+      let ghPushQueued = false;
+
+      function scheduleAutoPush() {
+        if (ghAutoPushTimer) clearTimeout(ghAutoPushTimer);
+        if (!ghCfg.autoPush || !ghCfg.token) return;
+        const badge = document.getElementById("saveStatusBadge");
+        if (badge) badge.textContent = "5초 후 GitHub 자동저장...";
+        ghAutoPushTimer = setTimeout(() => {
+          ghAutoPushTimer = null;
+          pushToGithub(true);
+        }, 5000);
+      }
 
       function saveGhConfig() {
         try { localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghCfg)); } catch (e) {}
@@ -1451,7 +1471,11 @@
           dot.className = "sync-dot " + (ghCfg.localDirty ? "dirty" : ghCfg.lastSyncAt ? "ok" : "");
         }
         if (txt) {
-          txt.textContent = ghCfg.localDirty ? "미저장 수정 있음" : ghCfg.lastSyncAt ? "GitHub 연동됨" : "GitHub 연동";
+          txt.textContent = ghCfg.localDirty
+            ? (ghCfg.autoPush && ghCfg.token ? "자동저장 대기" : "미저장 수정 있음")
+            : ghCfg.lastSyncAt
+              ? (ghCfg.autoPush && ghCfg.token ? "GitHub 자동저장 ON" : "GitHub 연동됨")
+              : "GitHub 연동";
         }
         if (msgEl) {
           msgEl.textContent = overrideMsg || (ghCfg.lastSyncAt
@@ -1532,12 +1556,22 @@
         }
       }
 
-      async function pushToGithub() {
+      async function pushToGithub(silent = false) {
         if (!ghCfg.token) {
+          if (silent) return;
           openGhModal();
           updateGhStatusUi("GitHub에 저장하려면 먼저 Personal Access Token(PAT)을 입력해 주세요.");
           return;
         }
+        if (ghAutoPushTimer) {
+          clearTimeout(ghAutoPushTimer);
+          ghAutoPushTimer = null;
+        }
+        if (ghPushInFlight) {
+          ghPushQueued = true;
+          return;
+        }
+        ghPushInFlight = true;
         const apiUrl = `https://api.github.com/repos/${ghCfg.repo}/contents/${ghCfg.path}`;
         const headers = {
           Accept: "application/vnd.github+json",
@@ -1545,7 +1579,9 @@
           "Content-Type": "application/json",
         };
         try {
-          updateGhStatusUi("GitHub에 저장(커밋) 중...");
+          const badge = document.getElementById("saveStatusBadge");
+          if (badge) badge.textContent = silent ? "GitHub 자동저장 중..." : "GitHub 저장 중...";
+          updateGhStatusUi(silent ? "GitHub 자동저장 중..." : "GitHub에 저장(커밋) 중...");
           // 최신 sha 조회 (파일이 존재할 경우)
           let sha = undefined;
           const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghCfg.branch)}&_=${Date.now()}`, { headers, cache: "no-store" });
@@ -1569,12 +1605,21 @@
           ghCfg.lastSyncAt = new Date().toLocaleString("ko-KR");
           ghCfg.localDirty = false;
           saveGhConfig();
-          const badge = document.getElementById("saveStatusBadge");
-          if (badge) badge.textContent = "GitHub 저장 완료";
-          alert(`GitHub에 저장되었습니다!\n커밋: ${(putJson.commit && putJson.commit.sha ? putJson.commit.sha.slice(0, 7) : "완료")}`);
+          if (badge) badge.textContent = silent ? "GitHub 자동저장됨" : "GitHub 저장 완료";
+          if (!silent) {
+            alert(`GitHub에 저장되었습니다!\n커밋: ${(putJson.commit && putJson.commit.sha ? putJson.commit.sha.slice(0, 7) : "완료")}`);
+          }
         } catch (err) {
           updateGhStatusUi("저장 실패: " + err.message);
-          alert("GitHub 저장 실패: " + err.message);
+          const badge = document.getElementById("saveStatusBadge");
+          if (badge) badge.textContent = "GitHub 저장 실패";
+          if (!silent) alert("GitHub 저장 실패: " + err.message);
+        } finally {
+          ghPushInFlight = false;
+          if (ghPushQueued) {
+            ghPushQueued = false;
+            pushToGithub(true);
+          }
         }
       }
 
@@ -1584,6 +1629,7 @@
         document.getElementById("ghPathInput").value = ghCfg.path;
         document.getElementById("ghTokenInput").value = ghCfg.token;
         document.getElementById("ghAutoLoadChk").checked = ghCfg.autoLoad;
+        document.getElementById("ghAutoPushChk").checked = ghCfg.autoPush;
         updateGhStatusUi();
         document.getElementById("ghModalBackdrop").classList.add("open");
       }
@@ -1595,6 +1641,7 @@
           saveGhConfig();
           const el = document.getElementById("saveStatusBadge");
           if (el) el.textContent = msg;
+          scheduleAutoPush();
         } catch (e) {}
       }
 
@@ -1665,13 +1712,19 @@
         document.getElementById("ghOpenModalBtn").addEventListener("click", openGhModal);
         document.getElementById("ghCloseModalBtn").addEventListener("click", () => document.getElementById("ghModalBackdrop").classList.remove("open"));
         document.getElementById("ghPullBtn").addEventListener("click", () => pullFromGithub(false));
-        document.getElementById("ghPushBtn").addEventListener("click", pushToGithub);
+        document.getElementById("ghPushBtn").addEventListener("click", () => pushToGithub(false));
+        document.getElementById("ghAutoPushChk").addEventListener("change", (e) => {
+          ghCfg.autoPush = e.target.checked;
+          saveGhConfig();
+          if (ghCfg.autoPush && ghCfg.localDirty && ghCfg.token) scheduleAutoPush();
+        });
         document.getElementById("ghModalPullBtn").addEventListener("click", () => {
           ghCfg.repo = document.getElementById("ghRepoInput").value.trim() || ghCfg.repo;
           ghCfg.branch = document.getElementById("ghBranchInput").value.trim() || ghCfg.branch;
           ghCfg.path = document.getElementById("ghPathInput").value.trim() || ghCfg.path;
           ghCfg.token = document.getElementById("ghTokenInput").value.trim();
           ghCfg.autoLoad = document.getElementById("ghAutoLoadChk").checked;
+          ghCfg.autoPush = document.getElementById("ghAutoPushChk").checked;
           saveGhConfig();
           pullFromGithub(false);
         });
@@ -1681,8 +1734,9 @@
           ghCfg.path = document.getElementById("ghPathInput").value.trim() || ghCfg.path;
           ghCfg.token = document.getElementById("ghTokenInput").value.trim();
           ghCfg.autoLoad = document.getElementById("ghAutoLoadChk").checked;
+          ghCfg.autoPush = document.getElementById("ghAutoPushChk").checked;
           saveGhConfig();
-          pushToGithub();
+          pushToGithub(false);
         });
         document.getElementById("ghClearTokenBtn").addEventListener("click", () => {
           ghCfg.token = "";
@@ -1830,6 +1884,8 @@
         document.getElementById("addExcelRowBtn").addEventListener("click", () => {
           state.monthlyLedgers[state.activeMonth].expenses.push({ day: "", vendor: "", amount: 0, account: "", note: "", excluded: false });
           persistState("행 추가됨"); renderAll();
+          const lastInput = document.querySelector("#expenseLedgerTable tbody tr:last-child input[data-ex-field='day']");
+          if (lastInput) lastInput.focus();
         });
 
         document.getElementById("togglePasteBtn").addEventListener("click", () => document.getElementById("excelPasteBox").classList.toggle("open"));
@@ -1901,11 +1957,29 @@
         CHARTS.renderCostStructure("costStructureChart", productResults);
         CHARTS.renderProfitContrib("profitContribChart", productResults, summary.totalGrossProfit);
 
-        document.getElementById("unitCostTable").innerHTML = `<thead><tr><th>품목</th><th>원단비</th><th>코팅비</th><th>부자재</th><th>관리비</th><th>원가 합계</th><th>판매평균단가</th><th>단위이익(원)</th><th>이익률(%)</th><th>BEP</th></tr></thead><tbody>${productResults.map((p) => `
-          <tr><td>${p.id} ${p.coatingIsEstimated ? '<span class="badge badge-warning">추정</span>' : ""}</td><td class="num">${fmt(p.fabricCost, 1)}</td><td class="num">${fmt(p.coatingCost, 1)}</td><td class="num">${fmt(p.suppliesCost, 1)}</td><td class="num">${fmt(p.overheadPerM2, 1)}</td><td class="num" style="font-weight:700;">${fmt(p.totalUnitCost, 1)}</td><td class="num">${fmt(p.sellingPrice, 1)}</td><td class="num ${p.unitProfit >= 0 ? "text-pos" : "text-neg"}">${p.unitProfit >= 0 ? "+" : ""}${fmt(p.unitProfit, 1)}</td><td class="num ${p.unitMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(p.unitMarginPct, 2)}%</td><td class="num text-muted">${fmt(p.bepPrice, 0)}원</td></tr>`).join("")}</tbody>`;
+        const unitTbl = document.getElementById("unitCostTable");
+        unitTbl.innerHTML = `<thead><tr><th>품목</th><th>원단비</th><th>코팅비</th><th>부자재</th><th>관리비</th><th>원가 합계</th><th>판매평균단가</th><th>단위이익(원)</th><th>이익률(%)</th><th>BEP</th></tr></thead><tbody>${productResults.map((p) => `
+          <tr><td>${p.id} ${p.coatingIsEstimated ? '<span class="badge badge-warning">추정</span>' : ""}</td><td class="num">${fmt(p.fabricCost, 1)}</td><td class="num">${fmt(p.coatingCost, 1)}</td><td class="num">${fmt(p.suppliesCost, 1)}</td><td class="num">${fmt(p.overheadPerM2, 1)}</td><td class="num" style="font-weight:700;">${fmt(p.totalUnitCost, 1)}</td><td><input type="number" class="input-box input-box-sm" style="width:86px;" data-ov-sell="${p.id}" value="${p.sellingPrice.toFixed(1)}" step="10" /></td><td class="num ${p.unitProfit >= 0 ? "text-pos" : "text-neg"}">${p.unitProfit >= 0 ? "+" : ""}${fmt(p.unitProfit, 1)}</td><td class="num ${p.unitMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(p.unitMarginPct, 2)}%</td><td class="num text-muted">${fmt(p.bepPrice, 0)}원</td></tr>`).join("")}</tbody>`;
+        unitTbl.querySelectorAll("[data-ov-sell]").forEach((inp) => inp.addEventListener("change", () => {
+          state.sellingPrices[inp.dataset.ovSell] = Math.max(0, Number(inp.value) || 0);
+          syncAllInputs(); persistState("판매단가 수정됨"); renderAll();
+        }));
 
-        document.getElementById("pnlInventoryTable").innerHTML = `<thead><tr><th>품목</th><th>기초재고</th><th>생산수량</th><th>판매수량</th><th>현재고</th><th>판매비중</th><th>매출액</th><th>판매원가</th><th>매출총이익</th><th>품목 이익률</th><th>매출 기여율</th></tr></thead><tbody>${productResults.map((p) => `
-          <tr><td>${p.id}</td><td class="num">${fmt(p.beginQty)}</td><td class="num">${fmt(p.prodQty)}</td><td class="num">${fmt(p.salesQty)}</td><td class="num">${fmt(p.endQty)}</td><td class="num">${fmt(p.salesSharePct, 1)}%</td><td class="num">${fmt(Math.round(p.simRevenue))}</td><td class="num">${fmt(Math.round(p.cogs))}</td><td class="num ${p.grossProfit >= 0 ? "text-pos" : "text-neg"}">${p.grossProfit >= 0 ? "+" : ""}${fmt(Math.round(p.grossProfit))}</td><td class="num ${p.productMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(p.productMarginPct, 2)}%</td><td class="num ${p.revenueContribMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(p.revenueContribMarginPct, 2)}%</td></tr>`).join("")}</tbody><tfoot><tr><td>합계</td><td class="num">${fmt(summary.totalBeginQty)}</td><td class="num">${fmt(summary.totalProdQty)}</td><td class="num">${fmt(summary.totalSalesQty)}</td><td class="num">${fmt(summary.totalEndQty)}</td><td class="num">100.0%</td><td class="num">${fmt(Math.round(summary.totalRevenue))}</td><td class="num">${fmt(Math.round(summary.totalCogs))}</td><td class="num ${summary.totalGrossProfit >= 0 ? "text-pos" : "text-neg"}">${summary.totalGrossProfit >= 0 ? "+" : ""}${fmt(Math.round(summary.totalGrossProfit))}</td><td class="num ${summary.totalMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(summary.totalMarginPct, 2)}%</td><td class="num ${summary.totalMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(summary.totalMarginPct, 2)}%</td></tr></tfoot>`;
+        const pnlTbl = document.getElementById("pnlInventoryTable");
+        pnlTbl.innerHTML = `<thead><tr><th>품목</th><th>기초재고</th><th>생산수량</th><th>판매수량</th><th>현재고</th><th>판매비중</th><th>매출액</th><th>판매원가</th><th>매출총이익</th><th>품목 이익률</th><th>매출 기여율</th></tr></thead><tbody>${productResults.map((p, idx) => `
+          <tr><td>${p.id}</td><td><input type="number" class="input-box input-box-sm" style="width:88px;" data-ov-qty="beginQty" data-pidx="${idx}" value="${p.beginQty}" step="100" min="0" /></td><td><input type="number" class="input-box input-box-sm" style="width:88px;" data-ov-qty="prodQty" data-pidx="${idx}" value="${p.prodQty}" step="100" min="0" /></td><td><input type="number" class="input-box input-box-sm" style="width:88px;" data-ov-qty="salesQty" data-pidx="${idx}" value="${p.salesQty}" step="100" min="0" /></td><td><input type="number" class="input-box input-box-sm" style="width:88px;" data-ov-qty="endQty" data-pidx="${idx}" value="${p.endQty}" step="100" min="0" /></td><td class="num">${fmt(p.salesSharePct, 1)}%</td><td class="num">${fmt(Math.round(p.simRevenue))}</td><td class="num">${fmt(Math.round(p.cogs))}</td><td class="num ${p.grossProfit >= 0 ? "text-pos" : "text-neg"}">${p.grossProfit >= 0 ? "+" : ""}${fmt(Math.round(p.grossProfit))}</td><td class="num ${p.productMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(p.productMarginPct, 2)}%</td><td class="num ${p.revenueContribMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(p.revenueContribMarginPct, 2)}%</td></tr>`).join("")}</tbody><tfoot><tr><td>합계</td><td class="num">${fmt(summary.totalBeginQty)}</td><td class="num">${fmt(summary.totalProdQty)}</td><td class="num">${fmt(summary.totalSalesQty)}</td><td class="num">${fmt(summary.totalEndQty)}</td><td class="num">100.0%</td><td class="num">${fmt(Math.round(summary.totalRevenue))}</td><td class="num">${fmt(Math.round(summary.totalCogs))}</td><td class="num ${summary.totalGrossProfit >= 0 ? "text-pos" : "text-neg"}">${summary.totalGrossProfit >= 0 ? "+" : ""}${fmt(Math.round(summary.totalGrossProfit))}</td><td class="num ${summary.totalMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(summary.totalMarginPct, 2)}%</td><td class="num ${summary.totalMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(summary.totalMarginPct, 2)}%</td></tr></tfoot>`;
+        pnlTbl.querySelectorAll("[data-ov-qty]").forEach((inp) => inp.addEventListener("change", () => {
+          const idx = Number(inp.dataset.pidx), field = inp.dataset.ovQty;
+          const prod = state.bom.products[idx];
+          prod[field] = Math.max(0, Number(inp.value) || 0);
+          if (field === "beginQty" || field === "prodQty" || field === "salesQty") {
+            prod.endQty = Math.max(0, prod.beginQty + prod.prodQty - prod.salesQty);
+            persistState("재고·실적 수정됨");
+          } else {
+            persistState("현재고 수정됨");
+          }
+          renderAll();
+        }));
       }
 
       function renderSimulator(model) {
@@ -1917,7 +1991,24 @@
 
         document.getElementById("tankCostSubtitle").textContent = `액통 부피 ${fmt(tankVolumeM3, 4)}㎥ · 1회 배합 ${fmt(batchCost)}원 · ㎥당 ${fmt(Math.round(coatingCostPerM3))}원`;
         document.getElementById("coatingBatchTable").innerHTML = `<thead><tr><th>원료명</th><th>규격</th><th>단가(kg)</th><th>배합(kg)</th><th>비중</th><th>금액(원)</th></tr></thead><tbody>${coatingMixDetails.map((m) => `<tr><td>${m.name}</td><td class="text-muted">${m.spec}</td><td class="num">${fmt(m.unitPrice)}</td><td class="num">${fmt(m.batchKg)}</td><td class="num">${fmt((m.batchKg / Math.max(1, batchWeight)) * 100, 1)}%</td><td class="num">${fmt(m.subtotal)}</td></tr>`).join("")}</tbody><tfoot><tr><td>합계</td><td></td><td></td><td class="num">${fmt(batchWeight)}kg</td><td class="num">100.0%</td><td class="num">${fmt(batchCost)}원</td></tr></tfoot>`;
-        document.getElementById("coatingLinesTable").innerHTML = `<thead><tr><th>호기</th><th>품목</th><th>투입액(㎥)</th><th>생산(㎡)</th><th>㎡당 코팅액</th><th>비고</th></tr></thead><tbody>${BASE.coatingLines.map((l) => `<tr><td>${l.line}</td><td>${l.product}</td><td class="num">${fmt(l.inputM3, 5)}</td><td class="num">${fmt(l.prodM2, 2)}</td><td class="num" style="font-weight:700;">${fmt((l.inputM3 * coatingCostPerM3) / l.prodM2, 1)}원</td><td class="text-muted" style="text-align:left;">${l.note}</td></tr>`).join("")}</tbody>`;
+        if (!state.bom.coatingLines) state.bom.coatingLines = deepClone(BASE.coatingLines);
+        const linesTbl = document.getElementById("coatingLinesTable");
+        linesTbl.innerHTML = `<thead><tr><th>호기</th><th>품목</th><th>투입액(㎥)</th><th>생산(㎡)</th><th>㎡당 코팅액</th><th>BOM적용</th></tr></thead><tbody>${state.bom.coatingLines.map((l, idx) => `<tr><td>${l.line}</td><td>${l.product}</td><td><input type="number" class="input-box input-box-sm" style="width:84px;" data-line-field="inputM3" data-lidx="${idx}" value="${l.inputM3}" step="0.0001" min="0" /></td><td><input type="number" class="input-box input-box-sm" style="width:76px;" data-line-field="prodM2" data-lidx="${idx}" value="${l.prodM2}" step="1" min="1" /></td><td class="num" style="font-weight:700;">${fmt((l.inputM3 * coatingCostPerM3) / Math.max(1, l.prodM2), 1)}원</td><td style="text-align:center;"><button type="button" class="btn" style="padding:2px 7px; font-size:11.5px;" data-apply-line="${idx}" title="이 호기 실측 소모량을 ${l.product} BOM에 반영">BOM적용</button></td></tr>`).join("")}</tbody>`;
+        linesTbl.querySelectorAll("[data-line-field]").forEach((inp) => inp.addEventListener("change", () => {
+          const l = state.bom.coatingLines[Number(inp.dataset.lidx)];
+          const field = inp.dataset.lineField;
+          l[field] = field === "prodM2" ? Math.max(1, Number(inp.value) || 1) : Math.max(0, Number(inp.value) || 0);
+          persistState("호기 실측치 수정됨"); renderAll();
+        }));
+        linesTbl.querySelectorAll("[data-apply-line]").forEach((btn) => btn.addEventListener("click", () => {
+          const l = state.bom.coatingLines[Number(btn.dataset.applyLine)];
+          const prod = state.bom.products.find((p) => p.id === l.product);
+          if (!prod || l.prodM2 <= 0) return;
+          prod.coatingMeasuredM3PerM2 = l.inputM3 / l.prodM2;
+          prod.coatingOffsetWon = 0;
+          prod.coatingIsEstimated = false;
+          persistState(`${l.line} 실측치 ${l.product} BOM 적용됨`); renderAll();
+        }));
 
         document.getElementById("extraYarnTotalSpan").textContent = fmt(extraYarnTotal, 2);
         document.getElementById("yarnBreakdownTable").innerHTML = `<thead><tr><th>구분</th><th>원사 규격</th><th>1m당 단가</th><th>㎡당 길이(m)</th><th>㎡당 금액(원)</th><th>엑셀 요약표 반영</th></tr></thead><tbody>${productResults.map((p) => `<tr><td>경사 (${p.id})</td><td>4000D (${p.warpEnds}×${p.warpMult}÷${state.bom.fabricWidthM})</td><td class="num">${fmt(yarnPricePerM["4000D"], 4)}</td><td class="num">${fmt(p.warpLen, 1)}</td><td class="num">${fmt(p.warpCost, 2)}</td><td><span class="badge ${p.excelYarnLossApplied ? "badge-success" : "badge-warning"}">${p.excelYarnLossApplied ? "반영 (로스적용)" : "로스 미적용"}</span></td></tr>`).join("")}${extraYarnDetails.map((e) => `<tr><td>${e.label} (공통)</td><td>${e.yarnKey}</td><td class="num">${fmt(yarnPricePerM[e.yarnKey], 4)}</td><td class="num">${fmt(e.mPerM2, 1)}</td><td class="num">${fmt(e.cost, 2)}</td><td><span class="badge ${state.fabricMode === "corrected" ? "badge-info" : "badge-danger"}">${state.fabricMode === "corrected" ? "보정모드 반영중" : "엑셀 현행 미반영"}</span></td></tr>`).join("")}</tbody>`;
@@ -2062,7 +2153,7 @@
               <td class="num">${fmt(r.total)}</td>
               <td class="num text-muted">${fmt(r.excluded)}</td>
               <td class="num">${fmt(r.included)}</td>
-              <td class="num">${fmt(r.prodM2)}</td>
+              <td><input type="number" class="input-box input-box-sm" style="width:94px;" data-acc-prod="${r.ym}" value="${r.prodM2}" step="1000" min="1" /></td>
               <td class="num">${fmt(r.unitCost, 1)}원</td>
               <td class="num">${fmt(r.cumIncluded)}</td>
               <td class="num text-pos">${fmt(r.cumUnitCost, 1)}원</td>
@@ -2071,6 +2162,12 @@
           <tfoot><tr><td>누적 계</td><td class="num">${fmt(cumStats.cumTotal)}</td><td class="num">${fmt(cumStats.cumExcluded)}</td><td class="num">${fmt(cumStats.cumIncluded)}</td><td class="num">${fmt(cumStats.cumProdM2)}</td><td class="num">-</td><td class="num">${fmt(cumStats.cumIncluded)}</td><td class="num text-pos">${fmt(cumStats.cumUnitCost, 1)}원</td><td></td></tr></tfoot>`;
 
         accTbl.querySelectorAll("[data-pick-month]").forEach((b) => b.addEventListener("click", () => { state.activeMonth = b.dataset.pickMonth; persistState(); renderAll(); }));
+        accTbl.querySelectorAll("[data-acc-prod]").forEach((inp) => inp.addEventListener("change", () => {
+          const ym = inp.dataset.accProd;
+          if (!state.monthlyLedgers[ym]) return;
+          state.monthlyLedgers[ym].prodM2 = Math.max(1, Number(inp.value) || 1);
+          persistState("월 생산량 수정됨"); renderAll();
+        }));
         accTbl.querySelectorAll("[data-del-month]").forEach((b) => b.addEventListener("click", () => {
           const ym = b.dataset.delMonth;
           if (!confirm(`${ym} 월 데이터를 삭제하시겠습니까?`)) return;
