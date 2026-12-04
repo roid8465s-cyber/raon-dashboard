@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-04T04:30:47.165Z",
+  "updatedAt": "2026-12-04T04:31:07.464Z",
   "fabricMode": "excel",
   "overheadMode": "y2026",
   "customOverheadPerM2": 430,
@@ -785,7 +785,7 @@
         {
           "day": "10",
           "vendor": "반홍",
-          "amount": 2144530,
+          "amount": 2076590,
           "account": "급여(제품)",
           "note": "",
           "excluded": false
@@ -793,7 +793,7 @@
         {
           "day": "10",
           "vendor": "쭝",
-          "amount": 2296220,
+          "amount": 2123840,
           "account": "급여(제품)",
           "note": "",
           "excluded": false
@@ -801,7 +801,7 @@
         {
           "day": "15",
           "vendor": "하나카드-4168",
-          "amount": 453034,
+          "amount": 511815,
           "account": "접대비-카드(판)",
           "note": "대표이사-사용자지정카드",
           "excluded": false
@@ -817,7 +817,7 @@
         {
           "day": "15",
           "vendor": "퇴직연금",
-          "amount": 316000,
+          "amount": 0,
           "account": "퇴직급여",
           "note": "대표이사,강민혜 / 기업",
           "excluded": false
