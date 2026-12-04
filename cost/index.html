@@ -2318,7 +2318,7 @@ create policy "Allow write cost_dashboard_state"
       function syncMonthDraftFromState(force = false) {
         const ledger = state.monthlyLedgers[state.activeMonth];
         const source = ledger && Array.isArray(ledger.expenses) ? ledger.expenses : [];
-        if (force || monthDraftMonth !== state.activeMonth || !monthDraftDirty) {
+        if (force || monthDraftMonth !== state.activeMonth) {
           monthDraft = deepClone(source);
           monthDraftMonth = state.activeMonth;
           monthDraftDirty = false;
@@ -2474,6 +2474,13 @@ create policy "Allow write cost_dashboard_state"
           };
           state.activeMonth = pendingNewMonth;
           pendingNewMonth = null;
+          state.expenseFilter = { search: "", account: "ALL", type: "ALL" };
+          const sEl = document.getElementById("expSearchInput");
+          const aEl = document.getElementById("expAccountFilter");
+          const tEl = document.getElementById("expTypeSelect");
+          if (sEl) sEl.value = "";
+          if (aEl) aEl.value = "ALL";
+          if (tEl) tEl.value = "ALL";
           monthDraft = Array.from({ length: 5 }, () => ({ day: "", vendor: "", amount: 0, account: "", note: "" }));
           monthDraftMonth = state.activeMonth;
           monthDraftDirty = false;
