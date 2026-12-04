@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-04T04:29:48.273Z",
+  "updatedAt": "2026-12-04T04:30:04.544Z",
   "fabricMode": "excel",
   "overheadMode": "y2026",
   "customOverheadPerM2": 430,
@@ -721,14 +721,14 @@
         {
           "day": "10",
           "vendor": "방예진",
-          "amount": 6692470,
+          "amount": 5191430,
           "account": "직원급여(판)",
           "note": "",
           "excluded": false
         },
         {
           "day": "10",
-          "vendor": "강민혜",
+          "vendor": "김현정",
           "amount": 3331830,
           "account": "직원급여(판)",
           "note": "",
