@@ -667,7 +667,11 @@
               <div class="card-header">
                 <div>
                   <div class="card-title">호기별 코팅액 실측 소모량</div>
-                  <div class="card-subtitle">액통 단면 × 2,750mm 투입량 기준</div>
+                  <div class="card-subtitle">액조 단면(440×90/290/200mm) · 호기별 길이(2700/2670mm) · 롤(50.5m) 기준</div>
+                </div>
+                <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-emerald" id="simApplyAllCoatingAvgBtn" style="padding:4px 9px; font-size:11.5px;">품목 평균 BOM적용</button>
+                  <button type="button" class="btn" id="simGoBomCoatingBtn" style="padding:4px 9px; font-size:11.5px;">상세편집</button>
                 </div>
               </div>
               <div class="table-wrap"><table id="coatingLinesTable"></table></div>
@@ -748,6 +752,49 @@
           </div>
           <div class="table-wrap"><table id="bomProductSuppliesTable"></table></div>
         </div>
+      </div>
+
+      <div class="card" id="bomCoatingSection">
+        <div class="card-header">
+          <div>
+            <div class="card-title">4. 코팅 액조 단면 & 호기별 액 소비량 실측 · 품목별 가중평균</div>
+            <div class="card-subtitle">액조 단면도(mm)와 호기별 길이(2700 / 2670mm)·충전 깊이(15cm)·롤(50.5m)+M수 기록으로 ㎡당 소비량을 자동 산출하고 동일 품목은 가중평균(총투입액 ÷ 총생산면적)으로 계산합니다.</div>
+          </div>
+          <button type="button" class="btn btn-emerald" id="applyAllCoatingAvgBtn">품목별 가중평균 BOM 일괄 적용</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:12px; padding:12px 14px;">
+            <div style="font-size:13px; font-weight:800; color:var(--text); margin-bottom:8px;">코팅 액조 단면 치수 & 15cm 기준 부피</div>
+            <div id="dipTankDiagram" style="margin-bottom:10px;"></div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(112px, 1fr)); gap:8px; font-size:12px;">
+              <div><label style="display:block; font-size:11px; color:var(--text-muted); margin-bottom:3px;">상단폭 (mm)</label><input type="number" class="input-box input-box-sm" style="width:100%;" id="bomDipTopW" step="5" min="50" /></div>
+              <div><label style="display:block; font-size:11px; color:var(--text-muted); margin-bottom:3px;">직선높이 (mm)</label><input type="number" class="input-box input-box-sm" style="width:100%;" id="bomDipRectH" step="5" min="0" /></div>
+              <div><label style="display:block; font-size:11px; color:var(--text-muted); margin-bottom:3px;">전체깊이 (mm)</label><input type="number" class="input-box input-box-sm" style="width:100%;" id="bomDipTotalH" step="5" min="50" /></div>
+              <div><label style="display:block; font-size:11px; color:var(--text-muted); margin-bottom:3px;">하단폭 (mm)</label><input type="number" class="input-box input-box-sm" style="width:100%;" id="bomDipBotW" step="5" min="10" /></div>
+              <div><label style="display:block; font-size:11px; color:var(--text-muted); margin-bottom:3px;">1롤 길이 (m)</label><input type="number" class="input-box input-box-sm" style="width:100%;" id="bomDipRollLen" step="0.5" min="1" /></div>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:13px; font-weight:800; color:var(--text); margin-bottom:8px;">동일 품목별 가중평균 코팅 소비량 (총 투입액 ÷ 총 생산면적)</div>
+            <div class="table-wrap"><table id="bomCoatingAvgTable"></table></div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+          <div>
+            <span style="font-size:13px; font-weight:800; color:var(--text);">호기별 코팅액 실측 기록 (시작 롤·m → 재충전 롤·m)</span>
+            <span style="font-size:12px; color:var(--text-subtle); margin-left:8px;">※ 시작을 0롤 0m로 두면 구간 롤수·m 직접 입력 가능 · 호기 길이는 2700/2670mm 등 자유 입력</span>
+          </div>
+          <button type="button" class="btn" id="addCoatingLineBtn">+ 호기/측정 행 추가</button>
+        </div>
+        <datalist id="dipLengthList">
+          <option value="2700"></option>
+          <option value="2670"></option>
+          <option value="2750"></option>
+        </datalist>
+        <div class="table-wrap"><table class="excel-table" id="bomCoatingLinesTable"></table></div>
       </div>
     </section>
 
@@ -1209,6 +1256,13 @@ create policy "Allow write cost_dashboard_state"
       fabricWidthM: 2,
       tankDiaMm: 1200,
       tankHeightMm: 473,
+      dipTank: {
+        topWidthMm: 440,
+        rectHeightMm: 90,
+        totalHeightMm: 290,
+        bottomWidthMm: 200,
+        rollLengthM: 50.5,
+      },
       yarns: {
         "4000D": { name: "PET 원사 4000D", coneKg: 12, coneM: 25000, priceKg: 2550 },
         "5000D": { name: "PET 원사 5000D", coneKg: 12, coneM: 25000, priceKg: 2550 },
@@ -1230,13 +1284,13 @@ create policy "Allow write cost_dashboard_state"
         { key: "plasticizer", name: "가소제",   spec: "GL500",          batchKg: 200, priceKg: 2500, old1: 2320, old2: 2970 },
       ],
       coatingLines: [
-        { line: "1호기", product: "10T", inputM3: 0.17556,   prodM2: 536.36, note: "15cm (10T 기준)" },
-        { line: "2호기", product: "8T",  inputM3: 0.17556,   prodM2: 483.02, note: "15cm" },
-        { line: "3호기", product: "6T",  inputM3: 0.185515,  prodM2: 644.54, note: "16cm" },
-        { line: "4호기", product: "8T",  inputM3: 0.20196,   prodM2: 714.1,  note: "8T 기준" },
-        { line: "5호기", product: "6T",  inputM3: 0.1982695, prodM2: 771.7,  note: "6T 기준" },
-        { line: "6호기", product: "6T",  inputM3: 0.203786,  prodM2: 765.8,  note: "" },
-        { line: "7호기", product: "6T",  inputM3: 0.2135925, prodM2: 830.18, note: "" },
+        { line: "1호기", product: "10T", lengthMm: 2700, depthCm: 15.0, startRoll: 0, startM: 0, endRoll: 5, endM: 15.68, include: true, note: "15cm (10T 기준)" },
+        { line: "2호기", product: "8T",  lengthMm: 2700, depthCm: 15.0, startRoll: 0, startM: 0, endRoll: 4, endM: 39.51, include: true, note: "15cm" },
+        { line: "3호기", product: "6T",  lengthMm: 2700, depthCm: 16.0, startRoll: 0, startM: 0, endRoll: 6, endM: 19.27, include: true, note: "16cm" },
+        { line: "4호기", product: "8T",  lengthMm: 2700, depthCm: 17.7, startRoll: 0, startM: 0, endRoll: 7, endM: 3.55,  include: true, note: "8T 기준" },
+        { line: "5호기", product: "6T",  lengthMm: 2700, depthCm: 17.3, startRoll: 0, startM: 0, endRoll: 7, endM: 32.35, include: true, note: "6T 기준" },
+        { line: "6호기", product: "6T",  lengthMm: 2700, depthCm: 17.9, startRoll: 0, startM: 0, endRoll: 7, endM: 29.40, include: true, note: "" },
+        { line: "7호기", product: "6T",  lengthMm: 2700, depthCm: 19.0, startRoll: 0, startM: 0, endRoll: 8, endM: 11.09, include: true, note: "" },
       ],
       supplies: { rollAreaM2: 100, corePrice: 1620, clearTapePrice: 400, colorTapePrice: 530, tapeLengthM: 40 },
       overheadBenchmarks: {
@@ -1362,9 +1416,98 @@ create policy "Allow write cost_dashboard_state"
       };
     }
 
+    function getDipTankDims(dipTank) {
+      const def = window.RAON_BASELINE.dipTank;
+      const d = dipTank || {};
+      const topWidthMm = Math.max(10, Number(d.topWidthMm) || def.topWidthMm);
+      const rectHeightMm = Math.max(0, d.rectHeightMm !== undefined ? Number(d.rectHeightMm) : def.rectHeightMm);
+      const totalHeightMm = Math.max(rectHeightMm + 1, Number(d.totalHeightMm) || def.totalHeightMm);
+      const bottomWidthMm = Math.max(0, Math.min(topWidthMm, d.bottomWidthMm !== undefined ? Number(d.bottomWidthMm) : def.bottomWidthMm));
+      const rollLengthM = Math.max(1, Number(d.rollLengthM) || def.rollLengthM);
+      return { topWidthMm, rectHeightMm, totalHeightMm, bottomWidthMm, rollLengthM };
+    }
+
+    function getDipWidthAtDepthMm(depthCm, dipTank) {
+      const { topWidthMm, rectHeightMm, totalHeightMm, bottomWidthMm } = getDipTankDims(dipTank);
+      const hTrap = totalHeightMm - rectHeightMm;
+      const dMm = Math.max(0, Math.min(totalHeightMm, (Number(depthCm) || 0) * 10));
+      if (dMm <= rectHeightMm) return topWidthMm;
+      const t = dMm - rectHeightMm;
+      return topWidthMm - ((topWidthMm - bottomWidthMm) * t) / hTrap;
+    }
+
+    function calcDipTankAreaM2(depthCm, dipTank) {
+      const { topWidthMm, rectHeightMm, totalHeightMm, bottomWidthMm } = getDipTankDims(dipTank);
+      const hTrap = totalHeightMm - rectHeightMm;
+      const dMm = Math.max(0, Math.min(totalHeightMm, (Number(depthCm) || 0) * 10));
+      if (dMm <= rectHeightMm) return (topWidthMm * dMm) / 1e6;
+      const t = dMm - rectHeightMm;
+      const widthAtD = topWidthMm - ((topWidthMm - bottomWidthMm) * t) / hTrap;
+      const areaMm2 = topWidthMm * rectHeightMm + ((topWidthMm + widthAtD) / 2) * t;
+      return areaMm2 / 1e6;
+    }
+
+    function solveDipDepthCmFromAreaM2(areaM2, dipTank) {
+      const { topWidthMm, rectHeightMm, totalHeightMm, bottomWidthMm } = getDipTankDims(dipTank);
+      const areaMm2 = Math.max(0, Number(areaM2) || 0) * 1e6;
+      const rectArea = topWidthMm * rectHeightMm;
+      if (areaMm2 <= rectArea) return (areaMm2 / topWidthMm) / 10;
+      const hTrap = totalHeightMm - rectHeightMm;
+      const aRem = areaMm2 - rectArea;
+      const k = (topWidthMm - bottomWidthMm) / hTrap;
+      const t = k > 0
+        ? (topWidthMm - Math.sqrt(Math.max(0, topWidthMm * topWidthMm - 2 * k * aRem))) / k
+        : aRem / topWidthMm;
+      return Math.min(totalHeightMm, rectHeightMm + t) / 10;
+    }
+
+    function ensureCoatingBomNormalized(bom) {
+      if (!bom) return;
+      bom.dipTank = getDipTankDims(bom.dipTank);
+      const widthM = Math.max(0.1, Number(bom.fabricWidthM) || 2);
+      const rollLenM = bom.dipTank.rollLengthM;
+      if (!Array.isArray(bom.coatingLines)) {
+        bom.coatingLines = deepClone(window.RAON_BASELINE.coatingLines);
+        return;
+      }
+      bom.coatingLines = bom.coatingLines.map((l, idx) => {
+        if (typeof l.lengthMm === "number" && typeof l.depthCm === "number" && typeof l.endRoll === "number") {
+          return {
+            line: l.line || `${idx + 1}호기`,
+            product: l.product || "6T",
+            lengthMm: Math.max(100, Number(l.lengthMm) || 2700),
+            depthCm: Math.max(0, Number(l.depthCm) || 0),
+            startRoll: Math.max(0, Number(l.startRoll) || 0),
+            startM: Math.max(0, Number(l.startM) || 0),
+            endRoll: Math.max(0, Number(l.endRoll) || 0),
+            endM: Math.max(0, Number(l.endM) || 0),
+            include: l.include !== false,
+            note: l.note || "",
+          };
+        }
+        const totalM = (Number(l.prodM2) || 0) / widthM;
+        const endRoll = Math.floor(totalM / rollLenM);
+        const endM = Number((totalM - endRoll * rollLenM).toFixed(2));
+        const depthCm = Number(solveDipDepthCmFromAreaM2((Number(l.inputM3) || 0) / 2.75, bom.dipTank).toFixed(1));
+        return {
+          line: l.line || `${idx + 1}호기`,
+          product: l.product || "6T",
+          lengthMm: 2700,
+          depthCm,
+          startRoll: 0,
+          startM: 0,
+          endRoll,
+          endM,
+          include: l.include !== false,
+          note: l.note || "",
+        };
+      });
+    }
+
     window.calculateCostModel = function (state) {
       const bom = state.bom;
       const base = window.RAON_BASELINE;
+      ensureCoatingBomNormalized(bom);
 
       const yarnPricePerM = {};
       Object.keys(bom.yarns).forEach((k) => {
@@ -1450,9 +1593,46 @@ create policy "Allow write cost_dashboard_state"
       });
 
       const totalGrossProfit = totalRevenue - totalCogs;
+      const rollLenM = bom.dipTank.rollLengthM;
+      const coatingLineStats = bom.coatingLines.map((l, idx) => {
+        const areaM2 = calcDipTankAreaM2(l.depthCm, bom.dipTank);
+        const volumeM3 = areaM2 * ((Number(l.lengthMm) || 2700) / 1000);
+        const volumeL = volumeM3 * 1000;
+        const startTotalM = (Number(l.startRoll) || 0) * rollLenM + (Number(l.startM) || 0);
+        const endTotalM = (Number(l.endRoll) || 0) * rollLenM + (Number(l.endM) || 0);
+        const prodLenM = Math.max(0, endTotalM - startTotalM);
+        const prodM2 = prodLenM * widthM;
+        const m3PerM2 = prodM2 > 0 ? volumeM3 / prodM2 : 0;
+        const wonPerM2 = m3PerM2 * coatingCostPerM3;
+        return { ...l, idx, areaM2, volumeM3, volumeL, prodLenM, prodM2, m3PerM2, wonPerM2 };
+      });
+
+      const coatingProductAverages = bom.products.map((prod) => {
+        const matched = coatingLineStats.filter((s) => s.product === prod.id && s.include !== false && s.prodM2 > 0 && s.volumeM3 > 0);
+        const totalVolumeM3 = matched.reduce((acc, s) => acc + s.volumeM3, 0);
+        const totalProdM2 = matched.reduce((acc, s) => acc + s.prodM2, 0);
+        const totalProdLenM = matched.reduce((acc, s) => acc + s.prodLenM, 0);
+        const weightedM3PerM2 = totalProdM2 > 0 ? totalVolumeM3 / totalProdM2 : 0;
+        const weightedWonPerM2 = weightedM3PerM2 * coatingCostPerM3;
+        const bomWonPerM2 = prod.coatingMeasuredM3PerM2 * coatingCostPerM3 + prod.coatingOffsetWon;
+        return {
+          productId: prod.id,
+          count: matched.length,
+          lineNames: matched.map((s) => s.line),
+          totalVolumeM3,
+          totalProdM2,
+          totalProdLenM,
+          weightedM3PerM2,
+          weightedWonPerM2,
+          bomM3PerM2: prod.coatingMeasuredM3PerM2,
+          bomWonPerM2,
+        };
+      });
+
       return {
         yarnPricePerM, extraYarnDetails, extraYarnTotal, coatingMixDetails, batchCost, batchWeight,
         tankVolumeM3, coatingCostPerM3, overheadPerM2, cumStats, productResults,
+        dipTank: bom.dipTank, coatingLineStats, coatingProductAverages,
         summary: {
           totalBeginQty, totalEndQty, totalProdQty, totalSalesQty, totalRevenue, totalCogs, totalGrossProfit,
           totalMarginPct: totalRevenue > 0 ? (totalGrossProfit / totalRevenue) * 100 : 0,
@@ -1652,6 +1832,7 @@ create policy "Allow write cost_dashboard_state"
           fabricWidthM: BASE.fabricWidthM,
           tankDiaMm: BASE.tankDiaMm,
           tankHeightMm: BASE.tankHeightMm,
+          dipTank: deepClone(BASE.dipTank),
           yarns: deepClone(BASE.yarns),
           extraYarnUsage: deepClone(BASE.extraYarnUsage),
           coatingMaterials: deepClone(BASE.coatingMaterials),
@@ -1704,12 +1885,14 @@ create policy "Allow write cost_dashboard_state"
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return def;
           const saved = JSON.parse(raw);
-          return {
+          const merged = {
             ...def,
             ...saved,
             bom: saved.bom ? { ...def.bom, ...saved.bom } : def.bom,
             monthlyLedgers: saved.monthlyLedgers || def.monthlyLedgers,
           };
+          ensureCoatingBomNormalized(merged.bom);
+          return merged;
         } catch (e) {
           return def;
         }
@@ -1862,6 +2045,7 @@ create policy "Allow write cost_dashboard_state"
           monthlyLedgers: data.monthlyLedgers,
           materialReceipts: Array.isArray(data.materialReceipts) ? data.materialReceipts : (state.materialReceipts || []),
         };
+        ensureCoatingBomNormalized(state.bom);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         syncAllInputs();
         renderAll();
@@ -2292,6 +2476,28 @@ create policy "Allow write cost_dashboard_state"
         });
       }
 
+      function applyAllCoatingAveragesToBom() {
+        const model = window.calculateCostModel(state);
+        const applied = [];
+        model.coatingProductAverages.forEach((avg) => {
+          if (avg.count <= 0 || avg.weightedM3PerM2 <= 0) return;
+          const prod = state.bom.products.find((p) => p.id === avg.productId);
+          if (!prod) return;
+          prod.coatingMeasuredM3PerM2 = avg.weightedM3PerM2;
+          prod.coatingOffsetWon = 0;
+          prod.coatingIsEstimated = false;
+          applied.push(`${avg.productId}: ${avg.weightedM3PerM2.toFixed(6)}㎥/㎡ (${fmt(avg.weightedWonPerM2, 1)}원/㎡)`);
+        });
+        if (!applied.length) {
+          alert("적용할 수 있는 유효한 호기 실측 데이터가 없습니다.");
+          return;
+        }
+        persistState("품목별 가중평균 코팅BOM 적용됨");
+        pushToCloud(true);
+        renderAll();
+        alert("품목별 가중평균 코팅 소비량이 BOM에 반영되었습니다.\n\n" + applied.join("\n"));
+      }
+
       function buildBomHandlers() {
         document.getElementById("bomFabricWidth").addEventListener("input", (e) => { state.bom.fabricWidthM = Math.max(0.1, Number(e.target.value) || 2); persistState("BOM 저장됨"); renderAll(); });
         document.getElementById("bomTankDia").addEventListener("input", (e) => { state.bom.tankDiaMm = Math.max(100, Number(e.target.value) || 1200); persistState("BOM 저장됨"); renderAll(); });
@@ -2300,6 +2506,40 @@ create policy "Allow write cost_dashboard_state"
         document.getElementById("bomCorePrice").addEventListener("input", (e) => { state.bom.supplies.corePrice = Math.max(0, Number(e.target.value) || 0); persistState("BOM 저장됨"); renderAll(); });
         document.getElementById("bomClearTape").addEventListener("input", (e) => { state.bom.supplies.clearTapePrice = Math.max(0, Number(e.target.value) || 0); persistState("BOM 저장됨"); renderAll(); });
         document.getElementById("bomColorTape").addEventListener("input", (e) => { state.bom.supplies.colorTapePrice = Math.max(0, Number(e.target.value) || 0); persistState("BOM 저장됨"); renderAll(); });
+
+        document.getElementById("bomDipTopW").addEventListener("change", (e) => { ensureCoatingBomNormalized(state.bom); state.bom.dipTank.topWidthMm = Math.max(50, Number(e.target.value) || 440); persistState("액조 단면 BOM 저장됨"); renderAll(); });
+        document.getElementById("bomDipRectH").addEventListener("change", (e) => { ensureCoatingBomNormalized(state.bom); state.bom.dipTank.rectHeightMm = Math.max(0, Number(e.target.value) || 0); persistState("액조 단면 BOM 저장됨"); renderAll(); });
+        document.getElementById("bomDipTotalH").addEventListener("change", (e) => { ensureCoatingBomNormalized(state.bom); state.bom.dipTank.totalHeightMm = Math.max(state.bom.dipTank.rectHeightMm + 10, Number(e.target.value) || 290); persistState("액조 단면 BOM 저장됨"); renderAll(); });
+        document.getElementById("bomDipBotW").addEventListener("change", (e) => { ensureCoatingBomNormalized(state.bom); state.bom.dipTank.bottomWidthMm = Math.max(10, Number(e.target.value) || 200); persistState("액조 단면 BOM 저장됨"); renderAll(); });
+        document.getElementById("bomDipRollLen").addEventListener("change", (e) => { ensureCoatingBomNormalized(state.bom); state.bom.dipTank.rollLengthM = Math.max(1, Number(e.target.value) || 50.5); persistState("1롤 길이 BOM 저장됨"); renderAll(); });
+
+        document.getElementById("applyAllCoatingAvgBtn").addEventListener("click", applyAllCoatingAveragesToBom);
+        document.getElementById("simApplyAllCoatingAvgBtn").addEventListener("click", applyAllCoatingAveragesToBom);
+        document.getElementById("simGoBomCoatingBtn").addEventListener("click", () => {
+          state.activeTab = "bom";
+          document.querySelectorAll("#navTabs .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === "bom"));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-bom"));
+          renderAll();
+          const sec = document.getElementById("bomCoatingSection");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        document.getElementById("addCoatingLineBtn").addEventListener("click", () => {
+          ensureCoatingBomNormalized(state.bom);
+          state.bom.coatingLines.push({
+            line: `${state.bom.coatingLines.length + 1}호기`,
+            product: "6T",
+            lengthMm: 2700,
+            depthCm: 15,
+            startRoll: 0,
+            startM: 0,
+            endRoll: 0,
+            endM: 0,
+            include: true,
+            note: "",
+          });
+          persistState("호기 측정 행 추가됨");
+          renderAll();
+        });
       }
 
       function buildCapInputs() {
@@ -2733,27 +2973,73 @@ create policy "Allow write cost_dashboard_state"
 
         document.getElementById("tankCostSubtitle").textContent = `액통 부피 ${fmt(tankVolumeM3, 4)}㎥ · 1회 배합 ${fmt(batchCost)}원 · ㎥당 ${fmt(Math.round(coatingCostPerM3))}원`;
         document.getElementById("coatingBatchTable").innerHTML = `<thead><tr><th>원료명</th><th>규격</th><th>단가(kg)</th><th>배합(kg)</th><th>비중</th><th>금액(원)</th></tr></thead><tbody>${coatingMixDetails.map((m) => `<tr><td>${m.name}</td><td class="text-muted">${m.spec}</td><td class="num">${fmt(m.unitPrice)}</td><td class="num">${fmt(m.batchKg)}</td><td class="num">${fmt((m.batchKg / Math.max(1, batchWeight)) * 100, 1)}%</td><td class="num">${fmt(m.subtotal)}</td></tr>`).join("")}</tbody><tfoot><tr><td>합계</td><td></td><td></td><td class="num">${fmt(batchWeight)}kg</td><td class="num">100.0%</td><td class="num">${fmt(batchCost)}원</td></tr></tfoot>`;
-        if (!state.bom.coatingLines) state.bom.coatingLines = deepClone(BASE.coatingLines);
         const linesTbl = document.getElementById("coatingLinesTable");
-        linesTbl.innerHTML = `<thead><tr><th>호기</th><th>품목</th><th>투입액(㎥)</th><th>생산(㎡)</th><th>㎡당 코팅액</th><th>BOM적용</th></tr></thead><tbody>${state.bom.coatingLines.map((l, idx) => `<tr><td>${l.line}</td><td>${l.product}</td><td><input type="number" class="input-box input-box-sm" style="width:84px;" data-line-field="inputM3" data-lidx="${idx}" value="${l.inputM3}" step="0.0001" min="0" /></td><td><input type="number" class="input-box input-box-sm" style="width:76px;" data-line-field="prodM2" data-lidx="${idx}" value="${l.prodM2}" step="1" min="1" /></td><td class="num" style="font-weight:700;">${fmt((l.inputM3 * coatingCostPerM3) / Math.max(1, l.prodM2), 1)}원</td><td style="text-align:center;"><button type="button" class="btn" style="padding:2px 7px; font-size:11.5px;" data-apply-line="${idx}" title="이 호기 실측 소모량을 ${l.product} BOM에 반영">BOM적용</button></td></tr>`).join("")}</tbody>`;
-        linesTbl.querySelectorAll("[data-line-field]").forEach((inp) => inp.addEventListener("change", () => {
-          const l = state.bom.coatingLines[Number(inp.dataset.lidx)];
-          const field = inp.dataset.lineField;
-          l[field] = field === "prodM2" ? Math.max(1, Number(inp.value) || 1) : Math.max(0, Number(inp.value) || 0);
-          persistState("호기 실측치 수정됨"); renderAll();
-        }));
-        linesTbl.querySelectorAll("[data-apply-line]").forEach((btn) => btn.addEventListener("click", () => {
-          const l = state.bom.coatingLines[Number(btn.dataset.applyLine)];
-          const prod = state.bom.products.find((p) => p.id === l.product);
-          if (!prod || l.prodM2 <= 0) return;
-          prod.coatingMeasuredM3PerM2 = l.inputM3 / l.prodM2;
-          prod.coatingOffsetWon = 0;
-          prod.coatingIsEstimated = false;
-          persistState(`${l.line} 실측치 ${l.product} BOM 적용됨`); renderAll();
-        }));
+        const avgSummary = model.coatingProductAverages
+          .filter((a) => a.count > 0 && a.weightedWonPerM2 > 0)
+          .map((a) => `${a.productId} ${fmt(a.weightedWonPerM2, 1)}원`)
+          .join(" · ");
+        linesTbl.innerHTML = `<thead><tr><th>호기</th><th>품목</th><th>길이(mm)</th><th>깊이(cm)</th><th>투입액(㎥)</th><th>생산(㎡)</th><th>㎡당 코팅액</th></tr></thead><tbody>${model.coatingLineStats.map((s) => `
+          <tr style="${s.include === false ? "opacity:0.5;" : ""}">
+            <td>${escapeHtml(s.line)}</td>
+            <td>${escapeHtml(s.product)}</td>
+            <td class="num">${fmt(s.lengthMm)}</td>
+            <td class="num">${fmt(s.depthCm, 1)}</td>
+            <td class="num">${s.volumeM3.toFixed(4)}</td>
+            <td class="num">${s.prodM2 > 0 ? fmt(s.prodM2, 1) : "-"}</td>
+            <td class="num" style="font-weight:700;">${s.prodM2 > 0 ? `${fmt(s.wonPerM2, 1)}원` : '<span class="text-muted">입력대기</span>'}</td>
+          </tr>`).join("")}</tbody>
+          ${avgSummary ? `<tfoot><tr><td colspan="7" style="text-align:left; font-size:11.5px;">품목 가중평균: <span class="text-pos">${avgSummary}</span></td></tr></tfoot>` : ""}`;
 
         document.getElementById("extraYarnTotalSpan").textContent = fmt(extraYarnTotal, 2);
         document.getElementById("yarnBreakdownTable").innerHTML = `<thead><tr><th>구분</th><th>원사 규격</th><th>1m당 단가</th><th>㎡당 길이(m)</th><th>㎡당 금액(원)</th><th>엑셀 요약표 반영</th></tr></thead><tbody>${productResults.map((p) => `<tr><td>경사 (${p.id})</td><td>4000D (${p.warpEnds}×${p.warpMult}÷${state.bom.fabricWidthM})</td><td class="num">${fmt(yarnPricePerM["4000D"], 4)}</td><td class="num">${fmt(p.warpLen, 1)}</td><td class="num">${fmt(p.warpCost, 2)}</td><td><span class="badge ${p.excelYarnLossApplied ? "badge-success" : "badge-warning"}">${p.excelYarnLossApplied ? "반영 (로스적용)" : "로스 미적용"}</span></td></tr>`).join("")}${extraYarnDetails.map((e) => `<tr><td>${e.label} (공통)</td><td>${e.yarnKey}</td><td class="num">${fmt(yarnPricePerM[e.yarnKey], 4)}</td><td class="num">${fmt(e.mPerM2, 1)}</td><td class="num">${fmt(e.cost, 2)}</td><td><span class="badge ${state.fabricMode === "corrected" ? "badge-info" : "badge-danger"}">${state.fabricMode === "corrected" ? "보정모드 반영중" : "엑셀 현행 미반영"}</span></td></tr>`).join("")}</tbody>`;
+      }
+
+      function renderDipTankSvg(dipTank) {
+        const el = document.getElementById("dipTankDiagram");
+        if (!el) return;
+        const d = getDipTankDims(dipTank);
+        const refDepthCm = 15;
+        const area15 = calcDipTankAreaM2(refDepthCm, d);
+        const wAt15 = getDipWidthAtDepthMm(refDepthCm, d);
+        const vol2700 = area15 * 2.7;
+        const vol2670 = area15 * 2.67;
+
+        const svgW = 380, svgH = 195;
+        const scale = Math.min(220 / d.topWidthMm, 125 / d.totalHeightMm);
+        const cx = 175, topY = 24;
+        const topPx = d.topWidthMm * scale;
+        const botPx = d.bottomWidthMm * scale;
+        const rectPx = d.rectHeightMm * scale;
+        const totPx = d.totalHeightMm * scale;
+        const refPx = Math.min(totPx, refDepthCm * 10 * scale);
+        const w15Px = wAt15 * scale;
+
+        const xTL = cx - topPx / 2, xTR = cx + topPx / 2;
+        const xBL = cx - botPx / 2, xBR = cx + botPx / 2;
+        const x15L = cx - w15Px / 2, x15R = cx + w15Px / 2;
+        const yRect = topY + rectPx, yBot = topY + totPx, y15 = topY + refPx;
+
+        const tankPoly = `${xTL},${topY} ${xTR},${topY} ${xTR},${yRect} ${xBR},${yBot} ${xBL},${yBot} ${xTL},${yRect}`;
+        const dropPoly = (refDepthCm * 10) <= d.rectHeightMm
+          ? `${xTL},${topY} ${xTR},${topY} ${xTR},${y15} ${xTL},${y15}`
+          : `${xTL},${topY} ${xTR},${topY} ${xTR},${yRect} ${x15R},${y15} ${x15L},${y15} ${xTL},${yRect}`;
+
+        el.innerHTML = `
+          <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; max-width:380px; height:auto; display:block; margin:0 auto;">
+            <polygon points="${tankPoly}" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+            <polygon points="${dropPoly}" fill="rgba(16, 185, 129, 0.22)" stroke="none" />
+            <line x1="${x15L}" y1="${y15}" x2="${x15R}" y2="${y15}" stroke="#059669" stroke-width="2" stroke-dasharray="4 3" />
+            <text x="${cx}" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">상단 ${d.topWidthMm} mm</text>
+            <text x="${xTL - 8}" y="${topY + rectPx / 2 + 4}" text-anchor="end" font-size="10.5" font-weight="700" fill="#dc2626">${d.rectHeightMm}</text>
+            <line x1="${xTR + 12}" y1="${topY}" x2="${xTR + 12}" y2="${yBot}" stroke="#dc2626" stroke-width="1" />
+            <text x="${xTR + 17}" y="${(topY + yBot) / 2 + 4}" text-anchor="start" font-size="11" font-weight="700" fill="#dc2626">전체 ${d.totalHeightMm}</text>
+            <text x="${cx}" y="${yBot + 15}" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">하단 ${d.bottomWidthMm} mm</text>
+            <text x="${cx}" y="${(topY + y15) / 2 + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">15cm 소모 단면 ${area15.toFixed(5)}㎡ (폭 ${wAt15.toFixed(0)}mm)</text>
+          </svg>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:6px; font-size:11.5px;">
+            <span class="badge badge-info">2700mm (15cm): <b>${vol2700.toFixed(5)}㎥ (${fmt(vol2700 * 1000, 1)}L)</b></span>
+            <span class="badge badge-success">2670mm (15cm): <b>${vol2670.toFixed(5)}㎥ (${fmt(vol2670 * 1000, 1)}L)</b></span>
+          </div>`;
       }
 
       /* ---------------- TAB 3: BOM 수정 ---------------- */
@@ -2767,6 +3053,100 @@ create policy "Allow write cost_dashboard_state"
         document.getElementById("bomCorePrice").value = bom.supplies.corePrice;
         document.getElementById("bomClearTape").value = bom.supplies.clearTapePrice;
         document.getElementById("bomColorTape").value = bom.supplies.colorTapePrice;
+
+        const dt = model.dipTank;
+        document.getElementById("bomDipTopW").value = dt.topWidthMm;
+        document.getElementById("bomDipRectH").value = dt.rectHeightMm;
+        document.getElementById("bomDipTotalH").value = dt.totalHeightMm;
+        document.getElementById("bomDipBotW").value = dt.bottomWidthMm;
+        document.getElementById("bomDipRollLen").value = dt.rollLengthM;
+        renderDipTankSvg(dt);
+
+        const avgTbl = document.getElementById("bomCoatingAvgTable");
+        avgTbl.innerHTML = `<thead><tr><th>품목</th><th>호기(건수)</th><th>총 투입액(㎥)</th><th>총 생산(㎡)</th><th>가중평균(㎥/㎡)</th><th>㎡당 코팅액</th><th>현재 BOM</th><th>적용</th></tr></thead><tbody>
+          ${model.coatingProductAverages.map((a) => `
+            <tr>
+              <td>${a.productId}</td>
+              <td class="text-muted" style="text-align:left; font-size:11.5px;">${a.count > 0 ? `${a.lineNames.join(", ")} (${a.count})` : "실측 없음"}</td>
+              <td class="num">${a.count > 0 ? a.totalVolumeM3.toFixed(4) : "-"}</td>
+              <td class="num">${a.count > 0 ? fmt(a.totalProdM2, 1) : "-"}</td>
+              <td class="num">${a.weightedM3PerM2 > 0 ? a.weightedM3PerM2.toFixed(6) : "-"}</td>
+              <td class="num text-pos" style="font-weight:700;">${a.weightedWonPerM2 > 0 ? `${fmt(a.weightedWonPerM2, 1)}원` : "-"}</td>
+              <td class="num text-muted">${fmt(a.bomWonPerM2, 1)}원</td>
+              <td style="text-align:center;">${a.count > 0 && a.weightedM3PerM2 > 0 ? `<button type="button" class="btn" style="padding:3px 8px; font-size:11.5px;" data-apply-avg-prod="${a.productId}">BOM적용</button>` : "-"}</td>
+            </tr>`).join("")}</tbody>`;
+        avgTbl.querySelectorAll("[data-apply-avg-prod]").forEach((btn) => btn.addEventListener("click", () => {
+          const pid = btn.dataset.applyAvgProd;
+          const avg = model.coatingProductAverages.find((a) => a.productId === pid);
+          const prod = state.bom.products.find((p) => p.id === pid);
+          if (!avg || !prod || avg.weightedM3PerM2 <= 0) return;
+          prod.coatingMeasuredM3PerM2 = avg.weightedM3PerM2;
+          prod.coatingOffsetWon = 0;
+          prod.coatingIsEstimated = false;
+          persistState(`${pid} 가중평균 코팅BOM 적용됨`);
+          pushToCloud(true);
+          renderAll();
+        }));
+
+        const bLinesTbl = document.getElementById("bomCoatingLinesTable");
+        const prodOpts = bom.products.map((p) => p.id);
+        bLinesTbl.innerHTML = `<thead><tr><th style="width:42px;">집계</th><th style="width:76px;">호기</th><th style="width:70px;">품목</th><th style="width:94px;">액조길이(mm)</th><th style="width:76px;">깊이(cm)</th><th style="width:118px;">투입액 (㎥ / L)</th><th style="width:142px;">시작 (롤 · m)</th><th style="width:142px;">재충전 (롤 · m)</th><th style="width:128px;">생산 (m / ㎡)</th><th style="width:92px;">㎡당 코팅액</th><th style="width:58px;">삭제</th></tr></thead><tbody>
+          ${model.coatingLineStats.map((s) => `
+            <tr style="${s.include === false ? "background:#f8fafc; opacity:0.65;" : ""}">
+              <td style="text-align:center;"><input type="checkbox" data-cline-inc="${s.idx}" ${s.include !== false ? "checked" : ""} title="품목 가중평균 계산 포함 여부" /></td>
+              <td><input type="text" class="excel-cell-input" style="font-weight:700;" data-cline-field="line" data-clidx="${s.idx}" value="${escapeHtml(s.line)}" /></td>
+              <td><select class="excel-cell-input" data-cline-field="product" data-clidx="${s.idx}">${prodOpts.map((pid) => `<option value="${pid}" ${s.product === pid ? "selected" : ""}>${pid}</option>`).join("")}</select></td>
+              <td><input type="number" class="excel-cell-input excel-cell-num" list="dipLengthList" data-cline-field="lengthMm" data-clidx="${s.idx}" value="${s.lengthMm}" step="10" min="100" /></td>
+              <td><input type="number" class="excel-cell-input excel-cell-num" data-cline-field="depthCm" data-clidx="${s.idx}" value="${s.depthCm}" step="0.5" min="0" /></td>
+              <td class="num" style="font-size:12px;"><div><b>${s.volumeM3.toFixed(4)}</b>㎥</div><div class="text-muted" style="font-size:11px;">(${fmt(s.volumeL, 1)}L)</div></td>
+              <td>
+                <div style="display:flex; align-items:center; gap:3px;">
+                  <input type="number" class="input-box input-box-sm" style="width:50px;" data-cline-field="startRoll" data-clidx="${s.idx}" value="${s.startRoll}" step="1" min="0" />
+                  <span style="font-size:11px; color:var(--text-muted);">롤</span>
+                  <input type="number" class="input-box input-box-sm" style="width:54px;" data-cline-field="startM" data-clidx="${s.idx}" value="${s.startM}" step="0.5" min="0" />
+                  <span style="font-size:11px; color:var(--text-muted);">m</span>
+                </div>
+              </td>
+              <td>
+                <div style="display:flex; align-items:center; gap:3px;">
+                  <input type="number" class="input-box input-box-sm" style="width:50px;" data-cline-field="endRoll" data-clidx="${s.idx}" value="${s.endRoll}" step="1" min="0" />
+                  <span style="font-size:11px; color:var(--text-muted);">롤</span>
+                  <input type="number" class="input-box input-box-sm" style="width:54px;" data-cline-field="endM" data-clidx="${s.idx}" value="${s.endM}" step="0.5" min="0" />
+                  <span style="font-size:11px; color:var(--text-muted);">m</span>
+                </div>
+              </td>
+              <td class="num" style="font-size:12px;"><div>${fmt(s.prodLenM, 1)}m</div><div class="text-pos" style="font-weight:700;">${s.prodM2 > 0 ? `${fmt(s.prodM2, 1)}㎡` : "-"}</div></td>
+              <td class="num" style="font-weight:700;">${s.prodM2 > 0 ? `${fmt(s.wonPerM2, 1)}원` : '<span class="text-muted">입력대기</span>'}</td>
+              <td style="text-align:center;"><button type="button" class="btn btn-danger-ghost" data-cline-del="${s.idx}">삭제</button></td>
+            </tr>`).join("")}</tbody>`;
+
+        bLinesTbl.querySelectorAll("[data-cline-inc]").forEach((chk) => chk.addEventListener("change", () => {
+          const row = state.bom.coatingLines[Number(chk.dataset.clineInc)];
+          if (!row) return;
+          row.include = chk.checked;
+          persistState("집계 포함 여부 변경됨"); renderAll();
+        }));
+        bLinesTbl.querySelectorAll("[data-cline-field]").forEach((el) => el.addEventListener("change", () => {
+          const row = state.bom.coatingLines[Number(el.dataset.clidx)];
+          const field = el.dataset.clineField;
+          if (!row) return;
+          if (field === "line" || field === "product") {
+            row[field] = el.value.trim();
+          } else if (field === "lengthMm") {
+            row[field] = Math.max(100, Number(el.value) || 2700);
+          } else {
+            row[field] = Math.max(0, Number(el.value) || 0);
+          }
+          persistState("호기 실측치 수정됨"); renderAll();
+        }));
+        bLinesTbl.querySelectorAll("[data-cline-del]").forEach((btn) => btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.clineDel);
+          const row = state.bom.coatingLines[idx];
+          if (!row) return;
+          if (!confirm(`'${row.line}' (${row.product}) 실측 기록을 삭제하시겠습니까?`)) return;
+          state.bom.coatingLines.splice(idx, 1);
+          persistState("호기 실측 행 삭제됨"); renderAll();
+        }));
 
         const yarnSpecTbl = document.getElementById("bomYarnSpecTable");
         yarnSpecTbl.innerHTML = `<thead><tr><th>원사</th><th>1콘 중량(kg)</th><th>1콘 길이(m)</th><th>1m당 단가</th></tr></thead><tbody>
