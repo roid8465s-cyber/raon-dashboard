@@ -326,6 +326,26 @@
       font-family: monospace; font-size: 12px; margin: 8px 0;
     }
 
+    /* GitHub Sync Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      max-width: 540px; width: 100%; padding: 20px 22px; box-shadow: var(--shadow-md);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-field { margin-bottom: 11px; }
+    .modal-field label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+    .modal-field input {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 13px;
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: #94a3b8; }
+    .sync-dot.ok { background: #10b981; }
+    .sync-dot.dirty { background: #f59e0b; }
+
     @media (max-width: 1080px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-2, .grid-sidebar { grid-template-columns: 1fr; }
@@ -397,7 +417,13 @@
           <input type="number" class="input-box" id="topbarCustomOverhead" value="430" step="10" style="width:72px; display:none;" title="직접입력 ㎡당 관리비(원)" />
         </div>
 
-        <button type="button" class="btn" id="exportJsonBtn" title="다른 기기/모바일로 데이터 옮기기">백업(JSON)</button>
+        <button type="button" class="btn" id="ghOpenModalBtn" title="GitHub 저장소 연동 설정">
+          <span class="sync-dot" id="ghSyncDot"></span>
+          <span id="ghStatusText">GitHub 연동</span>
+        </button>
+        <button type="button" class="btn" id="ghPullBtn" title="GitHub(cost/data.json)에서 최신 자료 불러오기">불러오기</button>
+        <button type="button" class="btn btn-emerald" id="ghPushBtn" title="수정한 BOM·월관리비를 GitHub에 저장">GitHub 저장</button>
+        <button type="button" class="btn" id="exportJsonBtn" title="JSON 파일 백업">백업</button>
         <button type="button" class="btn" id="importJsonBtn" title="백업 파일 불러오기">복원</button>
         <input type="file" id="importJsonFile" accept="application/json" style="display:none;" />
         <button type="button" class="btn" id="resetBtn">초기화</button>
@@ -799,6 +825,66 @@
   </main>
 
   <div class="chart-tooltip" id="chartTooltip"></div>
+
+  <!-- GitHub 자료 연동 모달 -->
+  <div class="modal-backdrop" id="ghModalBackdrop">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:800;">GitHub 자료 실시간 연동 설정</h3>
+          <p style="font-size:12px; color:var(--text-subtle);">BOM 및 월별 누적 관리비를 GitHub 저장소(<code>cost/data.json</code>)에 직접 저장·동기화합니다.</p>
+        </div>
+        <button type="button" class="btn" id="ghCloseModalBtn">닫기</button>
+      </div>
+
+      <div class="modal-field">
+        <label>GitHub 저장소 (owner/repo)</label>
+        <input type="text" id="ghRepoInput" value="roid8465s-cyber/raon-dashboard" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="modal-field">
+          <label>브랜치 (Branch)</label>
+          <input type="text" id="ghBranchInput" value="main" />
+        </div>
+        <div class="modal-field">
+          <label>데이터 파일 경로</label>
+          <input type="text" id="ghPathInput" value="cost/data.json" />
+        </div>
+      </div>
+      <div class="modal-field">
+        <label>GitHub Personal Access Token (PAT · 저장용, 이 기기 브라우저에만 저장됨)</label>
+        <input type="password" id="ghTokenInput" placeholder="github_pat_... 또는 ghp_..." autocomplete="off" />
+      </div>
+
+      <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; margin-bottom:12px; cursor:pointer;">
+        <input type="checkbox" id="ghAutoLoadChk" checked />
+        <span>페이지 열 때 GitHub 최신 자료 자동 불러오기 (조회 전용 기기는 토큰 없이도 자동 동기화)</span>
+      </label>
+
+      <div id="ghModalMsg" style="font-size:12px; padding:8px 10px; border-radius:8px; background:var(--surface-alt); border:1px solid var(--border); margin-bottom:12px; color:var(--text-muted);">
+        상태 확인 중...
+      </div>
+
+      <details style="font-size:12px; color:var(--text-muted); margin-bottom:14px; background:var(--surface-alt); padding:9px 12px; border-radius:8px; border:1px solid var(--border);">
+        <summary style="font-weight:700; cursor:pointer; color:var(--text);">토큰(PAT) 발급 30초 안내 (저장 시 1회만 입력)</summary>
+        <ol style="margin-top:7px; padding-left:18px; line-height:1.6;">
+          <li>GitHub 로그인 → 우측 상단 프로필 → <b>Settings</b> → <b>Developer settings</b></li>
+          <li><b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b></li>
+          <li>Repository access에서 <b>Only select repositories</b> → <code>raon-dashboard</code> 선택</li>
+          <li>Permissions → Repository permissions → <b>Contents: Read and write</b> 선택 후 생성</li>
+          <li>생성된 토큰을 위 입력칸에 붙여넣고 <b>설정 저장</b>을 누르면 완료됩니다.</li>
+        </ol>
+      </details>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between;">
+        <button type="button" class="btn btn-danger-ghost" id="ghClearTokenBtn">이 기기 토큰 삭제</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="ghModalPullBtn">GitHub에서 불러오기</button>
+          <button type="button" class="btn btn-emerald" id="ghModalSavePushBtn">설정 저장 + GitHub에 저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     /* ================= 0. PWA 동적 Manifest (모바일 앱 설치 지원) ================= */
@@ -1327,10 +1413,186 @@
       }
 
       let state = loadState();
+      const GH_CFG_KEY = "RAON_GH_SYNC_CFG_V1";
+
+      function loadGhConfig() {
+        const def = { repo: "roid8465s-cyber/raon-dashboard", branch: "main", path: "cost/data.json", token: "", autoLoad: true, lastSha: "", lastSyncAt: "", localDirty: false };
+        try {
+          const raw = localStorage.getItem(GH_CFG_KEY);
+          return raw ? { ...def, ...JSON.parse(raw) } : def;
+        } catch (e) { return def; }
+      }
+      let ghCfg = loadGhConfig();
+
+      function saveGhConfig() {
+        try { localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghCfg)); } catch (e) {}
+        updateGhStatusUi();
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        const bin = atob(b64.replace(/\s/g, ""));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      function updateGhStatusUi(overrideMsg) {
+        const dot = document.getElementById("ghSyncDot");
+        const txt = document.getElementById("ghStatusText");
+        const msgEl = document.getElementById("ghModalMsg");
+        if (dot) {
+          dot.className = "sync-dot " + (ghCfg.localDirty ? "dirty" : ghCfg.lastSyncAt ? "ok" : "");
+        }
+        if (txt) {
+          txt.textContent = ghCfg.localDirty ? "미저장 수정 있음" : ghCfg.lastSyncAt ? "GitHub 연동됨" : "GitHub 연동";
+        }
+        if (msgEl) {
+          msgEl.textContent = overrideMsg || (ghCfg.lastSyncAt
+            ? `마지막 동기화: ${ghCfg.lastSyncAt} · 커밋 SHA: ${(ghCfg.lastSha || "-").slice(0, 7)}${ghCfg.localDirty ? " (로컬 수정 미저장)" : ""}`
+            : "아직 동기화 전입니다. 조회(불러오기)는 토큰 없이도 가능하며, 저장 시 PAT 토큰이 필요합니다.");
+        }
+      }
+
+      function buildSyncPayload() {
+        return {
+          version: 3,
+          updatedAt: new Date().toISOString(),
+          fabricMode: state.fabricMode,
+          overheadMode: state.overheadMode,
+          customOverheadPerM2: state.customOverheadPerM2,
+          yarnLossPct: state.yarnLossPct,
+          coatingLossPct: state.coatingLossPct,
+          yarnPrices: state.yarnPrices,
+          coatingPrices: state.coatingPrices,
+          sellingPrices: state.sellingPrices,
+          bom: state.bom,
+          activeMonth: state.activeMonth,
+          monthlyLedgers: state.monthlyLedgers,
+        };
+      }
+
+      function applySyncPayload(data) {
+        if (!data || !data.bom || !data.monthlyLedgers) throw new Error("데이터 형식이 올바르지 않습니다.");
+        state = {
+          ...createInitialState(),
+          ...state,
+          fabricMode: data.fabricMode || state.fabricMode,
+          overheadMode: data.overheadMode || state.overheadMode,
+          customOverheadPerM2: typeof data.customOverheadPerM2 === "number" ? data.customOverheadPerM2 : state.customOverheadPerM2,
+          yarnLossPct: typeof data.yarnLossPct === "number" ? data.yarnLossPct : state.yarnLossPct,
+          coatingLossPct: typeof data.coatingLossPct === "number" ? data.coatingLossPct : state.coatingLossPct,
+          yarnPrices: data.yarnPrices || state.yarnPrices,
+          coatingPrices: data.coatingPrices || state.coatingPrices,
+          sellingPrices: data.sellingPrices || state.sellingPrices,
+          bom: { ...buildDefaultBom(), ...data.bom },
+          activeMonth: data.activeMonth || Object.keys(data.monthlyLedgers).sort()[0],
+          monthlyLedgers: data.monthlyLedgers,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        syncAllInputs();
+        renderAll();
+      }
+
+      async function pullFromGithub(silent = false) {
+        const apiUrl = `https://api.github.com/repos/${ghCfg.repo}/contents/${ghCfg.path}?ref=${encodeURIComponent(ghCfg.branch)}&_=${Date.now()}`;
+        const headers = { Accept: "application/vnd.github+json" };
+        if (ghCfg.token) headers.Authorization = `Bearer ${ghCfg.token}`;
+
+        try {
+          let payload = null, sha = "";
+          const res = await fetch(apiUrl, { headers, cache: "no-store" });
+          if (res.ok) {
+            const json = await res.json();
+            sha = json.sha || "";
+            payload = JSON.parse(base64ToUtf8(json.content));
+          } else {
+            // Rate limit 등 fallback: 동일 출처 정적 ./data.json
+            const fallback = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
+            if (!fallback.ok) throw new Error(`GitHub 응답 오류 (${res.status})`);
+            payload = await fallback.json();
+          }
+          applySyncPayload(payload);
+          ghCfg.lastSha = sha || ghCfg.lastSha;
+          ghCfg.lastSyncAt = new Date().toLocaleString("ko-KR");
+          ghCfg.localDirty = false;
+          saveGhConfig();
+          const badge = document.getElementById("saveStatusBadge");
+          if (badge) badge.textContent = "GitHub 동기화됨";
+          if (!silent) alert("GitHub 저장소에서 최신 자료를 불러왔습니다.");
+        } catch (err) {
+          if (!silent) alert("GitHub 불러오기 실패: " + err.message);
+          updateGhStatusUi("불러오기 실패: " + err.message);
+        }
+      }
+
+      async function pushToGithub() {
+        if (!ghCfg.token) {
+          openGhModal();
+          updateGhStatusUi("GitHub에 저장하려면 먼저 Personal Access Token(PAT)을 입력해 주세요.");
+          return;
+        }
+        const apiUrl = `https://api.github.com/repos/${ghCfg.repo}/contents/${ghCfg.path}`;
+        const headers = {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${ghCfg.token}`,
+          "Content-Type": "application/json",
+        };
+        try {
+          updateGhStatusUi("GitHub에 저장(커밋) 중...");
+          // 최신 sha 조회 (파일이 존재할 경우)
+          let sha = undefined;
+          const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghCfg.branch)}&_=${Date.now()}`, { headers, cache: "no-store" });
+          if (getRes.ok) {
+            const existing = await getRes.json();
+            sha = existing.sha;
+          }
+          const contentStr = JSON.stringify(buildSyncPayload(), null, 2);
+          const body = {
+            message: `Sync RAON cost & monthly overhead data (${new Date().toLocaleString("ko-KR")})`,
+            content: utf8ToBase64(contentStr),
+            branch: ghCfg.branch,
+          };
+          if (sha) body.sha = sha;
+
+          const putRes = await fetch(apiUrl, { method: "PUT", headers, body: JSON.stringify(body) });
+          const putJson = await putRes.json();
+          if (!putRes.ok) throw new Error(putJson.message || `HTTP ${putRes.status}`);
+
+          ghCfg.lastSha = (putJson.content && putJson.content.sha) || "";
+          ghCfg.lastSyncAt = new Date().toLocaleString("ko-KR");
+          ghCfg.localDirty = false;
+          saveGhConfig();
+          const badge = document.getElementById("saveStatusBadge");
+          if (badge) badge.textContent = "GitHub 저장 완료";
+          alert(`GitHub에 저장되었습니다!\n커밋: ${(putJson.commit && putJson.commit.sha ? putJson.commit.sha.slice(0, 7) : "완료")}`);
+        } catch (err) {
+          updateGhStatusUi("저장 실패: " + err.message);
+          alert("GitHub 저장 실패: " + err.message);
+        }
+      }
+
+      function openGhModal() {
+        document.getElementById("ghRepoInput").value = ghCfg.repo;
+        document.getElementById("ghBranchInput").value = ghCfg.branch;
+        document.getElementById("ghPathInput").value = ghCfg.path;
+        document.getElementById("ghTokenInput").value = ghCfg.token;
+        document.getElementById("ghAutoLoadChk").checked = ghCfg.autoLoad;
+        updateGhStatusUi();
+        document.getElementById("ghModalBackdrop").classList.add("open");
+      }
 
       function persistState(msg = "자동 저장됨") {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          ghCfg.localDirty = true;
+          saveGhConfig();
           const el = document.getElementById("saveStatusBadge");
           if (el) el.textContent = msg;
         } catch (e) {}
@@ -1399,12 +1661,46 @@
 
         document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
 
+        // GitHub 연동 이벤트
+        document.getElementById("ghOpenModalBtn").addEventListener("click", openGhModal);
+        document.getElementById("ghCloseModalBtn").addEventListener("click", () => document.getElementById("ghModalBackdrop").classList.remove("open"));
+        document.getElementById("ghPullBtn").addEventListener("click", () => pullFromGithub(false));
+        document.getElementById("ghPushBtn").addEventListener("click", pushToGithub);
+        document.getElementById("ghModalPullBtn").addEventListener("click", () => {
+          ghCfg.repo = document.getElementById("ghRepoInput").value.trim() || ghCfg.repo;
+          ghCfg.branch = document.getElementById("ghBranchInput").value.trim() || ghCfg.branch;
+          ghCfg.path = document.getElementById("ghPathInput").value.trim() || ghCfg.path;
+          ghCfg.token = document.getElementById("ghTokenInput").value.trim();
+          ghCfg.autoLoad = document.getElementById("ghAutoLoadChk").checked;
+          saveGhConfig();
+          pullFromGithub(false);
+        });
+        document.getElementById("ghModalSavePushBtn").addEventListener("click", () => {
+          ghCfg.repo = document.getElementById("ghRepoInput").value.trim() || ghCfg.repo;
+          ghCfg.branch = document.getElementById("ghBranchInput").value.trim() || ghCfg.branch;
+          ghCfg.path = document.getElementById("ghPathInput").value.trim() || ghCfg.path;
+          ghCfg.token = document.getElementById("ghTokenInput").value.trim();
+          ghCfg.autoLoad = document.getElementById("ghAutoLoadChk").checked;
+          saveGhConfig();
+          pushToGithub();
+        });
+        document.getElementById("ghClearTokenBtn").addEventListener("click", () => {
+          ghCfg.token = "";
+          document.getElementById("ghTokenInput").value = "";
+          saveGhConfig();
+          updateGhStatusUi("이 기기에서 토큰을 삭제했습니다.");
+        });
+
         buildSimInputs();
         buildBomHandlers();
         buildCapInputs();
         buildExpHandlers();
         syncAllInputs();
         renderAll();
+        updateGhStatusUi();
+        if (ghCfg.autoLoad && !ghCfg.localDirty) {
+          pullFromGithub(true);
+        }
       }
 
       function syncTopControls(cumUnitCost) {
