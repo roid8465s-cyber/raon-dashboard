@@ -529,7 +529,7 @@
     <!-- 서브 탭 (7개) -->
     <div class="subtabs" id="navTabs">
       <button type="button" class="tab-btn active" data-tab="overview">1. 경영 요약 & 손익 현황</button>
-      <button type="button" class="tab-btn" data-tab="simulator">2. 단가 시뮬레이터</button>
+      <button type="button" class="tab-btn" data-tab="simulator">2. 제조원가현황</button>
       <button type="button" class="tab-btn" data-tab="bom">3. BOM 수정 (원단·코팅·부자재)</button>
       <button type="button" class="tab-btn" data-tab="capacity">4. 가동률·인원 시나리오</button>
       <button type="button" class="tab-btn" data-tab="expenses">5. 월별관리비 입력 & 계정과목 집계 (적금 제외)</button>
@@ -637,7 +637,7 @@
       </div>
     </section>
 
-    <!-- ================= TAB 2: 단가 시뮬레이터 ================= -->
+    <!-- ================= TAB 2: 제조원가현황 ================= -->
     <section class="tab-panel" id="tab-simulator">
       <div class="grid-sidebar">
         <aside class="card">
@@ -653,9 +653,10 @@
             <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">
               <button type="button" class="btn btn-emerald" id="simLoadAvgPricesBtn" style="width:100%; justify-content:center;">1~11월 입고 평균단가 일괄 적용</button>
               <div style="display:flex; gap:6px;">
+                <button type="button" class="btn" id="simLoadMinPricesBtn" style="flex:1; justify-content:center; font-size:12px;">최저 입고단가</button>
                 <button type="button" class="btn" id="simLoadLastPricesBtn" style="flex:1; justify-content:center; font-size:12px;">최근 입고단가</button>
-                <button type="button" class="btn" id="simLoadActualSellBtn" style="flex:1; justify-content:center; font-size:12px;">실제 평균판매가</button>
               </div>
+              <button type="button" class="btn" id="simLoadActualSellBtn" style="width:100%; justify-content:center; font-size:12px;">실제 평균판매가 불러오기</button>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn" data-preset="current" style="font-size:11.5px; padding:4px 8px;">기준단가</button>
@@ -738,7 +739,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title">월별 원가 대비 판매가 비교</div>
-                <div class="card-subtitle">월별 판매 품목 구성(원재료비) + 해당 월 관리비/㎡ + 판매운반비/㎡ 합계와 매출장 실제 평균판매가를 비교합니다.</div>
+                <div class="card-subtitle">월별 재료비(월·재료비 클릭 시 원단비/코팅비/부자재비 확인) + 관리비 = 제조원가, 여기에 판매운반비를 더한 최종원가와 실제 평균판매가를 비교합니다.</div>
               </div>
               <div class="chart-legend" style="margin-top:0;">
                 <span class="legend-item"><i class="legend-dot" style="background:#3b82f6"></i>최종원가(흑자)</span>
@@ -759,6 +760,7 @@
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-emerald" id="simMatResetToAvgBtn">평균단가로 맞추기</button>
+                <button type="button" class="btn" id="simMatLoadMinBtn">최저단가 불러오기</button>
                 <button type="button" class="btn" id="simMatLoadLastBtn">최근단가 불러오기</button>
                 <button type="button" class="btn" id="shockResetBtn">변동률 초기화 (0%)</button>
               </div>
@@ -1551,10 +1553,10 @@ create policy "Allow write cost_dashboard_state"
         "PE":    { name: "PE 백사 (40수2합)", coneKg: 1.433, coneM: 7500, priceKg: 4400 },
       },
       extraYarnUsage: {
-        weft:     { label: "위사",   yarnKey: "5000D", ends: 3, mult: 36 },
-        selvedge: { label: "변부",   yarnKey: "4000D", ends: 2, mult: 14 },
-        reverse:  { label: "역금사", yarnKey: "1000D", ends: 1, mult: 64 },
-        waste:    { label: "버림사", yarnKey: "PE",    ends: 2, mult: 6 },
+        weft:     { label: "위사",   yarnKey: "5000D", ends: 3, mult: 36, excelYarnLossApplied: true },
+        selvedge: { label: "변부",   yarnKey: "4000D", ends: 2, mult: 14, excelYarnLossApplied: true },
+        reverse:  { label: "역금사", yarnKey: "1000D", ends: 1, mult: 64, excelYarnLossApplied: true },
+        waste:    { label: "버림사", yarnKey: "PE",    ends: 2, mult: 6,  excelYarnLossApplied: true },
       },
       coatingMaterials: [
         { key: "pvc",         name: "PVC",     spec: "EL-103",         batchKg: 200, priceKg: 2350, old1: 2000, old2: 2600 },
@@ -1729,10 +1731,13 @@ create policy "Allow write cost_dashboard_state"
           totalAmt: 0,
           lastDate: "",
           lastPrice: null,
+          minDate: "",
+          minPrice: null,
           convertedNote: "",
           avgPrice: null,
           currentSimPrice: Number(item.get()) || 0,
           effectiveAvgPrice: Number(item.get()) || 0,
+          effectiveMinPrice: Number(item.get()) || 0,
         };
       });
 
@@ -1757,6 +1762,10 @@ create policy "Allow write cost_dashboard_state"
           entry.lastDate = String(r.date || "");
           entry.lastPrice = normPrice;
         }
+        if (normPrice > 0 && (entry.minPrice === null || normPrice < entry.minPrice)) {
+          entry.minPrice = normPrice;
+          entry.minDate = String(r.date || "");
+        }
       });
 
       catalog.forEach((item) => {
@@ -1764,6 +1773,9 @@ create policy "Allow write cost_dashboard_state"
         if (entry.count > 0 && entry.totalQty > 0) {
           entry.avgPrice = entry.totalAmt / entry.totalQty;
           entry.effectiveAvgPrice = entry.avgPrice;
+        }
+        if (entry.minPrice !== null && entry.minPrice > 0) {
+          entry.effectiveMinPrice = entry.minPrice;
         }
       });
 
@@ -1816,31 +1828,67 @@ create policy "Allow write cost_dashboard_state"
       return res;
     }
 
+    function buildMinCostModel(state) {
+      const matAvgs = getMaterialReceiptAverages(state);
+      const minState = deepClone(state);
+      const minAvgs = getMaterialReceiptAverages(minState);
+      minAvgs.list.forEach((m) => {
+        if (m.minPrice !== null && m.minPrice > 0) m.set(m.minPrice);
+      });
+      const res = window.calculateCostModel(minState);
+      res.matAvgs = matAvgs;
+      return res;
+    }
+
     function getMonthlyCostVsPriceRows(state, actualModel) {
       const enteredMonths = actualModel.enteredMonths || [];
       const cumMap = {}, frMap = {};
       (actualModel.cumStats.rows || []).forEach((r) => { cumMap[r.ym] = r; });
       (actualModel.freightStats.rows || []).forEach((r) => { frMap[r.ym] = r; });
 
-      const matCostByProd = {};
-      let weightedMatSumAll = 0, weightedSalesAll = 0;
+      const matPartsByProd = {};
+      let wFabAll = 0, wCoatAll = 0, wSupAll = 0, wSalesAll = 0;
       (actualModel.productResults || []).forEach((p) => {
-        const v = p.fabricCost + p.coatingCost + p.suppliesCost;
-        matCostByProd[p.id] = v;
-        weightedMatSumAll += v * (p.salesQty || 0);
-        weightedSalesAll += p.salesQty || 0;
+        matPartsByProd[p.id] = {
+          fabricCost: p.fabricCost,
+          coatingCost: p.coatingCost,
+          suppliesCost: p.suppliesCost,
+          total: p.fabricCost + p.coatingCost + p.suppliesCost,
+        };
+        const q = p.salesQty || 0;
+        wFabAll += p.fabricCost * q;
+        wCoatAll += p.coatingCost * q;
+        wSupAll += p.suppliesCost * q;
+        wSalesAll += q;
       });
-      const fallbackMatCost = weightedSalesAll > 0 ? weightedMatSumAll / weightedSalesAll : 0;
+      const fallbackFab = wSalesAll > 0 ? wFabAll / wSalesAll : 0;
+      const fallbackCoat = wSalesAll > 0 ? wCoatAll / wSalesAll : 0;
+      const fallbackSup = wSalesAll > 0 ? wSupAll / wSalesAll : 0;
 
-      let totSalesQty = 0, totRevenue = 0, totMatCostAmt = 0, totOhCostAmt = 0, totFrCostAmt = 0;
+      const prodOrder = ["6T", "8T", "10T", "15T", "20T"];
+      let totSalesQty = 0, totRevenue = 0, totFabAmt = 0, totCoatAmt = 0, totSupAmt = 0, totMatCostAmt = 0, totOhCostAmt = 0, totFrCostAmt = 0;
       const rows = enteredMonths.map((ym) => {
         const prodMap = salesByMonthProduct[ym] || {};
-        let salesQty = 0, revenue = 0, matCostWeighted = 0;
+        let salesQty = 0, revenue = 0, fabWeighted = 0, coatWeighted = 0, supWeighted = 0;
+        const prodMix = [];
         Object.keys(prodMap).forEach((pid) => {
           const d = prodMap[pid];
-          salesQty += d.qty || 0;
+          const q = d.qty || 0;
+          const parts = matPartsByProd[pid] || { fabricCost: fallbackFab, coatingCost: fallbackCoat, suppliesCost: fallbackSup };
+          salesQty += q;
           revenue += d.supply || 0;
-          matCostWeighted += (d.qty || 0) * (matCostByProd[pid] !== undefined ? matCostByProd[pid] : fallbackMatCost);
+          fabWeighted += q * parts.fabricCost;
+          coatWeighted += q * parts.coatingCost;
+          supWeighted += q * parts.suppliesCost;
+          if (q > 0) {
+            prodMix.push({
+              id: pid,
+              qty: q,
+              fabricCost: parts.fabricCost,
+              coatingCost: parts.coatingCost,
+              suppliesCost: parts.suppliesCost,
+            });
+          }
         });
         const totalM2 = Number(salesQtyByMonth[ym]) || 0;
         const totalSup = Number(salesSupplyByMonth[ym]) || 0;
@@ -1848,10 +1896,17 @@ create policy "Allow write cost_dashboard_state"
           const extra = totalM2 - salesQty;
           salesQty = totalM2;
           revenue = totalSup;
-          matCostWeighted += extra * fallbackMatCost;
+          fabWeighted += extra * fallbackFab;
+          coatWeighted += extra * fallbackCoat;
+          supWeighted += extra * fallbackSup;
         }
+        prodMix.sort((a, b) => prodOrder.indexOf(a.id) - prodOrder.indexOf(b.id));
+        prodMix.forEach((pm) => { pm.sharePct = salesQty > 0 ? (pm.qty / salesQty) * 100 : 0; });
 
-        const mixMatCost = salesQty > 0 ? matCostWeighted / salesQty : fallbackMatCost;
+        const mixFabricCost = salesQty > 0 ? fabWeighted / salesQty : fallbackFab;
+        const mixCoatingCost = salesQty > 0 ? coatWeighted / salesQty : fallbackCoat;
+        const mixSuppliesCost = salesQty > 0 ? supWeighted / salesQty : fallbackSup;
+        const mixMatCost = mixFabricCost + mixCoatingCost + mixSuppliesCost;
         const ohRow = cumMap[ym] || {};
         const frRow = frMap[ym] || {};
         const ohPerM2 = Number(ohRow.unitCost) || 0;
@@ -1865,22 +1920,30 @@ create policy "Allow write cost_dashboard_state"
 
         totSalesQty += salesQty;
         totRevenue += revenue;
+        totFabAmt += mixFabricCost * salesQty;
+        totCoatAmt += mixCoatingCost * salesQty;
+        totSupAmt += mixSuppliesCost * salesQty;
         totMatCostAmt += mixMatCost * salesQty;
         totOhCostAmt += ohPerM2 * salesQty;
         totFrCostAmt += frPerM2 * salesQty;
 
         return {
           ym, salesQty, revenue, avgSellPrice,
-          mixMatCost, ohPerM2, frPerM2, mfgCost, finalCost,
-          unitProfit, marginPct, estProfit,
+          mixFabricCost, mixCoatingCost, mixSuppliesCost, mixMatCost,
+          ohPerM2, frPerM2, mfgCost, finalCost,
+          unitProfit, marginPct, estProfit, prodMix,
           prodM2: Number(ohRow.prodM2) || 0,
         };
       });
 
+      const avgMixFabric = totSalesQty > 0 ? totFabAmt / totSalesQty : 0;
+      const avgMixCoating = totSalesQty > 0 ? totCoatAmt / totSalesQty : 0;
+      const avgMixSupplies = totSalesQty > 0 ? totSupAmt / totSalesQty : 0;
       const avgMixMat = totSalesQty > 0 ? totMatCostAmt / totSalesQty : 0;
       const avgOh = totSalesQty > 0 ? totOhCostAmt / totSalesQty : 0;
+      const avgMfgCost = avgMixMat + avgOh;
       const avgFr = totSalesQty > 0 ? totFrCostAmt / totSalesQty : 0;
-      const avgFinalCost = avgMixMat + avgOh + avgFr;
+      const avgFinalCost = avgMfgCost + avgFr;
       const avgSellPrice = totSalesQty > 0 ? totRevenue / totSalesQty : 0;
       const avgUnitProfit = avgSellPrice - avgFinalCost;
       const avgMarginPct = avgSellPrice > 0 ? (avgUnitProfit / avgSellPrice) * 100 : 0;
@@ -1889,7 +1952,8 @@ create policy "Allow write cost_dashboard_state"
       return {
         rows,
         totSalesQty, totRevenue,
-        avgMixMat, avgOh, avgFr, avgFinalCost,
+        avgMixFabric, avgMixCoating, avgMixSupplies,
+        avgMixMat, avgOh, avgMfgCost, avgFr, avgFinalCost,
         avgSellPrice, avgUnitProfit, avgMarginPct, totEstProfit,
       };
     }
@@ -2188,6 +2252,16 @@ create policy "Allow write cost_dashboard_state"
 
     function ensureCoatingBomNormalized(bom) {
       if (!bom) return;
+      if (!bom.extraYarnUsage) {
+        bom.extraYarnUsage = deepClone(window.RAON_BASELINE.extraYarnUsage);
+      } else {
+        Object.keys(bom.extraYarnUsage).forEach((k) => {
+          const item = bom.extraYarnUsage[k];
+          if (item && item.excelYarnLossApplied === undefined) {
+            item.excelYarnLossApplied = true;
+          }
+        });
+      }
       bom.dipTank = getDipTankDims(bom.dipTank);
       const widthM = Math.max(0.1, Number(bom.fabricWidthM) || 2);
       const rollLenM = bom.dipTank.rollLengthM;
@@ -2247,13 +2321,26 @@ create policy "Allow write cost_dashboard_state"
         yarnPricePerM[k] = spec.coneM > 0 ? (spec.coneKg * state.yarnPrices[k]) / spec.coneM : 0;
       });
 
+      const yarnLossMult = 1 + state.yarnLossPct / 100;
+      const coatingLossMult = 1 + state.coatingLossPct / 100;
+
       const widthM = Math.max(0.1, Number(bom.fabricWidthM) || 2);
       const extraYarnDetails = Object.keys(bom.extraYarnUsage).map((key) => {
         const item = bom.extraYarnUsage[key];
         const mPerM2 = (item.ends * item.mult) / widthM;
-        return { key, label: item.label, yarnKey: item.yarnKey, ends: item.ends, mult: item.mult, mPerM2, cost: (yarnPricePerM[item.yarnKey] || 0) * mPerM2 };
+        const cost = (yarnPricePerM[item.yarnKey] || 0) * mPerM2;
+        const excelYarnLossApplied = item.excelYarnLossApplied !== false;
+        const excelCost = excelYarnLossApplied ? cost * yarnLossMult : cost;
+        const correctedCost = cost * yarnLossMult;
+        const appliedCost = state.fabricMode === "excel" ? excelCost : correctedCost;
+        return {
+          key, label: item.label, yarnKey: item.yarnKey, ends: item.ends, mult: item.mult,
+          mPerM2, cost, excelYarnLossApplied, excelCost, correctedCost, appliedCost,
+        };
       });
       const extraYarnTotal = extraYarnDetails.reduce((s, d) => s + d.cost, 0);
+      const extraYarnExcelTotal = extraYarnDetails.reduce((s, d) => s + d.excelCost, 0);
+      const extraYarnAppliedTotal = extraYarnDetails.reduce((s, d) => s + d.appliedCost, 0);
 
       const rM = (bom.tankDiaMm || 1200) / 2000;
       const hM = (bom.tankHeightMm || 473) / 1000;
@@ -2283,16 +2370,13 @@ create policy "Allow write cost_dashboard_state"
         : freightStats.cumUnitCost;
       const freightPerM2 = baseFreightPerM2 * sFr;
 
-      const yarnLossMult = 1 + state.yarnLossPct / 100;
-      const coatingLossMult = 1 + state.coatingLossPct / 100;
-
       let totalSalesQty = 0, totalProdQty = 0, totalBeginQty = 0, totalEndQty = 0, totalRevenue = 0, totalCogs = 0;
 
       const productResults = bom.products.map((prod) => {
         const warpLen = (prod.warpEnds * prod.warpMult) / widthM;
         const warpCost = (yarnPricePerM["4000D"] || 0) * warpLen;
         const baseFabricCost = state.fabricMode === "excel"
-          ? (prod.excelYarnLossApplied ? warpCost * yarnLossMult : warpCost)
+          ? (prod.excelYarnLossApplied ? warpCost * yarnLossMult : warpCost) + extraYarnExcelTotal
           : (warpCost + extraYarnTotal) * yarnLossMult;
         const fabricCost = baseFabricCost * sYarn;
 
@@ -2373,7 +2457,7 @@ create policy "Allow write cost_dashboard_state"
       });
 
       return {
-        yarnPricePerM, extraYarnDetails, extraYarnTotal, coatingMixDetails, batchCost, batchWeight,
+        yarnPricePerM, yarnLossMult, extraYarnDetails, extraYarnTotal, extraYarnExcelTotal, extraYarnAppliedTotal, coatingMixDetails, batchCost, batchWeight,
         tankVolumeM3, coatingCostPerM3, overheadPerM2, freightPerM2, cumStats, freightStats, productResults,
         dipTank: bom.dipTank, coatingLineStats, coatingProductAverages,
         summary: {
@@ -2587,7 +2671,7 @@ create policy "Allow write cost_dashboard_state"
           const cx = pad.left + step * (idx + 0.5), x = cx - barW / 2;
           const yCost = yScale(r.finalCost), h = Math.max(2, yScale(0) - yCost);
           const barColor = r.unitProfit >= 0 ? "#3b82f6" : "#ef4444";
-          const tip = `<b>${r.ym}</b><br>원재료(믹스): ${fmt(r.mixMatCost, 1)}원<br>관리비: ${fmt(r.ohPerM2, 1)}원<br>운반비: ${fmt(r.frPerM2, 1)}원<br>최종원가: <b>${fmt(r.finalCost, 1)}원</b><br>평균판매가: <b>${fmt(r.avgSellPrice, 1)}원</b><br>단위손익: ${r.unitProfit >= 0 ? "+" : ""}${fmt(r.unitProfit, 1)}원/㎡`;
+          const tip = `<b>${r.ym}</b><br>재료비: ${fmt(r.mixMatCost, 1)}원 (원단 ${fmt(r.mixFabricCost, 1)} · 코팅 ${fmt(r.mixCoatingCost, 1)} · 부자재 ${fmt(r.mixSuppliesCost, 1)})<br>관리비: ${fmt(r.ohPerM2, 1)}원<br><b>제조원가: ${fmt(r.mfgCost, 1)}원</b><br>운반비: ${fmt(r.frPerM2, 1)}원<br>최종원가: <b>${fmt(r.finalCost, 1)}원</b><br>평균판매가: <b>${fmt(r.avgSellPrice, 1)}원</b><br>단위손익: ${r.unitProfit >= 0 ? "+" : ""}${fmt(r.unitProfit, 1)}원/㎡`;
           barsSvg += `<rect x="${x}" y="${yCost}" width="${barW}" height="${h}" fill="${barColor}" rx="3" opacity="0.88" class="chart-hover" data-tip="${tip}" />
             <text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${r.ym.slice(5)}월</text>`;
           if (r.avgSellPrice > 0) {
@@ -2704,6 +2788,7 @@ create policy "Allow write cost_dashboard_state"
 
       let actualPeriodFilter = "ALL";
       let actualIncludeYarn = true;
+      let expandedMonthlyCompareYm = null;
       let costShock = { yarn: 0, coating: 0, supplies: 0, overhead: 0, freight: 0, selling: 0 };
       const SB_CFG_KEY = "raon_cost_sb_cfg_v1";
       const DEFAULT_SB_CFG = {
@@ -3390,7 +3475,7 @@ create policy "Allow write cost_dashboard_state"
         const avgs = getMaterialReceiptAverages(state);
         let updated = 0;
         avgs.list.forEach((m) => {
-          const next = mode === "last" ? m.lastPrice : m.avgPrice;
+          const next = mode === "last" ? m.lastPrice : mode === "min" ? m.minPrice : m.avgPrice;
           if (next === null || !(next > 0)) return;
           m.set(Number(next.toFixed(2)));
           updated += 1;
@@ -3400,7 +3485,12 @@ create policy "Allow write cost_dashboard_state"
           return;
         }
         syncAllInputs();
-        persistState(mode === "last" ? "최근 입고단가 시뮬레이터 적용됨" : "1~11월 입고 평균단가 시뮬레이터 적용됨");
+        const msg = mode === "last"
+          ? "최근 입고단가 시뮬레이터 적용됨"
+          : mode === "min"
+            ? "입고 최저단가 시뮬레이터 적용됨"
+            : "1~11월 입고 평균단가 시뮬레이터 적용됨";
+        persistState(msg);
         renderAll();
       }
 
@@ -3424,6 +3514,8 @@ create policy "Allow write cost_dashboard_state"
         document.getElementById("simLoadAvgPricesBtn").addEventListener("click", () => applyReceiptPricesToSimulator("avg"));
         document.getElementById("simApplyAvgTopBtn").addEventListener("click", () => applyReceiptPricesToSimulator("avg"));
         document.getElementById("simMatResetToAvgBtn").addEventListener("click", () => applyReceiptPricesToSimulator("avg"));
+        document.getElementById("simLoadMinPricesBtn").addEventListener("click", () => applyReceiptPricesToSimulator("min"));
+        document.getElementById("simMatLoadMinBtn").addEventListener("click", () => applyReceiptPricesToSimulator("min"));
         document.getElementById("simLoadLastPricesBtn").addEventListener("click", () => applyReceiptPricesToSimulator("last"));
         document.getElementById("simMatLoadLastBtn").addEventListener("click", () => applyReceiptPricesToSimulator("last"));
         document.getElementById("simLoadActualSellBtn").addEventListener("click", applyActualSellingPricesToSimulator);
@@ -4198,14 +4290,16 @@ create policy "Allow write cost_dashboard_state"
         });
 
         const shockModel = window.calculateCostModel(state, costShock);
+        const minModel = buildMinCostModel(state);
         const baseProf = baseModel.summary.totalGrossProfit;
         const shockProf = shockModel.summary.totalGrossProfit;
         const diffProf = shockProf - baseProf;
         const diffMargin = shockModel.summary.totalMarginPct - baseModel.summary.totalMarginPct;
         const baseCostPerM2 = baseModel.summary.totalCogs / Math.max(1, baseModel.summary.totalSalesQty);
         const shockCostPerM2 = shockModel.summary.totalCogs / Math.max(1, shockModel.summary.totalSalesQty);
+        const minCostPerM2 = minModel.summary.totalCogs / Math.max(1, minModel.summary.totalSalesQty);
         const needSellDelta = (shockModel.summary.totalCogs - baseModel.summary.totalCogs) / Math.max(1, baseModel.summary.totalSalesQty);
-        const baseP6 = baseModel.productResults[0], shockP6 = shockModel.productResults[0];
+        const baseP6 = baseModel.productResults[0], shockP6 = shockModel.productResults[0], minP6 = minModel.productResults[0];
 
         document.getElementById("shockCompareKpis").innerHTML = `
           <div class="shock-kpi">
@@ -4219,9 +4313,9 @@ create policy "Allow write cost_dashboard_state"
             <div style="font-size:11px; color:var(--text-subtle);">기존 ${fmt(baseModel.summary.totalMarginPct, 2)}% (${diffMargin >= 0 ? "+" : ""}${fmt(diffMargin, 2)}%p)</div>
           </div>
           <div class="shock-kpi">
-            <div style="font-size:11.5px; color:var(--text-muted); font-weight:700;">평균 최종원가 & 6T BEP</div>
+            <div style="font-size:11.5px; color:var(--text-muted); font-weight:700;">평균 최종원가 & 최저원가</div>
             <div class="num" style="font-size:17px; font-weight:800; margin:3px 0;">${fmt(shockCostPerM2, 1)}원/㎡</div>
-            <div style="font-size:11px; color:var(--text-subtle);">기존 ${fmt(baseCostPerM2, 1)}원 · 6T BEP ${fmt(shockP6.bepPrice, 0)}원 (${shockP6.bepPrice - baseP6.bepPrice >= 0 ? "+" : ""}${fmt(shockP6.bepPrice - baseP6.bepPrice, 0)}원)</div>
+            <div style="font-size:11px; color:var(--text-subtle);">기존 ${fmt(baseCostPerM2, 1)}원 · <span class="text-pos" style="font-weight:700;">최저원가 ${fmt(minCostPerM2, 1)}원</span> (6T 최저 ${fmt(minP6.finalUnitCost, 1)}원 · BEP ${fmt(shockP6.bepPrice, 0)}원)</div>
           </div>
           <div class="shock-kpi ${needSellDelta > 0 ? "alert" : ""}">
             <div style="font-size:11.5px; color:var(--text-muted); font-weight:700;">기존 이익 유지 필요 판가 인상</div>
@@ -4245,9 +4339,10 @@ create policy "Allow write cost_dashboard_state"
           (<span class="${actualShockAdd > 0 ? "text-neg" : "text-pos"}" style="font-weight:700;">${actualShockAdd >= 0 ? "+" : ""}${fmt(Math.round(actualShockAdd / 10000))}만원</span>)`;
 
         document.getElementById("shockProductTable").innerHTML = `
-          <thead><tr><th>품목</th><th>현재 최종원가</th><th>인상 후 최종원가</th><th>원가 증감</th><th>현재 단위손익</th><th>인상 후 단위손익</th><th>인상 후 상태</th><th>기존이익 유지 필요판가</th></tr></thead>
+          <thead><tr><th>품목</th><th>최저원가</th><th>현재 최종원가</th><th>인상 후 최종원가</th><th>원가 증감</th><th>현재 단위손익</th><th>인상 후 단위손익</th><th>인상 후 상태</th><th>기존이익 유지 필요판가</th></tr></thead>
           <tbody>
             ${baseModel.productResults.map((bp, i) => {
+              const mp = minModel.productResults[i];
               const sp = shockModel.productResults[i];
               const delta = sp.finalUnitCost - bp.finalUnitCost;
               const reqPrice = bp.sellingPrice + delta;
@@ -4258,6 +4353,7 @@ create policy "Allow write cost_dashboard_state"
                   : '<span class="badge badge-warning">적자 심화</span>';
               return `<tr>
                 <td>${bp.id}</td>
+                <td class="num text-pos" style="font-weight:700;" title="입고 최저단가 기준 제조원가 ${fmt(mp.mfgUnitCost, 1)}원 + 운반비 ${fmt(mp.freightPerM2, 1)}원">${fmt(mp.finalUnitCost, 1)}원</td>
                 <td class="num">${fmt(bp.finalUnitCost, 1)}원</td>
                 <td class="num" style="font-weight:800;">${fmt(sp.finalUnitCost, 1)}원</td>
                 <td class="num ${delta > 0 ? "text-neg" : delta < 0 ? "text-pos" : ""}">${delta >= 0 ? "+" : ""}${fmt(delta, 1)}원</td>
@@ -4299,13 +4395,15 @@ create policy "Allow write cost_dashboard_state"
           }
 
           const stepVal = m.key === "coat_caco3" ? 5 : 10;
+          const dec = m.key === "coat_caco3" ? 1 : 0;
           return `
             <tr>
               <td style="text-align:center;"><span class="badge badge-info">${escapeHtml(m.cat)}</span></td>
               <td style="text-align:left; font-weight:700;">${escapeHtml(m.label)} ${m.convertedNote ? `<span class="badge badge-warning" style="font-size:10px;">${m.convertedNote}</span>` : ""}</td>
               <td class="num text-muted">${m.count > 0 ? `${m.count}건 · ${fmt(m.totalQty, 0)}${m.unit}` : "미입고"}</td>
-              <td class="num" style="font-weight:700;">${avgP !== null ? `${fmt(avgP, m.key === "coat_caco3" ? 1 : 0)}원` : '<span class="text-muted">-</span>'}</td>
-              <td class="num text-muted">${m.lastPrice !== null ? `${fmt(m.lastPrice, m.key === "coat_caco3" ? 1 : 0)}원` : "-"}</td>
+              <td class="num" style="font-weight:700;">${avgP !== null ? `${fmt(avgP, dec)}원` : '<span class="text-muted">-</span>'}</td>
+              <td class="num text-pos" style="font-weight:700;" title="${m.minDate ? `최저 입고일: ${m.minDate}` : ""}">${m.minPrice !== null ? `${fmt(m.minPrice, dec)}원` : '<span class="text-muted">-</span>'}</td>
+              <td class="num text-muted">${m.lastPrice !== null ? `${fmt(m.lastPrice, dec)}원` : "-"}</td>
               <td><input type="number" class="excel-cell-input excel-cell-num" data-mat-sim-key="${m.key}" value="${Number(simP.toFixed(1))}" step="${stepVal}" min="0" /></td>
               <td class="num ${diffPct > 0.1 ? "text-neg" : diffPct < -0.1 ? "text-pos" : "text-muted"}">${avgP !== null ? `${diffPct >= 0 ? "+" : ""}${fmt(diffPct, 1)}%` : "-"}</td>
               <td class="num">${impactLabel}</td>
@@ -4320,7 +4418,7 @@ create policy "Allow write cost_dashboard_state"
         }
 
         const tbl = document.getElementById("simMaterialAvgTable");
-        tbl.innerHTML = `<thead><tr><th style="width:74px;">구분</th><th>품목명</th><th>입고실적 (건·수량)</th><th>가중평균단가</th><th>최근단가</th><th style="width:118px;">시뮬레이션 단가</th><th>평균 대비</th><th>㎡당 영향</th></tr></thead><tbody>${rowsHtml}</tbody>`;
+        tbl.innerHTML = `<thead><tr><th style="width:74px;">구분</th><th>품목명</th><th>입고실적 (건·수량)</th><th>가중평균단가</th><th>최저단가</th><th>최근단가</th><th style="width:118px;">시뮬레이션 단가</th><th>평균 대비</th><th>㎡당 영향</th></tr></thead><tbody>${rowsHtml}</tbody>`;
         tbl.querySelectorAll("[data-mat-sim-key]").forEach((inp) => inp.addEventListener("change", () => {
           const avgsNow = getMaterialReceiptAverages(state);
           const item = avgsNow.byKey[inp.dataset.matSimKey];
@@ -4329,6 +4427,106 @@ create policy "Allow write cost_dashboard_state"
           syncAllInputs();
           persistState(`${item.label} 시뮬레이션 단가 변경됨`);
           renderAll();
+        }));
+      }
+
+      function renderMonthlyCompareDetailRow(titleLabel, fab, coat, sup, matTotal, ohPerM2, mfgCost, prodMix) {
+        const denom = Math.max(0.0001, matTotal);
+        const fabPct = (fab / denom) * 100;
+        const coatPct = (coat / denom) * 100;
+        const supPct = (sup / denom) * 100;
+        const mixHtml = (prodMix && prodMix.length)
+          ? `<div style="margin-top:8px; font-size:11.5px; color:var(--text-muted); display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <b>판매 품목 비중:</b>
+              ${prodMix.map((pm) => `<span class="badge badge-info" style="font-size:11px;">${pm.id} ${fmt(pm.sharePct, 1)}% (${fmt(pm.qty)}㎡)</span>`).join("")}
+            </div>`
+          : "";
+        return `
+          <tr class="mc-detail-row" style="background:#f8fafc;">
+            <td colspan="12" style="text-align:left; padding:12px 16px; border-top:1px dashed #cbd5e1; border-bottom:2px solid #cbd5e1;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;">
+                <div style="font-size:12.5px; font-weight:800; color:#0f172a;">
+                  ${escapeHtml(titleLabel)} 재료비 세부 구성 (원/㎡)
+                </div>
+                <div style="font-size:11.5px; color:var(--text-muted);">
+                  재료비 <b class="num">${fmt(matTotal, 1)}원</b> + 관리비 <b class="num">${fmt(ohPerM2, 1)}원</b> = <b class="num" style="color:#0369a1;">제조원가 ${fmt(mfgCost, 1)}원/㎡</b>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(3, minmax(150px, 1fr)); gap:8px; margin-bottom:8px;">
+                <div style="background:#fff; border:1px solid #bfdbfe; border-left:4px solid #3b82f6; border-radius:8px; padding:8px 10px;">
+                  <div style="font-size:11px; color:var(--text-muted); font-weight:700;">원단비 (원사+부가원사+로스)</div>
+                  <div class="num" style="font-size:15px; font-weight:800; color:#1d4ed8;">${fmt(fab, 1)}원/㎡ <small style="font-size:11px; font-weight:600; color:var(--text-muted);">(${fmt(fabPct, 1)}%)</small></div>
+                </div>
+                <div style="background:#fff; border:1px solid #a5f3fc; border-left:4px solid #06b6d4; border-radius:8px; padding:8px 10px;">
+                  <div style="font-size:11px; color:var(--text-muted); font-weight:700;">코팅비 (PVC 배합+실측+로스)</div>
+                  <div class="num" style="font-size:15px; font-weight:800; color:#0e7490;">${fmt(coat, 1)}원/㎡ <small style="font-size:11px; font-weight:600; color:var(--text-muted);">(${fmt(coatPct, 1)}%)</small></div>
+                </div>
+                <div style="background:#fff; border:1px solid #ddd6fe; border-left:4px solid #8b5cf6; border-radius:8px; padding:8px 10px;">
+                  <div style="font-size:11px; color:var(--text-muted); font-weight:700;">부자재비 (지관·포장지·테이프)</div>
+                  <div class="num" style="font-size:15px; font-weight:800; color:#6d28d9;">${fmt(sup, 1)}원/㎡ <small style="font-size:11px; font-weight:600; color:var(--text-muted);">(${fmt(supPct, 1)}%)</small></div>
+                </div>
+              </div>
+              <div style="height:8px; border-radius:999px; overflow:hidden; display:flex; background:#e2e8f0;">
+                <div style="width:${fabPct.toFixed(2)}%; background:#3b82f6;" title="원단비 ${fmt(fab, 1)}원 (${fmt(fabPct, 1)}%)"></div>
+                <div style="width:${coatPct.toFixed(2)}%; background:#06b6d4;" title="코팅비 ${fmt(coat, 1)}원 (${fmt(coatPct, 1)}%)"></div>
+                <div style="width:${supPct.toFixed(2)}%; background:#8b5cf6;" title="부자재비 ${fmt(sup, 1)}원 (${fmt(supPct, 1)}%)"></div>
+              </div>
+              ${mixHtml}
+            </td>
+          </tr>`;
+      }
+
+      function renderMonthlyCompareTable(monthlyRows) {
+        const tbl = document.getElementById("simMonthlyCompareTable");
+        if (!tbl) return;
+        const rowsHtml = monthlyRows.rows.map((r) => {
+          const isOpen = expandedMonthlyCompareYm === r.ym;
+          const arrow = isOpen ? "▾" : "▸";
+          return `
+            <tr style="${isOpen ? "background:#eff6ff;" : ""}">
+              <td style="cursor:pointer; font-weight:700; color:#1d4ed8;" data-mc-toggle-ym="${r.ym}" title="클릭하여 원단비/코팅비/부자재비 상세 보기">${arrow} ${r.ym}</td>
+              <td class="num" style="cursor:pointer; text-decoration:underline dotted #3b82f6; font-weight:700; color:#1d4ed8;" data-mc-toggle-ym="${r.ym}" title="클릭하여 원단비/코팅비/부자재비 상세 보기">${fmt(r.mixMatCost, 1)}</td>
+              <td class="num">${fmt(r.ohPerM2, 1)}</td>
+              <td class="num" style="font-weight:700; color:#0369a1;">${fmt(r.mfgCost, 1)}</td>
+              <td class="num">${fmt(r.frPerM2, 1)}</td>
+              <td class="num" style="font-weight:800;">${fmt(r.finalCost, 1)}원</td>
+              <td class="num" style="font-weight:700; color:#047857;">${r.avgSellPrice > 0 ? `${fmt(r.avgSellPrice, 1)}원` : "-"}</td>
+              <td class="num ${r.unitProfit >= 0 ? "text-pos" : "text-neg"}">${r.avgSellPrice > 0 ? `${r.unitProfit >= 0 ? "+" : ""}${fmt(r.unitProfit, 1)}원` : "-"}</td>
+              <td class="num ${r.marginPct >= 0 ? "text-pos" : "text-neg"}">${r.avgSellPrice > 0 ? `${fmt(r.marginPct, 2)}%` : "-"}</td>
+              <td class="num">${fmt(r.salesQty)}</td>
+              <td class="num">${fmt(Math.round(r.revenue / 10000))}만</td>
+              <td class="num ${r.estProfit >= 0 ? "text-pos" : "text-neg"}">${r.estProfit >= 0 ? "+" : ""}${fmt(Math.round(r.estProfit / 10000))}만</td>
+            </tr>
+            ${isOpen ? renderMonthlyCompareDetailRow(r.ym, r.mixFabricCost, r.mixCoatingCost, r.mixSuppliesCost, r.mixMatCost, r.ohPerM2, r.mfgCost, r.prodMix) : ""}`;
+        }).join("");
+
+        const isAllOpen = expandedMonthlyCompareYm === "ALL";
+        const allArrow = isAllOpen ? "▾" : "▸";
+        tbl.innerHTML = `
+          <thead><tr><th>월 (클릭)</th><th>재료비 (클릭)</th><th>관리비/㎡</th><th>제조원가</th><th>운반비/㎡</th><th>최종원가</th><th>평균판매가</th><th>단위손익</th><th>이익률</th><th>판매량(㎡)</th><th>월 매출액</th><th>추정 손익</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot>
+            <tr style="${isAllOpen ? "background:#eff6ff;" : ""}">
+              <td style="cursor:pointer; color:#1d4ed8;" data-mc-toggle-ym="ALL" title="클릭하여 전체 평균 원단비/코팅비/부자재비 보기">${allArrow} 전체 평균/계</td>
+              <td class="num" style="cursor:pointer; text-decoration:underline dotted #3b82f6; color:#1d4ed8;" data-mc-toggle-ym="ALL" title="클릭하여 전체 평균 원단비/코팅비/부자재비 보기">${fmt(monthlyRows.avgMixMat, 1)}</td>
+              <td class="num">${fmt(monthlyRows.avgOh, 1)}</td>
+              <td class="num" style="font-weight:700; color:#0369a1;">${fmt(monthlyRows.avgMfgCost, 1)}</td>
+              <td class="num">${fmt(monthlyRows.avgFr, 1)}</td>
+              <td class="num">${fmt(monthlyRows.avgFinalCost, 1)}원</td>
+              <td class="num text-pos">${fmt(monthlyRows.avgSellPrice, 1)}원</td>
+              <td class="num ${monthlyRows.avgUnitProfit >= 0 ? "text-pos" : "text-neg"}">${monthlyRows.avgUnitProfit >= 0 ? "+" : ""}${fmt(monthlyRows.avgUnitProfit, 1)}원</td>
+              <td class="num ${monthlyRows.avgMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(monthlyRows.avgMarginPct, 2)}%</td>
+              <td class="num">${fmt(monthlyRows.totSalesQty)}</td>
+              <td class="num">${fmt(Math.round(monthlyRows.totRevenue / 10000))}만</td>
+              <td class="num ${monthlyRows.totEstProfit >= 0 ? "text-pos" : "text-neg"}">${monthlyRows.totEstProfit >= 0 ? "+" : ""}${fmt(Math.round(monthlyRows.totEstProfit / 10000))}만원</td>
+            </tr>
+            ${isAllOpen ? renderMonthlyCompareDetailRow("전체 월 가중평균", monthlyRows.avgMixFabric, monthlyRows.avgMixCoating, monthlyRows.avgMixSupplies, monthlyRows.avgMixMat, monthlyRows.avgOh, monthlyRows.avgMfgCost, null) : ""}
+          </tfoot>`;
+
+        tbl.querySelectorAll("[data-mc-toggle-ym]").forEach((cell) => cell.addEventListener("click", () => {
+          const ym = cell.dataset.mcToggleYm;
+          expandedMonthlyCompareYm = expandedMonthlyCompareYm === ym ? null : ym;
+          renderMonthlyCompareTable(monthlyRows);
         }));
       }
 
@@ -4372,39 +4570,7 @@ create policy "Allow write cost_dashboard_state"
 
         const monthlyRows = getMonthlyCostVsPriceRows(state, actualModel);
         CHARTS.renderMonthlyCostVsPrice("simMonthlyCompareChart", monthlyRows);
-        document.getElementById("simMonthlyCompareTable").innerHTML = `
-          <thead><tr><th>월</th><th>재료비(믹스)</th><th>관리비/㎡</th><th>운반비/㎡</th><th>최종원가</th><th>평균판매가</th><th>단위손익</th><th>이익률</th><th>판매량(㎡)</th><th>월 매출액</th><th>추정 손익</th></tr></thead>
-          <tbody>
-            ${monthlyRows.rows.map((r) => `
-              <tr>
-                <td>${r.ym}</td>
-                <td class="num">${fmt(r.mixMatCost, 1)}</td>
-                <td class="num">${fmt(r.ohPerM2, 1)}</td>
-                <td class="num">${fmt(r.frPerM2, 1)}</td>
-                <td class="num" style="font-weight:800;">${fmt(r.finalCost, 1)}원</td>
-                <td class="num" style="font-weight:700; color:#047857;">${r.avgSellPrice > 0 ? `${fmt(r.avgSellPrice, 1)}원` : "-"}</td>
-                <td class="num ${r.unitProfit >= 0 ? "text-pos" : "text-neg"}">${r.avgSellPrice > 0 ? `${r.unitProfit >= 0 ? "+" : ""}${fmt(r.unitProfit, 1)}원` : "-"}</td>
-                <td class="num ${r.marginPct >= 0 ? "text-pos" : "text-neg"}">${r.avgSellPrice > 0 ? `${fmt(r.marginPct, 2)}%` : "-"}</td>
-                <td class="num">${fmt(r.salesQty)}</td>
-                <td class="num">${fmt(Math.round(r.revenue / 10000))}만</td>
-                <td class="num ${r.estProfit >= 0 ? "text-pos" : "text-neg"}">${r.estProfit >= 0 ? "+" : ""}${fmt(Math.round(r.estProfit / 10000))}만</td>
-              </tr>`).join("")}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td>전체 평균/계</td>
-              <td class="num">${fmt(monthlyRows.avgMixMat, 1)}</td>
-              <td class="num">${fmt(monthlyRows.avgOh, 1)}</td>
-              <td class="num">${fmt(monthlyRows.avgFr, 1)}</td>
-              <td class="num">${fmt(monthlyRows.avgFinalCost, 1)}원</td>
-              <td class="num text-pos">${fmt(monthlyRows.avgSellPrice, 1)}원</td>
-              <td class="num ${monthlyRows.avgUnitProfit >= 0 ? "text-pos" : "text-neg"}">${monthlyRows.avgUnitProfit >= 0 ? "+" : ""}${fmt(monthlyRows.avgUnitProfit, 1)}원</td>
-              <td class="num ${monthlyRows.avgMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(monthlyRows.avgMarginPct, 2)}%</td>
-              <td class="num">${fmt(monthlyRows.totSalesQty)}</td>
-              <td class="num">${fmt(Math.round(monthlyRows.totRevenue / 10000))}만</td>
-              <td class="num ${monthlyRows.totEstProfit >= 0 ? "text-pos" : "text-neg"}">${monthlyRows.totEstProfit >= 0 ? "+" : ""}${fmt(Math.round(monthlyRows.totEstProfit / 10000))}만원</td>
-            </tr>
-          </tfoot>`;
+        renderMonthlyCompareTable(monthlyRows);
 
         renderMaterialAvgTable(actualModel, model);
         renderCostShock(model);
@@ -4442,8 +4608,16 @@ create policy "Allow write cost_dashboard_state"
           </tr>`).join("")}</tbody>
           ${avgSummary ? `<tfoot><tr><td colspan="7" style="text-align:left; font-size:11.5px;">품목 가중평균: <span class="text-pos">${avgSummary}</span></td></tr></tfoot>` : ""}`;
 
-        document.getElementById("extraYarnTotalSpan").textContent = fmt(extraYarnTotal, 2);
-        document.getElementById("yarnBreakdownTable").innerHTML = `<thead><tr><th>구분</th><th>원사 규격</th><th>1m당 단가</th><th>㎡당 길이(m)</th><th>㎡당 금액(원)</th><th>엑셀 요약표 반영</th></tr></thead><tbody>${productResults.map((p) => `<tr><td>경사 (${p.id})</td><td>4000D (${p.warpEnds}×${p.warpMult}÷${state.bom.fabricWidthM})</td><td class="num">${fmt(yarnPricePerM["4000D"], 4)}</td><td class="num">${fmt(p.warpLen, 1)}</td><td class="num">${fmt(p.warpCost, 2)}</td><td><span class="badge ${p.excelYarnLossApplied ? "badge-success" : "badge-warning"}">${p.excelYarnLossApplied ? "반영 (로스적용)" : "로스 미적용"}</span></td></tr>`).join("")}${extraYarnDetails.map((e) => `<tr><td>${e.label} (공통)</td><td>${e.yarnKey}</td><td class="num">${fmt(yarnPricePerM[e.yarnKey], 4)}</td><td class="num">${fmt(e.mPerM2, 1)}</td><td class="num">${fmt(e.cost, 2)}</td><td><span class="badge ${state.fabricMode === "corrected" ? "badge-info" : "badge-danger"}">${state.fabricMode === "corrected" ? "보정모드 반영중" : "엑셀 현행 미반영"}</span></td></tr>`).join("")}</tbody>`;
+        document.getElementById("extraYarnTotalSpan").textContent = fmt(model.extraYarnAppliedTotal, 2);
+        document.getElementById("yarnBreakdownTable").innerHTML = `<thead><tr><th>구분</th><th>원사 규격</th><th>1m당 단가</th><th>㎡당 길이(m)</th><th>기본 금액(원)</th><th>적용 금액(원)</th><th>원단비 반영</th></tr></thead><tbody>${productResults.map((p) => {
+          const appliedWarp = (state.fabricMode === "corrected" || p.excelYarnLossApplied) ? p.warpCost * model.yarnLossMult : p.warpCost;
+          const isLoss = state.fabricMode === "corrected" || p.excelYarnLossApplied;
+          return `<tr><td>경사 (${p.id})</td><td>4000D (${p.warpEnds}×${p.warpMult}÷${state.bom.fabricWidthM})</td><td class="num">${fmt(yarnPricePerM["4000D"], 4)}</td><td class="num">${fmt(p.warpLen, 1)}</td><td class="num">${fmt(p.warpCost, 2)}</td><td class="num" style="font-weight:700;">${fmt(appliedWarp, 2)}</td><td><span class="badge ${isLoss ? "badge-success" : "badge-warning"}">${isLoss ? "반영 (로스적용)" : "반영 (로스 미적용)"}</span></td></tr>`;
+        }).join("")}${extraYarnDetails.map((e) => {
+          const badgeCls = state.fabricMode === "corrected" ? "badge-info" : (e.excelYarnLossApplied ? "badge-success" : "badge-warning");
+          const badgeText = state.fabricMode === "corrected" ? "보정모드 반영 (로스적용)" : (e.excelYarnLossApplied ? "반영 (로스적용)" : "반영 (로스 미적용)");
+          return `<tr><td>${e.label} (공통)</td><td>${e.yarnKey}</td><td class="num">${fmt(yarnPricePerM[e.yarnKey], 4)}</td><td class="num">${fmt(e.mPerM2, 1)}</td><td class="num">${fmt(e.cost, 2)}</td><td class="num" style="font-weight:700;">${fmt(e.appliedCost, 2)}</td><td><span class="badge ${badgeCls}">${badgeText}</span></td></tr>`;
+        }).join("")}</tbody>`;
       }
 
       function renderDipTankSvg(dipTank) {
@@ -4607,14 +4781,15 @@ create policy "Allow write cost_dashboard_state"
         yarnSpecTbl.querySelectorAll("[data-byarn-m]").forEach((i) => i.addEventListener("change", () => { state.bom.yarns[i.dataset.byarnM].coneM = Math.max(1, Number(i.value) || 1000); persistState("원사 BOM 저장됨"); renderAll(); }));
 
         const extraTbl = document.getElementById("bomExtraYarnTable");
-        extraTbl.innerHTML = `<thead><tr><th>항목</th><th>원사</th><th>가닥수</th><th>배수</th><th>㎡당 길이</th><th>㎡당 금액</th></tr></thead><tbody>
+        extraTbl.innerHTML = `<thead><tr><th>항목</th><th>원사</th><th>가닥수</th><th>배수</th><th>㎡당 길이</th><th>기본 원가</th><th>현행모드 로스 적용</th><th>적용 원단비</th></tr></thead><tbody>
           ${Object.keys(bom.extraYarnUsage).map((k) => {
             const e = bom.extraYarnUsage[k], det = model.extraYarnDetails.find((d) => d.key === k);
-            return `<tr><td>${e.label}</td><td><select class="select-input" data-bex-yarn="${k}" style="padding:3px 6px;">${Object.keys(bom.yarns).map((yk) => `<option value="${yk}" ${e.yarnKey === yk ? "selected" : ""}>${yk}</option>`).join("")}</select></td><td><input type="number" class="input-box input-box-sm" data-bex-ends="${k}" value="${e.ends}" min="0" /></td><td><input type="number" class="input-box input-box-sm" data-bex-mult="${k}" value="${e.mult}" min="0" /></td><td class="num">${fmt(det.mPerM2, 1)}m</td><td class="num">${fmt(det.cost, 2)}원</td></tr>`;
+            return `<tr><td>${e.label}</td><td><select class="select-input" data-bex-yarn="${k}" style="padding:3px 6px;">${Object.keys(bom.yarns).map((yk) => `<option value="${yk}" ${e.yarnKey === yk ? "selected" : ""}>${yk}</option>`).join("")}</select></td><td><input type="number" class="input-box input-box-sm" data-bex-ends="${k}" value="${e.ends}" min="0" /></td><td><input type="number" class="input-box input-box-sm" data-bex-mult="${k}" value="${e.mult}" min="0" /></td><td class="num">${fmt(det.mPerM2, 1)}m</td><td class="num">${fmt(det.cost, 2)}원</td><td style="text-align:center;"><input type="checkbox" data-bex-loss="${k}" ${e.excelYarnLossApplied !== false ? "checked" : ""} /></td><td class="num" style="font-weight:700;">${fmt(det.appliedCost, 2)}원</td></tr>`;
           }).join("")}</tbody>`;
         extraTbl.querySelectorAll("[data-bex-yarn]").forEach((s) => s.addEventListener("change", () => { state.bom.extraYarnUsage[s.dataset.bexYarn].yarnKey = s.value; persistState("부가원사 BOM 저장됨"); renderAll(); }));
         extraTbl.querySelectorAll("[data-bex-ends]").forEach((i) => i.addEventListener("change", () => { state.bom.extraYarnUsage[i.dataset.bexEnds].ends = Math.max(0, Number(i.value) || 0); persistState("부가원사 BOM 저장됨"); renderAll(); }));
         extraTbl.querySelectorAll("[data-bex-mult]").forEach((i) => i.addEventListener("change", () => { state.bom.extraYarnUsage[i.dataset.bexMult].mult = Math.max(0, Number(i.value) || 0); persistState("부가원사 BOM 저장됨"); renderAll(); }));
+        extraTbl.querySelectorAll("[data-bex-loss]").forEach((c) => c.addEventListener("change", () => { state.bom.extraYarnUsage[c.dataset.bexLoss].excelYarnLossApplied = c.checked; persistState("부가원사 로스 설정 저장됨"); renderAll(); }));
 
         const warpTbl = document.getElementById("bomProductWarpTable");
         warpTbl.innerHTML = `<thead><tr><th>품목</th><th>경사 가닥수</th><th>배수</th><th>㎡당 길이</th><th>경사 원가</th><th>현행모드 로스 적용</th><th>최종 원단비</th></tr></thead><tbody>
@@ -5518,7 +5693,7 @@ create policy "Allow write cost_dashboard_state"
           const s = sumRows[Number(btn.dataset.matApply)];
           const applied = applyMaterialPriceToCost(s.itemName, s.lastPrice);
           if (!applied) {
-            alert(`'${s.itemName}'은(는) 자동 매핑 대상 품목명(예: PET 원사 4000D, PVC, 가소제, 지관, 포장지 6T 등)과 일치하지 않아 단가 시뮬레이터에서 직접 입력해 주세요.`);
+            alert(`'${s.itemName}'은(는) 자동 매핑 대상 품목명(예: PET 원사 4000D, PVC, 가소제, 지관, 포장지 6T 등)과 일치하지 않아 제조원가현황 탭에서 직접 입력해 주세요.`);
             return;
           }
           syncAllInputs();
