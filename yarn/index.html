@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -8,6 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -131,7 +132,7 @@
           </div>
           <div class="mt-1.5 flex items-center gap-2">
             <input id="globalFxSlider" type="range" min="1200" max="1550" step="0.1" value="1329.4" class="w-full cursor-pointer" />
-            <input id="globalFxInput" type="number" step="0.1" value="1329.4" class="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-right text-xs font-bold tabular-nums" />
+            <input id="globalFxInput" type="number" step="any" value="1329.4" class="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-right text-xs font-bold tabular-nums" />
           </div>
           <div class="mt-1.5 flex flex-wrap gap-1">
             <button data-gfx="1329.4" class="gfx-btn rounded bg-white border border-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-700 hover:bg-blue-50">현재 1,329.4</button>
@@ -150,7 +151,7 @@
             </label>
           </div>
           <div class="mt-1 flex items-center gap-2">
-            <input id="customsFxInput" type="number" step="0.1" value="1345.2" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums" />
+            <input id="customsFxInput" type="number" step="any" value="1345.2" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums" />
             <span class="text-[11px] text-slate-500 shrink-0">관세 4%</span>
           </div>
         </div>
@@ -158,7 +159,7 @@
         <div class="rounded-xl bg-slate-50 px-3 py-2 flex flex-col justify-between">
           <label for="domesticInput" class="text-[11px] font-semibold text-slate-600">국내 비교 단가 (원진산업 등)</label>
           <div class="mt-1 flex items-center gap-2">
-            <input id="domesticInput" type="number" step="10" value="2400" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums" />
+            <input id="domesticInput" type="number" step="any" value="2400" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums" />
             <span class="text-[11px] text-slate-500 shrink-0">원/kg</span>
           </div>
         </div>
@@ -169,7 +170,7 @@
             <span id="totalKgBadge" class="text-slate-800 font-bold tabular-nums">23,040 kg</span>
           </div>
           <div class="mt-1 grid grid-cols-2 gap-1.5">
-            <input id="kgPerCntrInput" type="number" step="10" value="23040" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold tabular-nums" title="1컨테이너 중량(kg)" />
+            <input id="kgPerCntrInput" type="number" step="any" value="23040" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold tabular-nums" title="1컨테이너 중량(kg)" />
             <select id="cntrCountSelect" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold">
               <option value="1">1 × 40HQ</option>
               <option value="2">2 × 40HQ</option>
@@ -530,11 +531,39 @@
       <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <h3 id="historyFormTitle" class="text-sm font-bold text-slate-900">실제 거래 입력</h3>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <select id="fillFromQuoteSelect" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700"></select>
             <button id="fillFromQuoteBtn" type="button" class="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100">견적값 불러오기</button>
           </div>
         </div>
+
+        <!-- PDF Auto Extract & Import Box -->
+        <div id="pdfDropZone" class="mt-3 rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 p-3.5 transition hover:border-indigo-400">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
+                <i data-lucide="file-text" class="h-4 w-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-slate-900">PDF 문서로 자동 입력 · 누적거래 자동 저장</div>
+                <div class="text-[11px] text-slate-500">통관자금정산서·수입신고필증·외화송금확인증 PDF를 드래그하거나 선택하면 항목(송금·해외은행·전신료 포함)을 자동 추출합니다. (다중 선택 가능)</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                <input id="pdfAutoSaveChk" type="checkbox" checked class="h-3.5 w-3.5 rounded text-indigo-600" />
+                <span>인식 시 누적거래 자동 저장</span>
+              </label>
+              <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition">
+                <i data-lucide="file-up" class="h-3.5 w-3.5"></i>
+                <span>PDF 선택 (여러장 가능)</span>
+                <input id="pdfUploadInput" type="file" accept=".pdf,application/pdf" multiple class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div id="pdfParseResultBox" class="mt-3 hidden rounded-lg border border-indigo-200 bg-white p-3 text-xs"></div>
+        </div>
+
         <form id="addHistoryForm" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 text-xs">
           <div>
             <label class="block text-[11px] font-medium text-slate-600">수리일자</label>
@@ -554,15 +583,15 @@
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">중량 (kg)</label>
-            <input id="hKg" type="number" step="1" value="23040" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+            <input id="hKg" type="number" step="any" min="0" value="23040" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">원사 결제 총액 (USD)</label>
-            <input id="hYarnTotalUsd" type="number" step="0.01" value="36864" class="mt-1 w-full rounded-lg border border-blue-300 bg-blue-50/40 px-2.5 py-1.5 text-right font-semibold tabular-nums" required />
+            <input id="hYarnTotalUsd" type="number" step="any" min="0" value="36864" class="mt-1 w-full rounded-lg border border-blue-300 bg-blue-50/40 px-2.5 py-1.5 text-right font-semibold tabular-nums" required />
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">계산 단가 ($/kg)</label>
-            <input id="hPriceUsd" type="number" step="0.000001" value="1.600000" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-right tabular-nums text-slate-600" readonly />
+            <input id="hPriceUsd" type="number" step="any" value="1.600000" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-right tabular-nums text-slate-600" readonly />
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">결제조건</label>
@@ -570,46 +599,59 @@
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">1차 결제 비율 (%)</label>
-            <input id="hPayPct1" type="number" step="0.1" min="0" max="100" value="30" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+            <input id="hPayPct1" type="number" step="any" min="0" max="100" value="30" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">1차 결제환율 (원/USD)</label>
-            <input id="hPayFx1" type="number" step="0.1" value="1329.4" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+            <input id="hPayFx1" type="number" step="any" min="0" value="1329.4" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">2차 결제 비율 (%)</label>
-            <input id="hPayPct2" type="number" step="0.1" min="0" max="100" value="70" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+            <input id="hPayPct2" type="number" step="any" min="0" max="100" value="70" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">2차 결제환율 (원/USD)</label>
-            <input id="hPayFx2" type="number" step="0.1" value="1329.4" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+            <input id="hPayFx2" type="number" step="any" min="0" value="1329.4" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">가중평균 결제환율</label>
-            <input id="hPayFx" type="number" step="0.01" value="1329.4" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-right tabular-nums text-slate-600" readonly />
+            <input id="hPayFx" type="number" step="any" value="1329.4" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-right tabular-nums text-slate-600" readonly />
           </div>
-          <p class="col-span-2 sm:col-span-4 lg:col-span-6 text-[10px] text-slate-500">결제 환율은 비율 가중 계산합니다. 예: 30%를 1,330원, 70%를 1,350원에 결제하면 원사대에는 1,344원/USD가 적용됩니다. 세부 분할은 이 브라우저와 CSV에 보존되고, 클라우드에는 가중평균 환율이 저장됩니다.</p>
+          <p class="col-span-2 sm:col-span-4 lg:col-span-6 text-[10px] text-slate-500">모든 금액 입력란은 1원 단위·소수점 자유 입력이 가능합니다. 결제 환율은 비율 가중 계산하며, 세부 분할은 브라우저·CSV에, 가중평균 환율은 클라우드에 저장됩니다.</p>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">관세 (원)</label>
-            <input id="hDuty" type="number" step="10" value="2065780" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+            <input id="hDuty" type="number" step="any" min="0" value="2065780" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" />
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">수입부가세 (원)</label>
-            <input id="hVat" type="number" step="10" value="5371050" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+            <input id="hVat" type="number" step="any" min="0" value="5371050" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" />
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">D/O 비용 (원)</label>
-            <input id="hDo" type="number" step="10" value="2443163" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+            <input id="hDo" type="number" step="any" min="0" value="2443163" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" />
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">내륙운송료 (원)</label>
-            <input id="hInland" type="number" step="10" value="1106710" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+            <input id="hInland" type="number" step="any" min="0" value="1106710" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" />
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">통관수수료 (원)</label>
-            <input id="hClearance" type="number" step="10" value="113608" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" required />
+            <input id="hClearance" type="number" step="any" min="0" value="113608" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" />
           </div>
-          <div class="col-span-2 sm:col-span-4 lg:col-span-6 flex justify-end pt-1">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-700 font-semibold">송금수수료 (원)</label>
+            <input id="hRemittanceFee" type="number" step="any" min="0" value="0" placeholder="0" class="mt-1 w-full rounded-lg border border-amber-300 bg-amber-50/30 px-2.5 py-1.5 text-right tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-700 font-semibold">해외은행수수료 (원)</label>
+            <input id="hOverseasBankFee" type="number" step="any" min="0" value="0" placeholder="0" class="mt-1 w-full rounded-lg border border-amber-300 bg-amber-50/30 px-2.5 py-1.5 text-right tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-700 font-semibold">전신료 (원)</label>
+            <input id="hCableFee" type="number" step="any" min="0" value="0" placeholder="0" class="mt-1 w-full rounded-lg border border-amber-300 bg-amber-50/30 px-2.5 py-1.5 text-right tabular-nums" />
+          </div>
+          <div id="historyFormPreview" class="col-span-2 sm:col-span-4 lg:col-span-6 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums"></div>
+          <div class="col-span-2 sm:col-span-4 lg:col-span-6 flex justify-end gap-2 pt-1">
             <button type="button" id="cancelHistoryEditBtn" class="hidden rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">수정 취소</button>
             <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition">
               <i data-lucide="plus-circle" class="h-3.5 w-3.5"></i>
@@ -626,7 +668,7 @@
           <input id="historySearch" type="search" placeholder="업체명 또는 B/L 검색" class="w-56 rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full min-w-[980px] text-left text-xs tabular-nums">
+          <table class="w-full min-w-[1100px] text-left text-xs tabular-nums">
             <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
               <tr>
                 <th class="px-3 py-3 font-semibold">수리일자</th>
@@ -637,9 +679,10 @@
                 <th class="px-3 py-3 font-semibold text-right">단가($/kg)</th>
                 <th class="px-3 py-3 font-semibold text-right">결제환율</th>
                 <th class="px-3 py-3 font-semibold text-right">관세+D/O+내륙+통관</th>
+                <th class="px-3 py-3 font-semibold text-right">은행수수료<br><span class="text-[10px] font-normal text-slate-400">송금·해외·전신</span></th>
                 <th class="px-3 py-3 font-semibold text-right">부대비(원/kg)</th>
                 <th class="px-3 py-3 font-semibold text-right bg-blue-50/60 text-blue-900">순입고단가(원/kg)</th>
-                <th class="px-3 py-3 font-semibold text-center">삭제</th>
+                <th class="px-3 py-3 font-semibold text-center">수정/삭제</th>
               </tr>
             </thead>
             <tbody id="historyTableBody" class="divide-y divide-slate-100"></tbody>
@@ -1024,26 +1067,26 @@
                 <div class="grid grid-cols-2 gap-2">
                   <div>
                     <label class="block text-[10px] text-slate-500">해상·USD부대 ($)</label>
-                    <input type="number" step="10" data-field="usdFreight" value="${q.usdFreight}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
+                    <input type="number" step="any" data-field="usdFreight" value="${q.usdFreight}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
                   </div>
                   <div>
                     <label class="block text-[10px] text-slate-500">내륙운송료 (원)</label>
-                    <input type="number" step="1000" data-field="inland" value="${q.inland}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
+                    <input type="number" step="any" data-field="inland" value="${q.inland}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
                   </div>
                 </div>
                 ${q.showFreightDetail ? `
                   <div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-200">
                     <div>
                       <label class="block text-[10px] text-slate-500">국내항 부대비 (원)</label>
-                      <input type="number" step="1000" data-field="krwPort" value="${q.krwPort}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
+                      <input type="number" step="any" data-field="krwPort" value="${q.krwPort}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
                     </div>
                     <div>
                       <label class="block text-[10px] text-slate-500">통관수수료 등 (원)</label>
-                      <input type="number" step="1000" data-field="clearanceFee" value="${q.clearanceFee}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
+                      <input type="number" step="any" data-field="clearanceFee" value="${q.clearanceFee}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
                     </div>
                     <div>
                       <label class="block text-[10px] text-slate-500">관세율 (%)</label>
-                      <input type="number" step="0.1" data-field="dutyRate" value="${q.dutyRate}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
+                      <input type="number" step="any" data-field="dutyRate" value="${q.dutyRate}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
                     </div>
                   </div>
                 ` : ''}
@@ -1056,7 +1099,7 @@
                   <span>개별 결제환율</span>
                 </label>
                 ${q.useCustomFx
-                  ? `<input type="number" step="0.1" data-field="customFx" value="${q.customFx}" class="w-20 rounded-md border border-blue-300 bg-blue-50/40 px-2 py-0.5 text-right font-bold text-blue-700 tabular-nums" />`
+                  ? `<input type="number" step="any" data-field="customFx" value="${q.customFx}" class="w-20 rounded-md border border-blue-300 bg-blue-50/40 px-2 py-0.5 text-right font-bold text-blue-700 tabular-nums" />`
                   : `<span class="text-[11px] text-slate-500 tabular-nums">공통 ${fmt(state.globalFx, 1)}원</span>`
                 }
               </div>
@@ -1798,8 +1841,9 @@
       const actual = state.history.find(h => h.date === '2026-11-17') || state.history[0] || DEFAULT_HISTORY[0];
       const actualUsd = actual.yarnTotalUsd ?? actual.kg * actual.priceUsd;
       const actualYarnKrw = weightedPaymentKrw(actual);
-      const actualCash = actualYarnKrw + actual.duty + actual.vat + actual.doCost + actual.inland + actual.clearance;
-      const actualSettlement = actual.duty + actual.vat + actual.doCost + actual.inland + actual.clearance;
+      const actualBankFees = (Number(actual.remittanceFee) || 0) + (Number(actual.overseasBankFee) || 0) + (Number(actual.cableFee) || 0);
+      const actualCash = actualYarnKrw + actual.duty + actual.vat + actual.doCost + actual.inland + actual.clearance + actualBankFees;
+      const actualSettlement = actual.duty + actual.vat + actual.doCost + actual.inland + actual.clearance + actualBankFees;
       const candidates = quotes.slice(0, Math.min(2, quotes.length));
       const won = n => `${fmt(n)}원`;
       const unit = n => `${fmt(n / (actual.kg || totalKg), 1)}원/kg`;
@@ -1812,7 +1856,8 @@
         ['③ D/O 비용 (해상+국내항)',actual.doCost,e=>e.doCost],
         ['④ 내륙운송료',actual.inland,e=>e.inlandCost],
         ['⑤ 통관수수료',actual.clearance,e=>e.clearanceCost],
-        ['통관정산 합계 (①~⑤)',actualSettlement,e=>e.settlementCash,true],
+        ['⑥ 은행수수료 (송금·해외·전신)',actualBankFees,()=>0],
+        ['통관정산·수수료 합계 (①~⑥)',actualSettlement,e=>e.settlementCash,true],
         ['총 지출 합계 (원사대+정산서)',actualCash,e=>e.grandTotalCash,true],
         ['수입부가세 제외 순원가',actualCash-actual.vat,e=>e.netCostExclImportVat,true]
       ];
@@ -1845,6 +1890,9 @@
         doCost: 2443163,
         inland: 1106710,
         clearance: 113608,
+        remittanceFee: 0,
+        overseasBankFee: 0,
+        cableFee: 0,
         payTerm: 'T/T 100%', payPct1: 100, payFx1: 1344.5, payPct2: 0, payFx2: 1344.5
       }
     ];
@@ -1929,7 +1977,10 @@
             vat: Number(row.vat_krw),
             doCost: Number(row.do_krw),
             inland: Number(row.inland_krw),
-            clearance: Number(row.clearance_krw)
+            clearance: Number(row.clearance_krw),
+            remittanceFee: Number(row.remittance_fee_krw ?? split.remittanceFee ?? 0),
+            overseasBankFee: Number(row.overseas_bank_fee_krw ?? split.overseasBankFee ?? 0),
+            cableFee: Number(row.cable_fee_krw ?? split.cableFee ?? 0)
           });
           });
           saveHistory();
@@ -1965,11 +2016,13 @@
 
     function calcHistMetrics(h) {
       const yarnKrw = (h.yarnTotalUsd ?? h.kg * h.priceUsd) * weightedPaymentFx(h);
-      const nonVatExtras = h.duty + h.doCost + h.inland + h.clearance;
+      const bankFees = (Number(h.remittanceFee) || 0) + (Number(h.overseasBankFee) || 0) + (Number(h.cableFee) || 0);
+      const customsExtras = (Number(h.duty) || 0) + (Number(h.doCost) || 0) + (Number(h.inland) || 0) + (Number(h.clearance) || 0);
+      const nonVatExtras = customsExtras + bankFees;
       const netTotal = yarnKrw + nonVatExtras;
       const extrasUnit = h.kg > 0 ? nonVatExtras / h.kg : 0;
       const netUnit = h.kg > 0 ? netTotal / h.kg : 0;
-      return { yarnKrw, nonVatExtras, netTotal, extrasUnit, netUnit };
+      return { yarnKrw, bankFees, customsExtras, nonVatExtras, netTotal, extrasUnit, netUnit };
     }
 
     function weightedPaymentFx(h) {
@@ -1993,8 +2046,13 @@
     function savePaymentSplitMap(history = state.history) {
       const map = readPaymentSplitMap();
       history.forEach(h => {
-        if (h.payTerm || Number.isFinite(Number(h.payPct1))) {
-          map[`${h.date}|${h.bl}`] = { payTerm:h.payTerm, payPct1:h.payPct1, payFx1:h.payFx1, payPct2:h.payPct2, payFx2:h.payFx2 };
+        if (h.payTerm || Number.isFinite(Number(h.payPct1)) || Number(h.remittanceFee) || Number(h.overseasBankFee) || Number(h.cableFee)) {
+          map[`${h.date}|${h.bl}`] = {
+            payTerm: h.payTerm, payPct1: h.payPct1, payFx1: h.payFx1, payPct2: h.payPct2, payFx2: h.payFx2,
+            remittanceFee: Number(h.remittanceFee) || 0,
+            overseasBankFee: Number(h.overseasBankFee) || 0,
+            cableFee: Number(h.cableFee) || 0
+          };
         }
       });
       try { localStorage.setItem('raon_yarn_payment_splits_v1', JSON.stringify(map)); } catch (e) {}
@@ -2022,6 +2080,14 @@
       document.getElementById('histAvgExtrasUnit').textContent = `${fmt(avgExt, 1)}원/kg`;
 
       document.getElementById('historyTableBody').innerHTML = visibleList.map(({ h, m }) => {
+        const remF = Number(h.remittanceFee) || 0;
+        const ovF = Number(h.overseasBankFee) || 0;
+        const cabF = Number(h.cableFee) || 0;
+        const feeParts = [
+          remF ? `송금 ${fmt(remF)}` : '',
+          ovF ? `해외 ${fmt(ovF)}` : '',
+          cabF ? `전신 ${fmt(cabF)}` : ''
+        ].filter(Boolean).join(' · ');
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-3 py-2.5 text-slate-700">${h.date}</td>
@@ -2031,7 +2097,8 @@
             <td class="px-3 py-2.5 text-right">$${fmt(h.yarnTotalUsd ?? (h.kg * h.priceUsd), 2)}</td>
             <td class="px-3 py-2.5 text-right">$${Number(h.priceUsd).toFixed(4)}</td>
             <td class="px-3 py-2.5 text-right">${fmt(weightedPaymentFx(h), 2)}원${h.payTerm ? `<br><span class="text-[10px] text-slate-500">${h.payTerm}: ${fmt(h.payPct1,1)}%@${fmt(h.payFx1,1)} + ${fmt(h.payPct2,1)}%@${fmt(h.payFx2,1)}</span>` : ''}</td>
-            <td class="px-3 py-2.5 text-right">${fmt(m.nonVatExtras)}원</td>
+            <td class="px-3 py-2.5 text-right">${fmt(m.customsExtras)}원</td>
+            <td class="px-3 py-2.5 text-right ${m.bankFees > 0 ? 'text-amber-700 font-semibold' : 'text-slate-400'}">${fmt(m.bankFees)}원${feeParts ? `<br><span class="text-[10px] font-normal text-slate-500">${feeParts}</span>` : ''}</td>
             <td class="px-3 py-2.5 text-right text-indigo-700 font-semibold">${fmt(m.extrasUnit, 1)}원</td>
             <td class="px-3 py-2.5 text-right bg-blue-50/40 font-bold text-blue-800">${fmt(m.netUnit, 1)}원</td>
             <td class="px-3 py-2.5 text-center">
@@ -2054,6 +2121,9 @@
           const fieldId = ['hDate','hBl','hSupplier','hTerm','hKg','hDuty','hVat','hDo','hInland','hClearance'][i];
           document.getElementById(fieldId).value = rec[key];
         });
+        document.getElementById('hRemittanceFee').value = Number(rec.remittanceFee) || 0;
+        document.getElementById('hOverseasBankFee').value = Number(rec.overseasBankFee) || 0;
+        document.getElementById('hCableFee').value = Number(rec.cableFee) || 0;
         document.getElementById('hYarnTotalUsd').value = Number(rec.yarnTotalUsd ?? (rec.kg * rec.priceUsd)).toFixed(2);
         syncHistoryYarnPrice();
         document.getElementById('hPayTerm').value = rec.payTerm || 'T/T 100%';
@@ -2062,6 +2132,7 @@
         document.getElementById('hPayPct2').value = rec.payPct2 ?? 0;
         document.getElementById('hPayFx2').value = rec.payFx2 ?? rec.payFx;
         syncWeightedPaymentFx();
+        updateHistoryFormPreview();
         document.getElementById('historyFormTitle').textContent = '실거래 수정';
         document.getElementById('historySubmitLabel').textContent = '수정 내용 저장';
         document.getElementById('cancelHistoryEditBtn').classList.remove('hidden');
@@ -2113,14 +2184,60 @@
 
     document.getElementById('tabBtnHistory').addEventListener('click', () => switchTab('history'));
     document.getElementById('historySearch').addEventListener('input', renderHistorySheet);
+
+    function resetHistoryFeeInputs() {
+      ['hRemittanceFee', 'hOverseasBankFee', 'hCableFee'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = 0;
+      });
+    }
+
+    function updateHistoryFormPreview() {
+      const box = document.getElementById('historyFormPreview');
+      if (!box) return;
+      const kg = parseFloat(document.getElementById('hKg')?.value) || 0;
+      const usd = parseFloat(document.getElementById('hYarnTotalUsd')?.value) || 0;
+      const fx = parseFloat(document.getElementById('hPayFx')?.value) || 0;
+      const duty = parseFloat(document.getElementById('hDuty')?.value) || 0;
+      const doCost = parseFloat(document.getElementById('hDo')?.value) || 0;
+      const inland = parseFloat(document.getElementById('hInland')?.value) || 0;
+      const clearance = parseFloat(document.getElementById('hClearance')?.value) || 0;
+      const remFee = parseFloat(document.getElementById('hRemittanceFee')?.value) || 0;
+      const ovFee = parseFloat(document.getElementById('hOverseasBankFee')?.value) || 0;
+      const cabFee = parseFloat(document.getElementById('hCableFee')?.value) || 0;
+      const yarnKrw = usd * fx;
+      const customsExtras = duty + doCost + inland + clearance;
+      const bankFees = remFee + ovFee + cabFee;
+      const totalExtras = customsExtras + bankFees;
+      const netTotal = yarnKrw + totalExtras;
+      const netUnit = kg > 0 ? netTotal / kg : 0;
+      const extrasUnit = kg > 0 ? totalExtras / kg : 0;
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center gap-3 text-slate-700">
+          <span>원사대 <strong>${fmt(Math.round(yarnKrw))}원</strong></span>
+          <span class="text-slate-300">+</span>
+          <span>통관·물류 <strong>${fmt(Math.round(customsExtras))}원</strong></span>
+          <span class="text-slate-300">+</span>
+          <span class="text-amber-700">은행수수료 <strong>${fmt(Math.round(bankFees))}원</strong></span>
+          <span class="text-slate-300">=</span>
+          <span class="text-slate-900 font-bold">순입고총액 ${fmt(Math.round(netTotal))}원</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-indigo-700 font-semibold">부대비 ${fmt(extrasUnit, 1)}원/kg</span>
+          <span class="rounded-lg bg-blue-600 px-2.5 py-1 font-bold text-white">예상 순입고단가 ${fmt(netUnit, 1)}원/kg</span>
+        </div>`;
+    }
+
     document.getElementById('cancelHistoryEditBtn').addEventListener('click', () => {
       state.editingHistoryId = null;
       document.getElementById('addHistoryForm').reset();
+      resetHistoryFeeInputs();
       document.getElementById('historyFormTitle').textContent = '실제 거래 입력';
       document.getElementById('historySubmitLabel').textContent = '실거래 저장';
       document.getElementById('cancelHistoryEditBtn').classList.add('hidden');
       syncHistoryYarnPrice();
       syncWeightedPaymentFx();
+      updateHistoryFormPreview();
     });
 
     function syncWeightedPaymentFx() {
@@ -2130,18 +2247,23 @@
       const fx2 = parseFloat(document.getElementById('hPayFx2').value) || 0;
       const weighted = p1 + p2 > 0 ? (p1 * fx1 + p2 * fx2) / (p1 + p2) : 0;
       document.getElementById('hPayFx').value = weighted.toFixed(2);
+      updateHistoryFormPreview();
     }
     ['hPayPct1','hPayFx1','hPayPct2','hPayFx2'].forEach(id => document.getElementById(id).addEventListener('input', syncWeightedPaymentFx));
 
     function syncHistoryYarnPrice(fromWeight = false) {
       const kg = parseFloat(document.getElementById('hKg').value) || 0;
-      const total = parseFloat(document.getElementById('hYarnTotalUsd').value) || 0;
       if (fromWeight) document.getElementById('hYarnTotalUsd').value = (kg * (parseFloat(document.getElementById('hPriceUsd').value) || 0)).toFixed(2);
       const updatedTotal = parseFloat(document.getElementById('hYarnTotalUsd').value) || 0;
       document.getElementById('hPriceUsd').value = kg > 0 ? (updatedTotal / kg).toFixed(6) : '0';
+      updateHistoryFormPreview();
     }
     document.getElementById('hYarnTotalUsd').addEventListener('input', () => syncHistoryYarnPrice());
     document.getElementById('hKg').addEventListener('input', () => syncHistoryYarnPrice(true));
+    ['hDuty','hVat','hDo','hInland','hClearance','hRemittanceFee','hOverseasBankFee','hCableFee'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', updateHistoryFormPreview);
+    });
 
     document.getElementById('fillFromQuoteBtn').addEventListener('click', () => {
       const q = state.quotes.find(x => x.id === document.getElementById('fillFromQuoteSelect').value);
@@ -2163,19 +2285,15 @@
       document.getElementById('hDo').value = Math.round(est.doCost);
       document.getElementById('hInland').value = Math.round(est.inlandCost);
       document.getElementById('hClearance').value = Math.round(est.clearanceCost);
+      resetHistoryFeeInputs();
+      updateHistoryFormPreview();
       showToast('선택한 견적의 예상 정산값이 입력폼에 채워졌습니다.');
     });
 
-    document.getElementById('addHistoryForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      const editingId = state.editingHistoryId;
+    function readHistoryFormRecord(editingId = null) {
       const payPct1 = parseFloat(document.getElementById('hPayPct1').value) || 0;
       const payPct2 = parseFloat(document.getElementById('hPayPct2').value) || 0;
-      if (Math.abs(payPct1 + payPct2 - 100) > 0.01) {
-        showToast('1차와 2차 결제 비율의 합을 100%로 입력해주세요.');
-        return;
-      }
-      const rec = {
+      return {
         id: editingId || 'h_' + Date.now(),
         date: document.getElementById('hDate').value,
         bl: document.getElementById('hBl').value.trim(),
@@ -2194,21 +2312,30 @@
         vat: parseFloat(document.getElementById('hVat').value) || 0,
         doCost: parseFloat(document.getElementById('hDo').value) || 0,
         inland: parseFloat(document.getElementById('hInland').value) || 0,
-        clearance: parseFloat(document.getElementById('hClearance').value) || 0
+        clearance: parseFloat(document.getElementById('hClearance').value) || 0,
+        remittanceFee: parseFloat(document.getElementById('hRemittanceFee').value) || 0,
+        overseasBankFee: parseFloat(document.getElementById('hOverseasBankFee').value) || 0,
+        cableFee: parseFloat(document.getElementById('hCableFee').value) || 0
       };
+    }
+
+    async function saveHistoryRecord(rec, editingId = null, customToast = null) {
       const cloudRow = {
-          trade_date: rec.date,
-          bl_no: rec.bl,
-          supplier: rec.supplier,
-          incoterm: rec.term,
-          weight_kg: rec.kg,
-          price_usd: rec.priceUsd,
-          pay_fx: rec.payFx,
-          duty_krw: rec.duty,
-          vat_krw: rec.vat,
-          do_krw: rec.doCost,
-          inland_krw: rec.inland,
-          clearance_krw: rec.clearance
+        trade_date: rec.date,
+        bl_no: rec.bl,
+        supplier: rec.supplier,
+        incoterm: rec.term,
+        weight_kg: rec.kg,
+        price_usd: rec.priceUsd,
+        pay_fx: rec.payFx,
+        duty_krw: rec.duty,
+        vat_krw: rec.vat,
+        do_krw: rec.doCost,
+        inland_krw: rec.inland,
+        clearance_krw: rec.clearance,
+        remittance_fee_krw: rec.remittanceFee,
+        overseas_bank_fee_krw: rec.overseasBankFee,
+        cable_fee_krw: rec.cableFee
       };
 
       if (editingId) {
@@ -2225,37 +2352,422 @@
 
       if (sbClient) {
         try {
-          if (editingId && !String(editingId).startsWith('h_')) {
-            const { error } = await sbClient.from('yarn_transactions').update(cloudRow).eq('id', editingId);
-            if (error) throw error;
-          } else if (editingId) {
-            const { data, error } = await sbClient.from('yarn_transactions').insert([cloudRow]).select();
-            if (error) throw error;
-            if (data?.[0]) rec.id = data[0].id;
-          } else {
-            const { data, error } = await sbClient.from('yarn_transactions').insert([cloudRow]).select();
-            if (error) throw error;
-            if (data?.[0]) rec.id = data[0].id;
+          const writeToCloud = async (payload) => {
+            if (editingId && !String(editingId).startsWith('h_')) {
+              const { error } = await sbClient.from('yarn_transactions').update(payload).eq('id', editingId);
+              if (error) throw error;
+            } else {
+              const { data, error } = await sbClient.from('yarn_transactions').insert([payload]).select();
+              if (error) throw error;
+              if (data?.[0]) rec.id = data[0].id;
+            }
+          };
+          try {
+            await writeToCloud(cloudRow);
+          } catch (colErr) {
+            const msg = String(colErr?.message || '');
+            if (/remittance_fee_krw|overseas_bank_fee_krw|cable_fee_krw|column|schema/i.test(msg)) {
+              const { remittance_fee_krw, overseas_bank_fee_krw, cable_fee_krw, ...legacyRow } = cloudRow;
+              await writeToCloud(legacyRow);
+            } else {
+              throw colErr;
+            }
           }
           saveHistory();
           renderHistorySheet();
-          showToast(editingId ? '수정 내용이 클라우드 DB에 저장되었습니다.' : '클라우드 DB에 실적이 저장되었습니다.');
+          showToast(customToast || (editingId ? '수정 내용이 클라우드 DB에 저장되었습니다.' : '클라우드 DB에 실적이 저장되었습니다.'));
         } catch (err) {
           showToast('화면에는 저장했지만 클라우드 동기화에 실패했습니다. 연결 상태를 확인하세요.');
         }
       } else {
-        showToast('실적 이력이 이 브라우저에 저장되었습니다.');
+        showToast(customToast || '실적 이력이 이 브라우저에 저장되었습니다.');
       }
+    }
+
+    document.getElementById('addHistoryForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const editingId = state.editingHistoryId;
+      const payPct1 = parseFloat(document.getElementById('hPayPct1').value) || 0;
+      const payPct2 = parseFloat(document.getElementById('hPayPct2').value) || 0;
+      if (Math.abs(payPct1 + payPct2 - 100) > 0.01) {
+        showToast('1차와 2차 결제 비율의 합을 100%로 입력해주세요.');
+        return;
+      }
+      const rec = readHistoryFormRecord(editingId);
+      await saveHistoryRecord(rec, editingId);
     });
 
+    /* ---------------- PDF 문서 자동 추출 & 누적거래 자동 입력 ---------------- */
+    async function extractPdfLines(file) {
+      if (!window.pdfjsLib) throw new Error('PDF 분석 라이브러리를 불러오지 못했습니다.');
+      if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+      const buf = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      const lines = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const rowsMap = new Map();
+        content.items.forEach(item => {
+          const str = String(item.str || '').trim();
+          if (!str) return;
+          const x = item.transform ? item.transform[4] : 0;
+          const y = item.transform ? Math.round(item.transform[5] / 3) * 3 : 0;
+          if (!rowsMap.has(y)) rowsMap.set(y, []);
+          rowsMap.get(y).push({ x, str });
+        });
+        [...rowsMap.keys()].sort((a, b) => b - a).forEach(y => {
+          const text = rowsMap.get(y).sort((a, b) => a.x - b.x).map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+          if (text) lines.push(text);
+        });
+      }
+      return { name: file.name, lines, fullText: lines.join('\n') };
+    }
+
+    function parseNumToken(str) {
+      const cleaned = String(str || '').replace(/,/g, '').trim();
+      const n = parseFloat(cleaned);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function matchLineAmount(lines, patterns) {
+      for (const re of patterns) {
+        for (let i = 0; i < lines.length; i++) {
+          const m = lines[i].match(re);
+          if (m) {
+            const val = parseNumToken(m[1]);
+            if (val !== null && val >= 0) return { val, line: lines[i] };
+          }
+        }
+      }
+      return null;
+    }
+
+    function sumKeywordAmounts(docs, patterns, fallbackFx) {
+      let total = 0;
+      let hits = 0;
+      docs.forEach(doc => {
+        const seenLines = new Set();
+        doc.lines.forEach(line => {
+          for (const re of patterns) {
+            const m = line.match(re);
+            if (m && !seenLines.has(line)) {
+              seenLines.add(line);
+              let val = parseNumToken(m[1]);
+              if (val === null || val <= 0) continue;
+              const isUsd = /USD|US\$|\$/i.test(m[2] || '') || (/USD|US\$|\$/i.test(line) && !/원|KRW/i.test(line) && val < 500);
+              if (isUsd) val = Math.round(val * (fallbackFx || state.globalFx || 1330));
+              total += val;
+              hits += 1;
+              break;
+            }
+          }
+        });
+      });
+      return { total: Math.round(total), hits };
+    }
+
+    function parseImportPdfs(docs) {
+      const allLines = docs.flatMap(d => d.lines);
+      const allText = allLines.join('\n');
+      const found = {};
+
+      // 1) 수리일자 / 신고일자 / 거래일자
+      const dateMatch = allText.match(/(?:수리\s*일자|수리일|신고\s*일자|정산\s*일자|송금\s*일자|거래\s*일자|작성\s*일자|Date)[^\d]{0,12}(\d{4})[-./년\s]+(\d{1,2})[-./월\s]+(\d{1,2})/i)
+        || allText.match(/(20\d{2})[-./](\d{1,2})[-./](\d{1,2})/);
+      if (dateMatch) {
+        found.date = `${dateMatch[1]}-${String(dateMatch[2]).padStart(2, '0')}-${String(dateMatch[3]).padStart(2, '0')}`;
+      }
+
+      // 2) B/L 번호
+      const blMatch = allText.match(/(?:B\/L\s*(?:NO\.?|번호)?|BL\s*(?:NO\.?|번호)?|선하증권\s*번호|H-?B\/L|M-?B\/L)[\s:]*([A-Z0-9-]{6,22})/i);
+      if (blMatch && /[A-Z0-9]{4,}/i.test(blMatch[1]) && !/^(DATE|NO|NUMBER)$/i.test(blMatch[1])) {
+        found.bl = blMatch[1].toUpperCase();
+      }
+
+      // 3) 업체명
+      if (/GUXIANDAO/i.test(allText)) found.supplier = 'GUXIANDAO';
+      else if (/UNIFULL/i.test(allText)) found.supplier = 'Unifull';
+      else {
+        const supM = allText.match(/(?:공급자|수출자|송화인|해외거래처|Shipper|Beneficiary|Seller)[\s:]+([A-Za-z0-9가-힣\s&.,()-]{2,36})/i);
+        if (supM) found.supplier = supM[1].trim().split(/\s{2,}|\n/)[0].trim();
+      }
+
+      // 4) 조건 / 항구
+      const hasFob = /\bFOB\b/i.test(allText);
+      const hasCif = /\bCIF\b/i.test(allText);
+      const hasBusan = /부산|BUSAN|\bKRPUS\b|\bPUS\b/i.test(allText);
+      const hasIncheon = /인천|INCHEON|\bKRINC\b|\bINC\b/i.test(allText);
+      if (hasFob || hasCif || hasBusan || hasIncheon) {
+        const inc = hasCif ? 'CIF' : hasFob ? 'FOB' : '';
+        const port = hasIncheon ? '인천' : hasBusan ? '부산' : '';
+        found.term = `${inc} ${port}`.trim();
+      }
+
+      // 5) 중량 (kg)
+      for (const line of allLines) {
+        const m = line.match(/(?:순\s*중량|총\s*중량|중량|Net\s*Weight|Gross\s*Weight|Quantity)[^\d\n]{0,20}([\d,]+(?:\.\d+)?)\s*(kg|KG|MT|TON)?/i);
+        if (m) {
+          let w = parseNumToken(m[1]);
+          if (w && w > 0) {
+            if (/MT|TON/i.test(m[2] || '') || (w < 200 && /\./.test(m[1]))) w = w * 1000;
+            if (w >= 500) { found.kg = Math.round(w); break; }
+          }
+        }
+      }
+      if (!found.kg) {
+        const kgFallback = allText.match(/([\d,]{4,})\s*(?:kg|KG)\b/);
+        if (kgFallback) {
+          const w = parseNumToken(kgFallback[1]);
+          if (w && w >= 500) found.kg = Math.round(w);
+        }
+      }
+
+      // 6) 결제환율 · 분할 송금액 추출
+      const remitSamples = [];
+      docs.forEach(doc => {
+        let docUsd = null, docFx = null;
+        doc.lines.forEach(line => {
+          const fxM = line.match(/(?:적용\s*환율|송금\s*환율|결제\s*환율|전신환매도율|매매기준율|Exchange\s*Rate|환율)[^\d\n]{0,14}([\d,]+(?:\.\d+)?)/i);
+          if (fxM) {
+            const v = parseNumToken(fxM[1]);
+            if (v && v >= 900 && v <= 2000) docFx = v;
+          }
+          const usdM = line.match(/(?:송금\s*금액|외화\s*송금액|결제\s*금액|송금액|Remittance\s*Amount|USD)[^\d\n]{0,16}(?:USD|US\$|\$)?\s*([\d,]+(?:\.\d+)?)/i);
+          if (usdM && /송금|Remittance|외화|USD|US\$|\$/i.test(line)) {
+            const v = parseNumToken(usdM[1]);
+            if (v && v >= 100 && v < 1000000) {
+              if (!docUsd || v > docUsd) docUsd = v;
+            }
+          }
+        });
+        if (docFx && docUsd) remitSamples.push({ usd: docUsd, fx: docFx });
+        else if (docFx && !found.singleFx) found.singleFx = docFx;
+      });
+
+      if (remitSamples.length >= 2) {
+        const sumUsd = remitSamples.reduce((s, x) => s + x.usd, 0);
+        const first = remitSamples[0];
+        const restUsd = sumUsd - first.usd;
+        const restFx = remitSamples.slice(1).reduce((s, x) => s + x.usd * x.fx, 0) / Math.max(1, restUsd);
+        const p1 = Number(((first.usd / sumUsd) * 100).toFixed(1));
+        const p2 = Number((100 - p1).toFixed(1));
+        found.payPct1 = p1;
+        found.payFx1 = Number(first.fx.toFixed(2));
+        found.payPct2 = p2;
+        found.payFx2 = Number(restFx.toFixed(2));
+        found.payTerm = `T/T ${Math.round(p1)}/${Math.round(p2)}`;
+        found.remitTotalUsd = Number(sumUsd.toFixed(2));
+      } else if (remitSamples.length === 1 || found.singleFx) {
+        const fxVal = remitSamples[0]?.fx || found.singleFx;
+        found.payTerm = 'T/T 100%';
+        found.payPct1 = 100;
+        found.payFx1 = Number(fxVal.toFixed(2));
+        found.payPct2 = 0;
+        found.payFx2 = Number(fxVal.toFixed(2));
+        if (remitSamples[0]?.usd) found.remitTotalUsd = Number(remitSamples[0].usd.toFixed(2));
+      }
+
+      // 7) 원사 결제 총액 (USD)
+      const usdMatch = matchLineAmount(allLines, [
+        /(?:결제\s*금액|물품\s*대금|원사\s*대금|송장\s*금액|총\s*결제액|Invoice\s*(?:Amount|Total)|Total\s*Amount|FOB\s*Amount)[^\d\n]{0,20}(?:USD|US\$|\$)?\s*([\d,]+(?:\.\d+)?)/i,
+        /(?:USD|US\$)\s*([\d,]{3,}(?:\.\d+)?)/i
+      ], true);
+      if (usdMatch && usdMatch.val >= 500) {
+        found.yarnTotalUsd = Number(usdMatch.val.toFixed(2));
+      } else if (found.remitTotalUsd) {
+        found.yarnTotalUsd = found.remitTotalUsd;
+      }
+
+      // 8) 관세 · 수입부가세 · D/O · 내륙 · 통관수수료
+      const dutyM = matchLineAmount(allLines, [/(?:납부\s*관세|수입\s*관세|관\s*세\s*액|관세)[^\d\n]{0,18}([\d,]{4,})/i]);
+      if (dutyM) found.duty = Math.round(dutyM.val);
+
+      const vatM = matchLineAmount(allLines, [/(?:수입\s*부가세|부가가치세|부가세)[^\d\n]{0,18}([\d,]{4,})/i]);
+      if (vatM) found.vat = Math.round(vatM.val);
+
+      const doM = matchLineAmount(allLines, [/(?:D\/O\s*(?:비용|수수료|합계|발급)?|선사\s*부대|D\/O)[^\d\n]{0,18}([\d,]{4,})/i]);
+      if (doM) found.doCost = Math.round(doM.val);
+
+      const inlandM = matchLineAmount(allLines, [/(?:내륙\s*운송료?|육상\s*운송|컨테이너\s*운송|운송\s*비용|셔틀|운송료)[^\d\n]{0,18}([\d,]{4,})/i]);
+      if (inlandM) found.inland = Math.round(inlandM.val);
+
+      const clearM = matchLineAmount(allLines, [/(?:통관\s*수수료|관세사\s*수수료|수입\s*통관료|취급\s*수수료)[^\d\n]{0,18}([\d,]{4,})/i]);
+      if (clearM) found.clearance = Math.round(clearM.val);
+
+      // 9) 송금수수료 · 해외은행수수료 · 전신료
+      const estFx = found.payFx1 || state.globalFx || 1330;
+      const remFeeRes = sumKeywordAmounts(docs, [
+        /(?:송금\s*수수료|외화\s*송금\s*수수료|당발\s*송금\s*수수료|취급\s*수수료)[^\d\n]{0,20}(?:KRW|USD|US\$|\$)?\s*([\d,]+(?:\.\d+)?)\s*(원|KRW|USD|\$)?/i
+      ], estFx);
+      if (remFeeRes.hits > 0) found.remittanceFee = remFeeRes.total;
+
+      const ovFeeRes = sumKeywordAmounts(docs, [
+        /(?:해외\s*은행\s*수수료|해외\s*수수료|중계\s*은행\s*수수료|중계\s*수수료|수취\s*은행\s*수수료|타발\s*수수료|OUR\s*수수료)[^\d\n]{0,20}(?:KRW|USD|US\$|\$)?\s*([\d,]+(?:\.\d+)?)\s*(원|KRW|USD|\$)?/i
+      ], estFx);
+      if (ovFeeRes.hits > 0) found.overseasBankFee = ovFeeRes.total;
+
+      const cabFeeRes = sumKeywordAmounts(docs, [
+        /(?:전신료|전신환료|전신\s*수수료|SWIFT\s*수수료|케이블\s*차지)[^\d\n]{0,20}(?:KRW|USD|US\$|\$)?\s*([\d,]+(?:\.\d+)?)\s*(원|KRW|USD|\$)?/i
+      ], estFx);
+      if (cabFeeRes.hits > 0) found.cableFee = cabFeeRes.total;
+
+      return { found, docs };
+    }
+
+    async function handlePdfFiles(fileList) {
+      const files = [...(fileList || [])].filter(f => f && (/\.pdf$/i.test(f.name) || f.type === 'application/pdf'));
+      if (!files.length) {
+        showToast('PDF 파일을 선택해주세요.');
+        return;
+      }
+      const resBox = document.getElementById('pdfParseResultBox');
+      resBox.classList.remove('hidden');
+      resBox.innerHTML = `<div class="text-xs font-semibold text-indigo-700">PDF ${files.length}개 분석 중...</div>`;
+
+      try {
+        const docs = [];
+        for (const f of files) {
+          docs.push(await extractPdfLines(f));
+        }
+        const totalLines = docs.reduce((s, d) => s + d.lines.length, 0);
+        const { found } = parseImportPdfs(docs);
+        const existingDup = found.bl
+          ? state.history.find(h => String(h.bl || '').toUpperCase() === String(found.bl).toUpperCase() && (!found.date || h.date === found.date))
+          : null;
+
+        // If matching B/L already exists in history, seed form from existing record before overlaying PDF fields
+        if (existingDup) {
+          ['date','bl','supplier','term','kg','duty','vat','doCost','inland','clearance'].forEach((key, i) => {
+            const fieldId = ['hDate','hBl','hSupplier','hTerm','hKg','hDuty','hVat','hDo','hInland','hClearance'][i];
+            document.getElementById(fieldId).value = existingDup[key] ?? '';
+          });
+          document.getElementById('hYarnTotalUsd').value = Number(existingDup.yarnTotalUsd ?? (existingDup.kg * existingDup.priceUsd)).toFixed(2);
+          document.getElementById('hPayTerm').value = existingDup.payTerm || 'T/T 100%';
+          document.getElementById('hPayPct1').value = existingDup.payPct1 ?? 100;
+          document.getElementById('hPayFx1').value = existingDup.payFx1 ?? existingDup.payFx;
+          document.getElementById('hPayPct2').value = existingDup.payPct2 ?? 0;
+          document.getElementById('hPayFx2').value = existingDup.payFx2 ?? existingDup.payFx;
+          document.getElementById('hRemittanceFee').value = Number(existingDup.remittanceFee) || 0;
+          document.getElementById('hOverseasBankFee').value = Number(existingDup.overseasBankFee) || 0;
+          document.getElementById('hCableFee').value = Number(existingDup.cableFee) || 0;
+        }
+
+        // Apply extracted fields to form
+        if (found.date) document.getElementById('hDate').value = found.date;
+        if (found.bl) document.getElementById('hBl').value = found.bl;
+        if (found.supplier) document.getElementById('hSupplier').value = found.supplier;
+        if (found.term) document.getElementById('hTerm').value = found.term;
+        if (found.kg) document.getElementById('hKg').value = found.kg;
+        if (found.yarnTotalUsd) document.getElementById('hYarnTotalUsd').value = found.yarnTotalUsd;
+        syncHistoryYarnPrice();
+
+        if (found.payTerm) document.getElementById('hPayTerm').value = found.payTerm;
+        if (found.payPct1 !== undefined) document.getElementById('hPayPct1').value = found.payPct1;
+        if (found.payFx1 !== undefined) document.getElementById('hPayFx1').value = found.payFx1;
+        if (found.payPct2 !== undefined) document.getElementById('hPayPct2').value = found.payPct2;
+        if (found.payFx2 !== undefined) document.getElementById('hPayFx2').value = found.payFx2;
+        syncWeightedPaymentFx();
+
+        if (found.duty !== undefined) document.getElementById('hDuty').value = found.duty;
+        if (found.vat !== undefined) document.getElementById('hVat').value = found.vat;
+        if (found.doCost !== undefined) document.getElementById('hDo').value = found.doCost;
+        if (found.inland !== undefined) document.getElementById('hInland').value = found.inland;
+        if (found.clearance !== undefined) document.getElementById('hClearance').value = found.clearance;
+        if (found.remittanceFee !== undefined) document.getElementById('hRemittanceFee').value = found.remittanceFee;
+        if (found.overseasBankFee !== undefined) document.getElementById('hOverseasBankFee').value = found.overseasBankFee;
+        if (found.cableFee !== undefined) document.getElementById('hCableFee').value = found.cableFee;
+        updateHistoryFormPreview();
+
+        const badges = [
+          ['수리일자', found.date],
+          ['B/L', found.bl],
+          ['업체', found.supplier],
+          ['조건', found.term],
+          ['중량', found.kg ? `${fmt(found.kg)}kg` : null],
+          ['원사총액', found.yarnTotalUsd ? `$${fmt(found.yarnTotalUsd, 2)}` : null],
+          ['관세', found.duty !== undefined ? `${fmt(found.duty)}원` : null],
+          ['부가세', found.vat !== undefined ? `${fmt(found.vat)}원` : null],
+          ['D/O', found.doCost !== undefined ? `${fmt(found.doCost)}원` : null],
+          ['내륙', found.inland !== undefined ? `${fmt(found.inland)}원` : null],
+          ['통관', found.clearance !== undefined ? `${fmt(found.clearance)}원` : null],
+          ['송금수수료', found.remittanceFee !== undefined ? `${fmt(found.remittanceFee)}원` : null],
+          ['해외은행수수료', found.overseasBankFee !== undefined ? `${fmt(found.overseasBankFee)}원` : null],
+          ['전신료', found.cableFee !== undefined ? `${fmt(found.cableFee)}원` : null]
+        ];
+
+        const coreReady = Boolean(found.date && found.bl && found.kg > 0 && found.yarnTotalUsd > 0);
+        const autoSave = document.getElementById('pdfAutoSaveChk')?.checked;
+        let autoStatusHtml = '';
+
+        if (autoSave && coreReady && !existingDup) {
+          const rec = readHistoryFormRecord(null);
+          await saveHistoryRecord(rec, null, 'PDF 분석 완료 · 누적거래에 자동 저장되었습니다.');
+          autoStatusHtml = `<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">누적거래 자동 저장 완료</span>`;
+        } else if (existingDup) {
+          state.editingHistoryId = existingDup.id;
+          document.getElementById('historyFormTitle').textContent = '실거래 수정 (PDF 병합)';
+          document.getElementById('historySubmitLabel').textContent = '기존 거래에 반영 저장';
+          document.getElementById('cancelHistoryEditBtn').classList.remove('hidden');
+          autoStatusHtml = `<span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">동일 B/L(${existingDup.bl}) 기존 이력 감지 · 수정 저장 버튼으로 병합하세요</span>`;
+          showToast('동일 B/L 거래가 있어 수정 모드로 채웠습니다.');
+        } else {
+          autoStatusHtml = `<span class="rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">입력폼 반영 완료 · 부족한 항목 확인 후 저장하세요</span>`;
+          showToast('PDF 추출 값이 실거래 입력폼에 채워졌습니다.');
+        }
+
+        const rawDump = docs.map(d => `[${d.name}]\n${d.fullText}`).join('\n\n');
+        resBox.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="font-semibold text-slate-800">분석 파일: ${docs.map(d => d.name).join(', ')} (${totalLines}줄 추출)</div>
+            ${autoStatusHtml}
+          </div>
+          <div class="flex flex-wrap gap-1.5 mb-2">
+            ${badges.map(([label, val]) => val
+              ? `<span class="rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] text-emerald-800"><strong>${label}:</strong> ${val}</span>`
+              : `<span class="rounded-md bg-slate-50 border border-slate-200 px-2 py-0.5 text-[11px] text-slate-400">${label}: 미인식</span>`
+            ).join('')}
+          </div>
+          <details class="mt-2 text-[11px] text-slate-600">
+            <summary class="cursor-pointer font-semibold text-indigo-700">PDF 추출 원문 텍스트 확인</summary>
+            <pre class="mt-1.5 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-2.5 text-[10.5px] border border-slate-200">${rawDump.replace(/</g, '&lt;')}</pre>
+          </details>`;
+      } catch (err) {
+        resBox.innerHTML = `<div class="text-xs font-semibold text-rose-600">PDF 분석 오류: ${err?.message || '스캔 이미지 PDF이거나 암호화된 PDF는 텍스트 추출이 어렵습니다.'}</div>`;
+        showToast('PDF 분석 중 오류가 발생했습니다.');
+      }
+    }
+
+    document.getElementById('pdfUploadInput').addEventListener('change', e => {
+      handlePdfFiles(e.target.files);
+      e.target.value = '';
+    });
+    const pdfDropZone = document.getElementById('pdfDropZone');
+    if (pdfDropZone) {
+      ['dragenter', 'dragover'].forEach(evt => pdfDropZone.addEventListener(evt, e => {
+        e.preventDefault();
+        pdfDropZone.classList.add('border-indigo-500', 'bg-indigo-50');
+      }));
+      ['dragleave', 'drop'].forEach(evt => pdfDropZone.addEventListener(evt, e => {
+        e.preventDefault();
+        pdfDropZone.classList.remove('border-indigo-500', 'bg-indigo-50');
+      }));
+      pdfDropZone.addEventListener('drop', e => {
+        if (e.dataTransfer?.files?.length) handlePdfFiles(e.dataTransfer.files);
+      });
+    }
+
     document.getElementById('exportHistoryCsvBtn').addEventListener('click', () => {
-      const headers = ['수리일자', 'B/L번호', '업체명', '조건', '중량(kg)', '원사 결제총액(USD)', '원사단가($/kg)', '가중평균 결제환율', '원사대(원)', '관세(원)', '수입부가세(원)', 'D/O비용(원)', '내륙운송료(원)', '통관수수료(원)', '부대비(원/kg)', '순입고단가(원/kg)', '결제조건', '1차비율(%)', '1차환율', '2차비율(%)', '2차환율'];
+      const headers = ['수리일자', 'B/L번호', '업체명', '조건', '중량(kg)', '원사 결제총액(USD)', '원사단가($/kg)', '가중평균 결제환율', '원사대(원)', '관세(원)', '수입부가세(원)', 'D/O비용(원)', '내륙운송료(원)', '통관수수료(원)', '부대비(원/kg)', '순입고단가(원/kg)', '결제조건', '1차비율(%)', '1차환율', '2차비율(%)', '2차환율', '송금수수료(원)', '해외은행수수료(원)', '전신료(원)'];
       const rows = state.history.map(h => {
         const m = calcHistMetrics(h);
         return [
           h.date, h.bl, h.supplier, h.term, h.kg, Number(h.yarnTotalUsd ?? h.kg * h.priceUsd).toFixed(2), Number(h.priceUsd).toFixed(6), Number(weightedPaymentFx(h)).toFixed(2),
           Math.round(m.yarnKrw), Math.round(h.duty), Math.round(h.vat), Math.round(h.doCost), Math.round(h.inland), Math.round(h.clearance),
-          m.extrasUnit.toFixed(1), m.netUnit.toFixed(1), h.payTerm || '', h.payPct1 ?? '', h.payFx1 ?? '', h.payPct2 ?? '', h.payFx2 ?? ''
+          m.extrasUnit.toFixed(1), m.netUnit.toFixed(1), h.payTerm || '', h.payPct1 ?? '', h.payFx1 ?? '', h.payPct2 ?? '', h.payFx2 ?? '',
+          Math.round(h.remittanceFee || 0), Math.round(h.overseasBankFee || 0), Math.round(h.cableFee || 0)
         ].join(',');
       });
       const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
@@ -2303,7 +2815,10 @@
             payPct1: cols.length >= 21 ? (parseFloat(cols[17]) || 0) : undefined,
             payFx1: cols.length >= 21 ? (parseFloat(cols[18]) || 0) : undefined,
             payPct2: cols.length >= 21 ? (parseFloat(cols[19]) || 0) : undefined,
-            payFx2: cols.length >= 21 ? (parseFloat(cols[20]) || 0) : undefined
+            payFx2: cols.length >= 21 ? (parseFloat(cols[20]) || 0) : undefined,
+            remittanceFee: cols.length >= 24 ? (parseFloat(cols[21]) || 0) : 0,
+            overseasBankFee: cols.length >= 24 ? (parseFloat(cols[22]) || 0) : 0,
+            cableFee: cols.length >= 24 ? (parseFloat(cols[23]) || 0) : 0
           });
         }
         if (imported.length) {
@@ -2364,6 +2879,9 @@
 
     
     window.addEventListener('DOMContentLoaded', () => {
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
       document.getElementById('globalFxSlider').value = state.globalFx;
       document.getElementById('globalFxInput').value = state.globalFx;
       document.getElementById('globalFxLabel').textContent = `${fmt(state.globalFx, 1)}원`;
@@ -2374,6 +2892,7 @@
       document.getElementById('kgPerCntrInput').value = state.kgPerCntr;
       document.getElementById('cntrCountSelect').value = String(state.cntrCount);
       document.getElementById('totalKgBadge').textContent = `${fmt(state.kgPerCntr * state.cntrCount)} kg`;
+      updateHistoryFormPreview();
       renderCards();
       initSupabase(false);
       
