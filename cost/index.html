@@ -532,7 +532,7 @@
       <button type="button" class="tab-btn" data-tab="simulator">2. 제조원가현황</button>
       <button type="button" class="tab-btn" data-tab="bom">3. BOM 수정 (원단·코팅·부자재)</button>
       <button type="button" class="tab-btn" data-tab="capacity">4. 가동률·인원 시나리오</button>
-      <button type="button" class="tab-btn" data-tab="expenses">5. 월별관리비 입력 & 계정과목 집계 (적금 제외)</button>
+      <button type="button" class="tab-btn" data-tab="expenses">5. 월별관리비현황</button>
       <button type="button" class="tab-btn" data-tab="freight">6. 월별 운반비 & 판매운반비</button>
       <button type="button" class="tab-btn" data-tab="materials">7. 원자재 입고현황</button>
     </div>
@@ -739,7 +739,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title">월별 원가 대비 판매가 비교</div>
-                <div class="card-subtitle">월별 재료비(월·재료비 클릭 시 원단비/코팅비/부자재비 확인) + 관리비 = 제조원가, 여기에 판매운반비를 더한 최종원가와 실제 평균판매가를 비교합니다.</div>
+                <div class="card-subtitle">월을 클릭하면 해당 월의 원단비·코팅비·부자재비 구성과 품목별(6T~20T) 원가를 확인할 수 있습니다.</div>
               </div>
               <div class="chart-legend" style="margin-top:0;">
                 <span class="legend-item"><i class="legend-dot" style="background:#3b82f6"></i>최종원가(흑자)</span>
@@ -749,6 +749,22 @@
             </div>
             <div id="simMonthlyCompareChart" style="margin-bottom:12px;"></div>
             <div class="table-wrap"><table id="simMonthlyCompareTable"></table></div>
+          </div>
+
+          <!-- 2-1. 월별 품목별 원가 현황 (6T ~ 20T) -->
+          <div class="card" id="simMonthlyProductCostCard">
+            <div class="card-header">
+              <div>
+                <div class="card-title">월별 품목별 원가 현황 (6T ~ 20T)</div>
+                <div class="card-subtitle">품목별 재료비(입고 가중평균단가 기준)에 각 월의 관리비/㎡·판매운반비/㎡를 반영한 월별 6T~20T ㎡당 원가입니다.</div>
+              </div>
+              <div class="segmented" id="monthlyProdCostModeSwitch">
+                <button type="button" data-mpcmode="final" class="active">최종원가</button>
+                <button type="button" data-mpcmode="mfg">제조원가</button>
+                <button type="button" data-mpcmode="profit">원가 vs 판매가</button>
+              </div>
+            </div>
+            <div class="table-wrap"><table id="simMonthlyProductCostTable"></table></div>
           </div>
 
           <!-- 3. 원자재 평균단가 & 단가 변동 시 원가 반영 시뮬레이터 -->
@@ -1025,7 +1041,7 @@
       </div>
     </section>
 
-    <!-- ================= TAB 5: 월별관리비 입력 & 계정과목 집계 ================= -->
+    <!-- ================= TAB 5: 월별관리비현황 ================= -->
     <section class="tab-panel" id="tab-expenses">
       <!-- 누적 KPI -->
       <div class="kpi-grid" id="expenseKpis"></div>
@@ -1110,6 +1126,13 @@
             <option value="직원급여(판)"></option>
             <option value="임원급여(판)"></option>
             <option value="복리후생비(제품)"></option>
+            <option value="소모품비"></option>
+            <option value="소모품비(제품)"></option>
+            <option value="소모품비(판)"></option>
+            <option value="수선비"></option>
+            <option value="수선비(제품)"></option>
+            <option value="수선비(판)"></option>
+            <option value="보험료(제품)"></option>
             <option value="세금과공과(제품)"></option>
             <option value="전력비(제)"></option>
             <option value="수도광열비(제품)"></option>
@@ -1145,6 +1168,8 @@
             <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
               <button type="button" class="btn" id="addExpRowBtn">+ 행 추가</button>
               <button type="button" class="btn" id="addExp5RowsBtn">+ 5행 추가</button>
+              <button type="button" class="btn" id="addConsumableRowBtn">+ 소모품비</button>
+              <button type="button" class="btn" id="addRepairRowBtn">+ 수선비</button>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <span class="draft-status-pill saved" id="monthDraftStatus">✓ 저장됨</span>
@@ -1183,6 +1208,8 @@
             <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
               <button type="button" class="btn" id="addExpRowBtnBottom">+ 행 추가</button>
               <button type="button" class="btn" id="addExp5RowsBtnBottom">+ 5행 추가</button>
+              <button type="button" class="btn" id="addConsumableRowBtnBottom">+ 소모품비</button>
+              <button type="button" class="btn" id="addRepairRowBtnBottom">+ 수선비</button>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <span class="draft-status-pill saved" id="monthDraftStatusBottom">✓ 저장됨</span>
@@ -1918,6 +1945,32 @@ create policy "Allow write cost_dashboard_state"
         const marginPct = avgSellPrice > 0 ? (unitProfit / avgSellPrice) * 100 : 0;
         const estProfit = unitProfit * salesQty;
 
+        const prodCosts = (actualModel.productResults || []).map((p) => {
+          const matCost = p.fabricCost + p.coatingCost + p.suppliesCost;
+          const prodMfgCost = matCost + ohPerM2;
+          const prodFinalCost = prodMfgCost + frPerM2;
+          const mp = prodMap[p.id];
+          const mQty = mp ? (mp.qty || 0) : 0;
+          const mSup = mp ? (mp.supply || 0) : 0;
+          const mSellPrice = mQty > 0 ? mSup / mQty : 0;
+          const mUnitProfit = mQty > 0 ? mSellPrice - prodFinalCost : null;
+          return {
+            id: p.id,
+            fabricCost: p.fabricCost,
+            coatingCost: p.coatingCost,
+            suppliesCost: p.suppliesCost,
+            matCost,
+            ohPerM2,
+            mfgCost: prodMfgCost,
+            frPerM2,
+            finalCost: prodFinalCost,
+            salesQty: mQty,
+            sellPrice: mSellPrice,
+            unitProfit: mUnitProfit,
+            coatingIsEstimated: !!p.coatingIsEstimated,
+          };
+        });
+
         totSalesQty += salesQty;
         totRevenue += revenue;
         totFabAmt += mixFabricCost * salesQty;
@@ -1931,7 +1984,7 @@ create policy "Allow write cost_dashboard_state"
           ym, salesQty, revenue, avgSellPrice,
           mixFabricCost, mixCoatingCost, mixSuppliesCost, mixMatCost,
           ohPerM2, frPerM2, mfgCost, finalCost,
-          unitProfit, marginPct, estProfit, prodMix,
+          unitProfit, marginPct, estProfit, prodMix, productCosts: prodCosts,
           prodM2: Number(ohRow.prodM2) || 0,
         };
       });
@@ -1948,6 +2001,21 @@ create policy "Allow write cost_dashboard_state"
       const avgUnitProfit = avgSellPrice - avgFinalCost;
       const avgMarginPct = avgSellPrice > 0 ? (avgUnitProfit / avgSellPrice) * 100 : 0;
       const totEstProfit = avgUnitProfit * totSalesQty;
+      const cumulativeProductCosts = (actualModel.productResults || []).map((p) => ({
+        id: p.id,
+        fabricCost: p.fabricCost,
+        coatingCost: p.coatingCost,
+        suppliesCost: p.suppliesCost,
+        matCost: p.fabricCost + p.coatingCost + p.suppliesCost,
+        ohPerM2: p.overheadPerM2,
+        mfgCost: p.mfgUnitCost,
+        frPerM2: p.freightPerM2,
+        finalCost: p.finalUnitCost,
+        salesQty: p.salesQty || 0,
+        sellPrice: p.sellingPrice || 0,
+        unitProfit: p.salesQty > 0 ? p.unitProfit : null,
+        coatingIsEstimated: !!p.coatingIsEstimated,
+      }));
 
       return {
         rows,
@@ -1955,6 +2023,7 @@ create policy "Allow write cost_dashboard_state"
         avgMixFabric, avgMixCoating, avgMixSupplies,
         avgMixMat, avgOh, avgMfgCost, avgFr, avgFinalCost,
         avgSellPrice, avgUnitProfit, avgMarginPct, totEstProfit,
+        cumulativeProductCosts,
       };
     }
 
@@ -2789,6 +2858,7 @@ create policy "Allow write cost_dashboard_state"
       let actualPeriodFilter = "ALL";
       let actualIncludeYarn = true;
       let expandedMonthlyCompareYm = null;
+      let monthlyProdCostMode = "final";
       let costShock = { yarn: 0, coating: 0, supplies: 0, overhead: 0, freight: 0, selling: 0 };
       const SB_CFG_KEY = "raon_cost_sb_cfg_v1";
       const DEFAULT_SB_CFG = {
@@ -3520,6 +3590,16 @@ create policy "Allow write cost_dashboard_state"
         document.getElementById("simMatLoadLastBtn").addEventListener("click", () => applyReceiptPricesToSimulator("last"));
         document.getElementById("simLoadActualSellBtn").addEventListener("click", applyActualSellingPricesToSimulator);
 
+        const mpcSwitch = document.getElementById("monthlyProdCostModeSwitch");
+        if (mpcSwitch) {
+          mpcSwitch.querySelectorAll("[data-mpcmode]").forEach((btn) => btn.addEventListener("click", () => {
+            monthlyProdCostMode = btn.dataset.mpcmode || "final";
+            mpcSwitch.querySelectorAll("[data-mpcmode]").forEach((b) => b.classList.toggle("active", b === btn));
+            const actualModel = buildActualPeriodCostModel(state);
+            renderMonthlyProductCostTable(getMonthlyCostVsPriceRows(state, actualModel));
+          }));
+        }
+
         document.querySelectorAll("[data-preset]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const p = btn.dataset.preset;
@@ -3810,11 +3890,11 @@ create policy "Allow write cost_dashboard_state"
         });
       }
 
-      function appendBlankDraftRows(count) {
+      function appendBlankDraftRows(count, defaultAccount = "") {
         if (!state.monthlyLedgers[state.activeMonth]) return;
         const startIdx = monthDraft.length;
         for (let i = 0; i < count; i++) {
-          monthDraft.push({ day: "", vendor: "", amount: 0, account: "", note: "" });
+          monthDraft.push({ day: "", vendor: "", amount: 0, account: defaultAccount, note: "" });
         }
         if (state.expenseFilter.search || state.expenseFilter.account !== "ALL" || state.expenseFilter.type !== "ALL") {
           state.expenseFilter = { search: "", account: "ALL", type: "ALL" };
@@ -3827,7 +3907,8 @@ create policy "Allow write cost_dashboard_state"
         }
         monthDraftDirty = true;
         renderExpenses(window.calculateCostModel(state));
-        const focusEl = document.querySelector(`#expenseLedgerTable [data-draft-idx="${startIdx}"][data-draft-field="day"]`);
+        const focusField = defaultAccount ? "vendor" : "day";
+        const focusEl = document.querySelector(`#expenseLedgerTable [data-draft-idx="${startIdx}"][data-draft-field="${focusField}"]`);
         if (focusEl) focusEl.focus();
       }
 
@@ -3890,8 +3971,12 @@ create policy "Allow write cost_dashboard_state"
 
         document.getElementById("addExpRowBtn").addEventListener("click", () => appendBlankDraftRows(1));
         document.getElementById("addExp5RowsBtn").addEventListener("click", () => appendBlankDraftRows(5));
+        document.getElementById("addConsumableRowBtn").addEventListener("click", () => appendBlankDraftRows(1, "소모품비"));
+        document.getElementById("addRepairRowBtn").addEventListener("click", () => appendBlankDraftRows(1, "수선비"));
         document.getElementById("addExpRowBtnBottom").addEventListener("click", () => appendBlankDraftRows(1));
         document.getElementById("addExp5RowsBtnBottom").addEventListener("click", () => appendBlankDraftRows(5));
+        document.getElementById("addConsumableRowBtnBottom").addEventListener("click", () => appendBlankDraftRows(1, "소모품비"));
+        document.getElementById("addRepairRowBtnBottom").addEventListener("click", () => appendBlankDraftRows(1, "수선비"));
         document.getElementById("saveMonthExpensesBtn").addEventListener("click", saveMonthExpenses);
         document.getElementById("saveMonthExpensesBtnBottom").addEventListener("click", saveMonthExpenses);
 
@@ -4430,7 +4515,7 @@ create policy "Allow write cost_dashboard_state"
         }));
       }
 
-      function renderMonthlyCompareDetailRow(titleLabel, fab, coat, sup, matTotal, ohPerM2, mfgCost, prodMix) {
+      function renderMonthlyCompareDetailRow(titleLabel, fab, coat, sup, matTotal, ohPerM2, mfgCost, prodMix, productCosts) {
         const denom = Math.max(0.0001, matTotal);
         const fabPct = (fab / denom) * 100;
         const coatPct = (coat / denom) * 100;
@@ -4439,6 +4524,35 @@ create policy "Allow write cost_dashboard_state"
           ? `<div style="margin-top:8px; font-size:11.5px; color:var(--text-muted); display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
               <b>판매 품목 비중:</b>
               ${prodMix.map((pm) => `<span class="badge badge-info" style="font-size:11px;">${pm.id} ${fmt(pm.sharePct, 1)}% (${fmt(pm.qty)}㎡)</span>`).join("")}
+            </div>`
+          : "";
+        const prodTableHtml = (productCosts && productCosts.length)
+          ? `<div style="margin-top:10px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; overflow:hidden;">
+              <div style="padding:6px 10px; background:#f1f5f9; border-bottom:1px solid #cbd5e1; font-size:11.5px; font-weight:800; color:#334155;">
+                ${escapeHtml(titleLabel)} 품목별 원가 (6T ~ 20T)
+              </div>
+              <div class="table-wrap" style="border:none;">
+                <table style="font-size:11.5px;">
+                  <thead><tr><th>품목</th><th>원단비</th><th>코팅비</th><th>부자재</th><th>재료비 계</th><th>관리비</th><th>제조원가</th><th>운반비</th><th>최종원가</th><th>판매가</th><th>단위손익</th><th>판매량(㎡)</th></tr></thead>
+                  <tbody>
+                    ${productCosts.map((pc) => `
+                      <tr>
+                        <td style="font-weight:700;">${pc.id}</td>
+                        <td class="num">${fmt(pc.fabricCost, 1)}</td>
+                        <td class="num">${fmt(pc.coatingCost, 1)}</td>
+                        <td class="num">${fmt(pc.suppliesCost, 1)}</td>
+                        <td class="num" style="font-weight:700;">${fmt(pc.matCost, 1)}</td>
+                        <td class="num">${fmt(pc.ohPerM2, 1)}</td>
+                        <td class="num" style="font-weight:700; color:#0369a1;">${fmt(pc.mfgCost, 1)}</td>
+                        <td class="num" style="color:#b45309;">${fmt(pc.frPerM2, 1)}</td>
+                        <td class="num" style="font-weight:800;">${fmt(pc.finalCost, 1)}원</td>
+                        <td class="num" style="color:#047857; font-weight:700;">${pc.salesQty > 0 ? `${fmt(pc.sellPrice, 1)}원` : "-"}</td>
+                        <td class="num ${pc.unitProfit === null ? "text-muted" : pc.unitProfit >= 0 ? "text-pos" : "text-neg"}" style="font-weight:700;">${pc.unitProfit === null ? "-" : `${pc.unitProfit >= 0 ? "+" : ""}${fmt(pc.unitProfit, 1)}원`}</td>
+                        <td class="num text-muted">${pc.salesQty > 0 ? fmt(pc.salesQty) : "-"}</td>
+                      </tr>`).join("")}
+                  </tbody>
+                </table>
+              </div>
             </div>`
           : "";
         return `
@@ -4472,6 +4586,7 @@ create policy "Allow write cost_dashboard_state"
                 <div style="width:${supPct.toFixed(2)}%; background:#8b5cf6;" title="부자재비 ${fmt(sup, 1)}원 (${fmt(supPct, 1)}%)"></div>
               </div>
               ${mixHtml}
+              ${prodTableHtml}
             </td>
           </tr>`;
       }
@@ -4484,8 +4599,8 @@ create policy "Allow write cost_dashboard_state"
           const arrow = isOpen ? "▾" : "▸";
           return `
             <tr style="${isOpen ? "background:#eff6ff;" : ""}">
-              <td style="cursor:pointer; font-weight:700; color:#1d4ed8;" data-mc-toggle-ym="${r.ym}" title="클릭하여 원단비/코팅비/부자재비 상세 보기">${arrow} ${r.ym}</td>
-              <td class="num" style="cursor:pointer; text-decoration:underline dotted #3b82f6; font-weight:700; color:#1d4ed8;" data-mc-toggle-ym="${r.ym}" title="클릭하여 원단비/코팅비/부자재비 상세 보기">${fmt(r.mixMatCost, 1)}</td>
+              <td style="cursor:pointer; font-weight:700; color:#1d4ed8;" data-mc-toggle-ym="${r.ym}" title="클릭하여 원단비/코팅비/부자재비 및 품목별 원가 보기">${arrow} ${r.ym}</td>
+              <td class="num">${fmt(r.mixMatCost, 1)}</td>
               <td class="num">${fmt(r.ohPerM2, 1)}</td>
               <td class="num" style="font-weight:700; color:#0369a1;">${fmt(r.mfgCost, 1)}</td>
               <td class="num">${fmt(r.frPerM2, 1)}</td>
@@ -4497,18 +4612,18 @@ create policy "Allow write cost_dashboard_state"
               <td class="num">${fmt(Math.round(r.revenue / 10000))}만</td>
               <td class="num ${r.estProfit >= 0 ? "text-pos" : "text-neg"}">${r.estProfit >= 0 ? "+" : ""}${fmt(Math.round(r.estProfit / 10000))}만</td>
             </tr>
-            ${isOpen ? renderMonthlyCompareDetailRow(r.ym, r.mixFabricCost, r.mixCoatingCost, r.mixSuppliesCost, r.mixMatCost, r.ohPerM2, r.mfgCost, r.prodMix) : ""}`;
+            ${isOpen ? renderMonthlyCompareDetailRow(r.ym, r.mixFabricCost, r.mixCoatingCost, r.mixSuppliesCost, r.mixMatCost, r.ohPerM2, r.mfgCost, r.prodMix, r.productCosts) : ""}`;
         }).join("");
 
         const isAllOpen = expandedMonthlyCompareYm === "ALL";
         const allArrow = isAllOpen ? "▾" : "▸";
         tbl.innerHTML = `
-          <thead><tr><th>월 (클릭)</th><th>재료비 (클릭)</th><th>관리비/㎡</th><th>제조원가</th><th>운반비/㎡</th><th>최종원가</th><th>평균판매가</th><th>단위손익</th><th>이익률</th><th>판매량(㎡)</th><th>월 매출액</th><th>추정 손익</th></tr></thead>
+          <thead><tr><th>월 (클릭)</th><th>재료비</th><th>관리비/㎡</th><th>제조원가</th><th>운반비/㎡</th><th>최종원가</th><th>평균판매가</th><th>단위손익</th><th>이익률</th><th>판매량(㎡)</th><th>월 매출액</th><th>추정 손익</th></tr></thead>
           <tbody>${rowsHtml}</tbody>
           <tfoot>
             <tr style="${isAllOpen ? "background:#eff6ff;" : ""}">
-              <td style="cursor:pointer; color:#1d4ed8;" data-mc-toggle-ym="ALL" title="클릭하여 전체 평균 원단비/코팅비/부자재비 보기">${allArrow} 전체 평균/계</td>
-              <td class="num" style="cursor:pointer; text-decoration:underline dotted #3b82f6; color:#1d4ed8;" data-mc-toggle-ym="ALL" title="클릭하여 전체 평균 원단비/코팅비/부자재비 보기">${fmt(monthlyRows.avgMixMat, 1)}</td>
+              <td style="cursor:pointer; color:#1d4ed8;" data-mc-toggle-ym="ALL" title="클릭하여 전체 평균 원단비/코팅비/부자재비 및 품목별 원가 보기">${allArrow} 전체 평균/계</td>
+              <td class="num">${fmt(monthlyRows.avgMixMat, 1)}</td>
               <td class="num">${fmt(monthlyRows.avgOh, 1)}</td>
               <td class="num" style="font-weight:700; color:#0369a1;">${fmt(monthlyRows.avgMfgCost, 1)}</td>
               <td class="num">${fmt(monthlyRows.avgFr, 1)}</td>
@@ -4520,7 +4635,7 @@ create policy "Allow write cost_dashboard_state"
               <td class="num">${fmt(Math.round(monthlyRows.totRevenue / 10000))}만</td>
               <td class="num ${monthlyRows.totEstProfit >= 0 ? "text-pos" : "text-neg"}">${monthlyRows.totEstProfit >= 0 ? "+" : ""}${fmt(Math.round(monthlyRows.totEstProfit / 10000))}만원</td>
             </tr>
-            ${isAllOpen ? renderMonthlyCompareDetailRow("전체 월 가중평균", monthlyRows.avgMixFabric, monthlyRows.avgMixCoating, monthlyRows.avgMixSupplies, monthlyRows.avgMixMat, monthlyRows.avgOh, monthlyRows.avgMfgCost, null) : ""}
+            ${isAllOpen ? renderMonthlyCompareDetailRow("전체 월 가중평균", monthlyRows.avgMixFabric, monthlyRows.avgMixCoating, monthlyRows.avgMixSupplies, monthlyRows.avgMixMat, monthlyRows.avgOh, monthlyRows.avgMfgCost, null, monthlyRows.cumulativeProductCosts) : ""}
           </tfoot>`;
 
         tbl.querySelectorAll("[data-mc-toggle-ym]").forEach((cell) => cell.addEventListener("click", () => {
@@ -4528,6 +4643,56 @@ create policy "Allow write cost_dashboard_state"
           expandedMonthlyCompareYm = expandedMonthlyCompareYm === ym ? null : ym;
           renderMonthlyCompareTable(monthlyRows);
         }));
+      }
+
+      function renderMonthlyProductCostTable(monthlyRows) {
+        const tbl = document.getElementById("simMonthlyProductCostTable");
+        if (!tbl) return;
+        const rows = monthlyRows.rows || [];
+        const cumProds = monthlyRows.cumulativeProductCosts || [];
+        const prodIds = (cumProds.length ? cumProds : (rows[0] ? rows[0].productCosts : [])).map((p) => p.id);
+
+        const formatProdCell = (pc) => {
+          if (!pc) return '<td class="num">-</td>';
+          const tip = `${pc.id}: 원단 ${fmt(pc.fabricCost, 1)} + 코팅 ${fmt(pc.coatingCost, 1)} + 부자재 ${fmt(pc.suppliesCost, 1)} = 재료비 ${fmt(pc.matCost, 1)} / 제조 ${fmt(pc.mfgCost, 1)} / 최종 ${fmt(pc.finalCost, 1)}`;
+          if (monthlyProdCostMode === "mfg") {
+            return `<td class="num" style="font-weight:700; color:#0369a1;" title="${tip}">${fmt(pc.mfgCost, 1)}원</td>`;
+          }
+          if (monthlyProdCostMode === "profit") {
+            const profitHtml = pc.salesQty > 0
+              ? `<div style="font-size:10.5px; color:${pc.unitProfit >= 0 ? "#059669" : "#dc2626"}; font-weight:700;">판가 ${fmt(pc.sellPrice, 0)} (${pc.unitProfit >= 0 ? "+" : ""}${fmt(pc.unitProfit, 0)})</div>`
+              : `<div style="font-size:10.5px;" class="text-muted">미판매</div>`;
+            return `<td class="num" title="${tip}"><div style="font-weight:800;">${fmt(pc.finalCost, 1)}원</div>${profitHtml}</td>`;
+          }
+          return `<td class="num" style="font-weight:800;" title="${tip}">${fmt(pc.finalCost, 1)}원</td>`;
+        };
+
+        tbl.innerHTML = `
+          <thead>
+            <tr>
+              <th>월</th>
+              <th>관리비/㎡</th>
+              <th>운반비/㎡</th>
+              ${prodIds.map((id) => `<th>${id}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r) => `
+              <tr>
+                <td style="font-weight:700;">${r.ym}</td>
+                <td class="num text-muted">${fmt(r.ohPerM2, 1)}</td>
+                <td class="num" style="color:#b45309;">${fmt(r.frPerM2, 1)}</td>
+                ${prodIds.map((pid) => formatProdCell((r.productCosts || []).find((x) => x.id === pid))).join("")}
+              </tr>`).join("")}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>누적 가중평균</td>
+              <td class="num">${fmt(monthlyRows.avgOh, 1)}</td>
+              <td class="num" style="color:#b45309;">${fmt(monthlyRows.avgFr, 1)}</td>
+              ${prodIds.map((pid) => formatProdCell(cumProds.find((x) => x.id === pid))).join("")}
+            </tr>
+          </tfoot>`;
       }
 
       function renderSimulator(model) {
@@ -4571,6 +4736,7 @@ create policy "Allow write cost_dashboard_state"
         const monthlyRows = getMonthlyCostVsPriceRows(state, actualModel);
         CHARTS.renderMonthlyCostVsPrice("simMonthlyCompareChart", monthlyRows);
         renderMonthlyCompareTable(monthlyRows);
+        renderMonthlyProductCostTable(monthlyRows);
 
         renderMaterialAvgTable(actualModel, model);
         renderCostShock(model);
@@ -4863,7 +5029,7 @@ create policy "Allow write cost_dashboard_state"
         }).join("")}</tbody>`;
       }
 
-      /* ---------------- TAB 5: 월별관리비 입력 & 계정과목 집계 ---------------- */
+      /* ---------------- TAB 5: 월별관리비현황 ---------------- */
       function renderExpenses(model) {
         const { cumStats } = model;
         const months = Object.keys(state.monthlyLedgers).sort();
@@ -5069,6 +5235,13 @@ create policy "Allow write cost_dashboard_state"
             else monthTotalsIncl[ym] += amt;
           });
         });
+        const accKeys = Object.keys(matrixMap);
+        if (!accKeys.some((k) => k.includes("소모품비"))) {
+          matrixMap["소모품비"] = { account: "소모품비", excluded: false, byMonth: {}, total: 0 };
+        }
+        if (!accKeys.some((k) => k.includes("수선비"))) {
+          matrixMap["수선비"] = { account: "수선비", excluded: false, byMonth: {}, total: 0 };
+        }
         const matrixRows = Object.values(matrixMap).sort((a, b) => (a.excluded !== b.excluded ? (a.excluded ? 1 : -1) : b.total - a.total));
         const grandIncl = Object.values(monthTotalsIncl).reduce((s, v) => s + v, 0);
         const grandExcl = Object.values(monthTotalsExcl).reduce((s, v) => s + v, 0);
