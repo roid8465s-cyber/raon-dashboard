@@ -638,17 +638,83 @@
             <label class="block text-[11px] font-medium text-slate-600">통관수수료 (원)</label>
             <input id="hClearance" type="number" step="any" min="0" value="113608" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" />
           </div>
-          <div>
-            <label class="block text-[11px] font-medium text-slate-700 font-semibold">송금수수료 (원)</label>
-            <input id="hRemittanceFee" type="number" step="any" min="0" value="0" placeholder="0" class="mt-1 w-full rounded-lg border border-amber-300 bg-amber-50/30 px-2.5 py-1.5 text-right tabular-nums" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-medium text-slate-700 font-semibold">해외은행수수료 (원)</label>
-            <input id="hOverseasBankFee" type="number" step="any" min="0" value="0" placeholder="0" class="mt-1 w-full rounded-lg border border-amber-300 bg-amber-50/30 px-2.5 py-1.5 text-right tabular-nums" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-medium text-slate-700 font-semibold">전신료 (원)</label>
-            <input id="hCableFee" type="number" step="any" min="0" value="0" placeholder="0" class="mt-1 w-full rounded-lg border border-amber-300 bg-amber-50/30 px-2.5 py-1.5 text-right tabular-nums" />
+          <div class="col-span-2 sm:col-span-4 lg:col-span-6 rounded-xl border border-amber-200 bg-amber-50/40 p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div>
+                <span class="text-xs font-bold text-slate-800">은행 수수료 (1차·2차 결제별 · 원화/달러 선택)</span>
+                <span class="ml-2 text-[11px] text-slate-500">달러($) 입력 시 1차·2차 각각의 결제환율로 원화 환산됩니다.</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="copyFee1To2Btn" class="rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-100 transition">1차 → 2차 동일 복사</button>
+                <span id="bankFeeTotalBadge" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 tabular-nums">합계 0원</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div class="rounded-lg border border-amber-200 bg-white p-2.5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-1.5 mb-2">
+                  <span class="text-[11px] font-bold text-slate-800">1차 결제 수수료 <span class="font-normal text-slate-400">(1차 환율 적용)</span></span>
+                  <span id="hBankFee1Sub" class="text-[11px] font-bold text-amber-700 tabular-nums">0원</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-medium text-slate-600">송금수수료</label>
+                    <div class="mt-0.5 flex gap-1">
+                      <input id="hRem1" type="number" step="any" min="0" value="0" class="w-full min-w-0 rounded-md border border-slate-300 px-1.5 py-1 text-right text-xs tabular-nums" />
+                      <select id="hRem1Curr" class="rounded-md border border-slate-300 bg-slate-50 px-1 py-1 text-[11px] font-semibold"><option value="KRW">원</option><option value="USD">$</option></select>
+                    </div>
+                    <div id="hRem1Hint" class="mt-0.5 text-right text-[10px] text-amber-700 tabular-nums"></div>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-medium text-slate-600">해외은행수수료</label>
+                    <div class="mt-0.5 flex gap-1">
+                      <input id="hOv1" type="number" step="any" min="0" value="0" class="w-full min-w-0 rounded-md border border-slate-300 px-1.5 py-1 text-right text-xs tabular-nums" />
+                      <select id="hOv1Curr" class="rounded-md border border-slate-300 bg-slate-50 px-1 py-1 text-[11px] font-semibold"><option value="KRW">원</option><option value="USD">$</option></select>
+                    </div>
+                    <div id="hOv1Hint" class="mt-0.5 text-right text-[10px] text-amber-700 tabular-nums"></div>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-medium text-slate-600">전신료</label>
+                    <div class="mt-0.5 flex gap-1">
+                      <input id="hCab1" type="number" step="any" min="0" value="0" class="w-full min-w-0 rounded-md border border-slate-300 px-1.5 py-1 text-right text-xs tabular-nums" />
+                      <select id="hCab1Curr" class="rounded-md border border-slate-300 bg-slate-50 px-1 py-1 text-[11px] font-semibold"><option value="KRW">원</option><option value="USD">$</option></select>
+                    </div>
+                    <div id="hCab1Hint" class="mt-0.5 text-right text-[10px] text-amber-700 tabular-nums"></div>
+                  </div>
+                </div>
+              </div>
+              <div id="bankFee2Box" class="rounded-lg border border-amber-200 bg-white p-2.5 transition">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-1.5 mb-2">
+                  <span class="text-[11px] font-bold text-slate-800">2차 결제 수수료 <span class="font-normal text-slate-400">(2차 환율 적용)</span></span>
+                  <span id="hBankFee2Sub" class="text-[11px] font-bold text-amber-700 tabular-nums">0원</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-medium text-slate-600">송금수수료</label>
+                    <div class="mt-0.5 flex gap-1">
+                      <input id="hRem2" type="number" step="any" min="0" value="0" class="w-full min-w-0 rounded-md border border-slate-300 px-1.5 py-1 text-right text-xs tabular-nums" />
+                      <select id="hRem2Curr" class="rounded-md border border-slate-300 bg-slate-50 px-1 py-1 text-[11px] font-semibold"><option value="KRW">원</option><option value="USD">$</option></select>
+                    </div>
+                    <div id="hRem2Hint" class="mt-0.5 text-right text-[10px] text-amber-700 tabular-nums"></div>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-medium text-slate-600">해외은행수수료</label>
+                    <div class="mt-0.5 flex gap-1">
+                      <input id="hOv2" type="number" step="any" min="0" value="0" class="w-full min-w-0 rounded-md border border-slate-300 px-1.5 py-1 text-right text-xs tabular-nums" />
+                      <select id="hOv2Curr" class="rounded-md border border-slate-300 bg-slate-50 px-1 py-1 text-[11px] font-semibold"><option value="KRW">원</option><option value="USD">$</option></select>
+                    </div>
+                    <div id="hOv2Hint" class="mt-0.5 text-right text-[10px] text-amber-700 tabular-nums"></div>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-medium text-slate-600">전신료</label>
+                    <div class="mt-0.5 flex gap-1">
+                      <input id="hCab2" type="number" step="any" min="0" value="0" class="w-full min-w-0 rounded-md border border-slate-300 px-1.5 py-1 text-right text-xs tabular-nums" />
+                      <select id="hCab2Curr" class="rounded-md border border-slate-300 bg-slate-50 px-1 py-1 text-[11px] font-semibold"><option value="KRW">원</option><option value="USD">$</option></select>
+                    </div>
+                    <div id="hCab2Hint" class="mt-0.5 text-right text-[10px] text-amber-700 tabular-nums"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
           <div id="historyFormPreview" class="col-span-2 sm:col-span-4 lg:col-span-6 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums"></div>
           <div class="col-span-2 sm:col-span-4 lg:col-span-6 flex justify-end gap-2 pt-1">
@@ -2046,12 +2112,13 @@
     function savePaymentSplitMap(history = state.history) {
       const map = readPaymentSplitMap();
       history.forEach(h => {
-        if (h.payTerm || Number.isFinite(Number(h.payPct1)) || Number(h.remittanceFee) || Number(h.overseasBankFee) || Number(h.cableFee)) {
+        if (h.payTerm || Number.isFinite(Number(h.payPct1)) || Number(h.remittanceFee) || Number(h.overseasBankFee) || Number(h.cableFee) || h.feeDetail) {
           map[`${h.date}|${h.bl}`] = {
             payTerm: h.payTerm, payPct1: h.payPct1, payFx1: h.payFx1, payPct2: h.payPct2, payFx2: h.payFx2,
             remittanceFee: Number(h.remittanceFee) || 0,
             overseasBankFee: Number(h.overseasBankFee) || 0,
-            cableFee: Number(h.cableFee) || 0
+            cableFee: Number(h.cableFee) || 0,
+            feeDetail: h.feeDetail || null
           };
         }
       });
@@ -2083,6 +2150,12 @@
         const remF = Number(h.remittanceFee) || 0;
         const ovF = Number(h.overseasBankFee) || 0;
         const cabF = Number(h.cableFee) || 0;
+        const fd = h.feeDetail;
+        const p2HasFee = fd && fd.p2 && ((Number(fd.p2.rem) || 0) + (Number(fd.p2.ov) || 0) + (Number(fd.p2.cab) || 0) > 0);
+        const fmtPart = (val, curr) => curr === 'USD' ? `$${fmt(val, 2)}` : `${fmt(val)}원`;
+        const feeTooltip = fd
+          ? `1차: 송금 ${fmtPart(fd.p1?.rem || 0, fd.p1?.remCurr)}, 해외 ${fmtPart(fd.p1?.ov || 0, fd.p1?.ovCurr)}, 전신 ${fmtPart(fd.p1?.cab || 0, fd.p1?.cabCurr)} / 2차: 송금 ${fmtPart(fd.p2?.rem || 0, fd.p2?.remCurr)}, 해외 ${fmtPart(fd.p2?.ov || 0, fd.p2?.ovCurr)}, 전신 ${fmtPart(fd.p2?.cab || 0, fd.p2?.cabCurr)}`
+          : '';
         const feeParts = [
           remF ? `송금 ${fmt(remF)}` : '',
           ovF ? `해외 ${fmt(ovF)}` : '',
@@ -2098,7 +2171,7 @@
             <td class="px-3 py-2.5 text-right">$${Number(h.priceUsd).toFixed(4)}</td>
             <td class="px-3 py-2.5 text-right">${fmt(weightedPaymentFx(h), 2)}원${h.payTerm ? `<br><span class="text-[10px] text-slate-500">${h.payTerm}: ${fmt(h.payPct1,1)}%@${fmt(h.payFx1,1)} + ${fmt(h.payPct2,1)}%@${fmt(h.payFx2,1)}</span>` : ''}</td>
             <td class="px-3 py-2.5 text-right">${fmt(m.customsExtras)}원</td>
-            <td class="px-3 py-2.5 text-right ${m.bankFees > 0 ? 'text-amber-700 font-semibold' : 'text-slate-400'}">${fmt(m.bankFees)}원${feeParts ? `<br><span class="text-[10px] font-normal text-slate-500">${feeParts}</span>` : ''}</td>
+            <td class="px-3 py-2.5 text-right ${m.bankFees > 0 ? 'text-amber-700 font-semibold' : 'text-slate-400'}" title="${feeTooltip}">${fmt(m.bankFees)}원${p2HasFee ? ' <span class="text-[10px] text-amber-600">(1+2차)</span>' : ''}${feeParts ? `<br><span class="text-[10px] font-normal text-slate-500">${feeParts}</span>` : ''}</td>
             <td class="px-3 py-2.5 text-right text-indigo-700 font-semibold">${fmt(m.extrasUnit, 1)}원</td>
             <td class="px-3 py-2.5 text-right bg-blue-50/40 font-bold text-blue-800">${fmt(m.netUnit, 1)}원</td>
             <td class="px-3 py-2.5 text-center">
@@ -2121,9 +2194,6 @@
           const fieldId = ['hDate','hBl','hSupplier','hTerm','hKg','hDuty','hVat','hDo','hInland','hClearance'][i];
           document.getElementById(fieldId).value = rec[key];
         });
-        document.getElementById('hRemittanceFee').value = Number(rec.remittanceFee) || 0;
-        document.getElementById('hOverseasBankFee').value = Number(rec.overseasBankFee) || 0;
-        document.getElementById('hCableFee').value = Number(rec.cableFee) || 0;
         document.getElementById('hYarnTotalUsd').value = Number(rec.yarnTotalUsd ?? (rec.kg * rec.priceUsd)).toFixed(2);
         syncHistoryYarnPrice();
         document.getElementById('hPayTerm').value = rec.payTerm || 'T/T 100%';
@@ -2132,6 +2202,7 @@
         document.getElementById('hPayPct2').value = rec.payPct2 ?? 0;
         document.getElementById('hPayFx2').value = rec.payFx2 ?? rec.payFx;
         syncWeightedPaymentFx();
+        setFormBankFees(rec.feeDetail, rec);
         updateHistoryFormPreview();
         document.getElementById('historyFormTitle').textContent = '실거래 수정';
         document.getElementById('historySubmitLabel').textContent = '수정 내용 저장';
@@ -2185,29 +2256,114 @@
     document.getElementById('tabBtnHistory').addEventListener('click', () => switchTab('history'));
     document.getElementById('historySearch').addEventListener('input', renderHistorySheet);
 
+    const FEE_INPUT_IDS = ['hRem1', 'hOv1', 'hCab1', 'hRem2', 'hOv2', 'hCab2'];
+    const FEE_CURR_IDS = ['hRem1Curr', 'hOv1Curr', 'hCab1Curr', 'hRem2Curr', 'hOv2Curr', 'hCab2Curr'];
+
+    function computeFormBankFees() {
+      const fx1 = parseFloat(document.getElementById('hPayFx1')?.value) || parseFloat(document.getElementById('hPayFx')?.value) || state.globalFx || 1330;
+      const fx2 = parseFloat(document.getElementById('hPayFx2')?.value) || fx1;
+      const readSlot = (valId, currId, fx) => {
+        const val = parseFloat(document.getElementById(valId)?.value) || 0;
+        const curr = document.getElementById(currId)?.value === 'USD' ? 'USD' : 'KRW';
+        const krw = curr === 'USD' ? val * fx : val;
+        return { val, curr, krw };
+      };
+      const rem1 = readSlot('hRem1', 'hRem1Curr', fx1);
+      const ov1 = readSlot('hOv1', 'hOv1Curr', fx1);
+      const cab1 = readSlot('hCab1', 'hCab1Curr', fx1);
+      const rem2 = readSlot('hRem2', 'hRem2Curr', fx2);
+      const ov2 = readSlot('hOv2', 'hOv2Curr', fx2);
+      const cab2 = readSlot('hCab2', 'hCab2Curr', fx2);
+
+      const feeDetail = {
+        p1: { rem: rem1.val, remCurr: rem1.curr, ov: ov1.val, ovCurr: ov1.curr, cab: cab1.val, cabCurr: cab1.curr },
+        p2: { rem: rem2.val, remCurr: rem2.curr, ov: ov2.val, ovCurr: ov2.curr, cab: cab2.val, cabCurr: cab2.curr }
+      };
+      const p1TotalKrw = Math.round(rem1.krw + ov1.krw + cab1.krw);
+      const p2TotalKrw = Math.round(rem2.krw + ov2.krw + cab2.krw);
+      const remittanceFee = Math.round(rem1.krw + rem2.krw);
+      const overseasBankFee = Math.round(ov1.krw + ov2.krw);
+      const cableFee = Math.round(cab1.krw + cab2.krw);
+      return {
+        feeDetail,
+        slots: { rem1, ov1, cab1, rem2, ov2, cab2 },
+        p1TotalKrw,
+        p2TotalKrw,
+        remittanceFee,
+        overseasBankFee,
+        cableFee,
+        totalKrw: remittanceFee + overseasBankFee + cableFee
+      };
+    }
+
+    function setFormBankFees(feeDetail, fallbackTotals = null) {
+      const p1 = (feeDetail && feeDetail.p1) || {};
+      const p2 = (feeDetail && feeDetail.p2) || {};
+      const useFallback = !feeDetail && fallbackTotals;
+      document.getElementById('hRem1').value = useFallback ? (Number(fallbackTotals.remittanceFee) || 0) : (Number(p1.rem) || 0);
+      document.getElementById('hRem1Curr').value = (!useFallback && p1.remCurr === 'USD') ? 'USD' : 'KRW';
+      document.getElementById('hOv1').value = useFallback ? (Number(fallbackTotals.overseasBankFee) || 0) : (Number(p1.ov) || 0);
+      document.getElementById('hOv1Curr').value = (!useFallback && p1.ovCurr === 'USD') ? 'USD' : 'KRW';
+      document.getElementById('hCab1').value = useFallback ? (Number(fallbackTotals.cableFee) || 0) : (Number(p1.cab) || 0);
+      document.getElementById('hCab1Curr').value = (!useFallback && p1.cabCurr === 'USD') ? 'USD' : 'KRW';
+
+      document.getElementById('hRem2').value = Number(p2.rem) || 0;
+      document.getElementById('hRem2Curr').value = p2.remCurr === 'USD' ? 'USD' : 'KRW';
+      document.getElementById('hOv2').value = Number(p2.ov) || 0;
+      document.getElementById('hOv2Curr').value = p2.ovCurr === 'USD' ? 'USD' : 'KRW';
+      document.getElementById('hCab2').value = Number(p2.cab) || 0;
+      document.getElementById('hCab2Curr').value = p2.cabCurr === 'USD' ? 'USD' : 'KRW';
+    }
+
     function resetHistoryFeeInputs() {
-      ['hRemittanceFee', 'hOverseasBankFee', 'hCableFee'].forEach(id => {
+      FEE_INPUT_IDS.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = 0;
+      });
+      FEE_CURR_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = 'KRW';
       });
     }
 
     function updateHistoryFormPreview() {
-      const box = document.getElementById('historyFormPreview');
-      if (!box) return;
       const kg = parseFloat(document.getElementById('hKg')?.value) || 0;
       const usd = parseFloat(document.getElementById('hYarnTotalUsd')?.value) || 0;
       const fx = parseFloat(document.getElementById('hPayFx')?.value) || 0;
+      const pct2 = parseFloat(document.getElementById('hPayPct2')?.value) || 0;
       const duty = parseFloat(document.getElementById('hDuty')?.value) || 0;
       const doCost = parseFloat(document.getElementById('hDo')?.value) || 0;
       const inland = parseFloat(document.getElementById('hInland')?.value) || 0;
       const clearance = parseFloat(document.getElementById('hClearance')?.value) || 0;
-      const remFee = parseFloat(document.getElementById('hRemittanceFee')?.value) || 0;
-      const ovFee = parseFloat(document.getElementById('hOverseasBankFee')?.value) || 0;
-      const cabFee = parseFloat(document.getElementById('hCableFee')?.value) || 0;
+
+      const feeCalc = computeFormBankFees();
+      const hintMap = [
+        ['hRem1Hint', feeCalc.slots.rem1],
+        ['hOv1Hint', feeCalc.slots.ov1],
+        ['hCab1Hint', feeCalc.slots.cab1],
+        ['hRem2Hint', feeCalc.slots.rem2],
+        ['hOv2Hint', feeCalc.slots.ov2],
+        ['hCab2Hint', feeCalc.slots.cab2]
+      ];
+      hintMap.forEach(([hId, slot]) => {
+        const hEl = document.getElementById(hId);
+        if (hEl) hEl.textContent = (slot.curr === 'USD' && slot.val > 0) ? `≈ ${fmt(Math.round(slot.krw))}원` : '';
+      });
+
+      const sub1El = document.getElementById('hBankFee1Sub');
+      const sub2El = document.getElementById('hBankFee2Sub');
+      const badgeEl = document.getElementById('bankFeeTotalBadge');
+      const box2El = document.getElementById('bankFee2Box');
+      if (sub1El) sub1El.textContent = `${fmt(feeCalc.p1TotalKrw)}원`;
+      if (sub2El) sub2El.textContent = `${fmt(feeCalc.p2TotalKrw)}원`;
+      if (badgeEl) badgeEl.textContent = `합계 ${fmt(feeCalc.totalKrw)}원`;
+      if (box2El) box2El.classList.toggle('opacity-60', pct2 <= 0);
+
+      const box = document.getElementById('historyFormPreview');
+      if (!box) return;
       const yarnKrw = usd * fx;
       const customsExtras = duty + doCost + inland + clearance;
-      const bankFees = remFee + ovFee + cabFee;
+      const bankFees = feeCalc.totalKrw;
       const totalExtras = customsExtras + bankFees;
       const netTotal = yarnKrw + totalExtras;
       const netUnit = kg > 0 ? netTotal / kg : 0;
@@ -2227,6 +2383,17 @@
           <span class="rounded-lg bg-blue-600 px-2.5 py-1 font-bold text-white">예상 순입고단가 ${fmt(netUnit, 1)}원/kg</span>
         </div>`;
     }
+
+    document.getElementById('copyFee1To2Btn').addEventListener('click', () => {
+      document.getElementById('hRem2').value = document.getElementById('hRem1').value;
+      document.getElementById('hRem2Curr').value = document.getElementById('hRem1Curr').value;
+      document.getElementById('hOv2').value = document.getElementById('hOv1').value;
+      document.getElementById('hOv2Curr').value = document.getElementById('hOv1Curr').value;
+      document.getElementById('hCab2').value = document.getElementById('hCab1').value;
+      document.getElementById('hCab2Curr').value = document.getElementById('hCab1Curr').value;
+      updateHistoryFormPreview();
+      showToast('1차 수수료를 2차에 복사했습니다.');
+    });
 
     document.getElementById('cancelHistoryEditBtn').addEventListener('click', () => {
       state.editingHistoryId = null;
@@ -2260,9 +2427,13 @@
     }
     document.getElementById('hYarnTotalUsd').addEventListener('input', () => syncHistoryYarnPrice());
     document.getElementById('hKg').addEventListener('input', () => syncHistoryYarnPrice(true));
-    ['hDuty','hVat','hDo','hInland','hClearance','hRemittanceFee','hOverseasBankFee','hCableFee'].forEach(id => {
+    ['hDuty','hVat','hDo','hInland','hClearance',...FEE_INPUT_IDS].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('input', updateHistoryFormPreview);
+    });
+    FEE_CURR_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', updateHistoryFormPreview);
     });
 
     document.getElementById('fillFromQuoteBtn').addEventListener('click', () => {
@@ -2293,6 +2464,7 @@
     function readHistoryFormRecord(editingId = null) {
       const payPct1 = parseFloat(document.getElementById('hPayPct1').value) || 0;
       const payPct2 = parseFloat(document.getElementById('hPayPct2').value) || 0;
+      const feeCalc = computeFormBankFees();
       return {
         id: editingId || 'h_' + Date.now(),
         date: document.getElementById('hDate').value,
@@ -2313,9 +2485,10 @@
         doCost: parseFloat(document.getElementById('hDo').value) || 0,
         inland: parseFloat(document.getElementById('hInland').value) || 0,
         clearance: parseFloat(document.getElementById('hClearance').value) || 0,
-        remittanceFee: parseFloat(document.getElementById('hRemittanceFee').value) || 0,
-        overseasBankFee: parseFloat(document.getElementById('hOverseasBankFee').value) || 0,
-        cableFee: parseFloat(document.getElementById('hCableFee').value) || 0
+        remittanceFee: feeCalc.remittanceFee,
+        overseasBankFee: feeCalc.overseasBankFee,
+        cableFee: feeCalc.cableFee,
+        feeDetail: feeCalc.feeDetail
       };
     }
 
@@ -2597,22 +2770,47 @@
       const clearM = matchLineAmount(allLines, [/(?:통관\s*수수료|관세사\s*수수료|수입\s*통관료|취급\s*수수료)[^\d\n]{0,18}([\d,]{4,})/i]);
       if (clearM) found.clearance = Math.round(clearM.val);
 
-      // 9) 송금수수료 · 해외은행수수료 · 전신료
-      const estFx = found.payFx1 || state.globalFx || 1330;
-      const remFeeRes = sumKeywordAmounts(docs, [
-        /(?:송금\s*수수료|외화\s*송금\s*수수료|당발\s*송금\s*수수료|취급\s*수수료)[^\d\n]{0,20}(?:KRW|USD|US\$|\$)?\s*([\d,]+(?:\.\d+)?)\s*(원|KRW|USD|\$)?/i
-      ], estFx);
-      if (remFeeRes.hits > 0) found.remittanceFee = remFeeRes.total;
+      // 9) 송금수수료 · 해외은행수수료 · 전신료 (1차/2차 · 원화/달러 구분 보존)
+      const extractDocFee = (doc, patterns) => {
+        for (const line of doc.lines) {
+          for (const re of patterns) {
+            const m = line.match(re);
+            if (m) {
+              const val = parseNumToken(m[1]);
+              if (val === null || val <= 0) continue;
+              const isUsd = /USD|US\$|\$/i.test(m[2] || '') || (/USD|US\$|\$/i.test(line) && !/원|KRW/i.test(line) && val < 500);
+              return { val, curr: isUsd ? 'USD' : 'KRW' };
+            }
+          }
+        }
+        return null;
+      };
+      const remPats = [/(?:송금\s*수수료|외화\s*송금\s*수수료|당발\s*송금\s*수수료)[^\d\n]{0,20}(?:KRW|USD|US\$|\$)?\s*([\d,]+(?:\.\d+)?)\s*(원|KRW|USD|\$)?/i];
+      const ovPats  = [/(?:해외\s*은행\s*수수료|해외\s*수수료|중계\s*은행\s*수수료|중계\s*수수료|수취\s*은행\s*수수료|타발\s*수수료|OUR\s*수수료)[^\d\n]{0,20}(?:KRW|USD|US\$|\$)?\s*([\d,]+(?:\.\d+)?)\s*(원|KRW|USD|\$)?/i];
+      const cabPats = [/(?:전신료|전신환료|전신\s*수수료|SWIFT\s*수수료|케이블\s*차지)[^\d\n]{0,20}(?:KRW|USD|US\$|\$)?\s*([\d,]+(?:\.\d+)?)\s*(원|KRW|USD|\$)?/i];
 
-      const ovFeeRes = sumKeywordAmounts(docs, [
-        /(?:해외\s*은행\s*수수료|해외\s*수수료|중계\s*은행\s*수수료|중계\s*수수료|수취\s*은행\s*수수료|타발\s*수수료|OUR\s*수수료)[^\d\n]{0,20}(?:KRW|USD|US\$|\$)?\s*([\d,]+(?:\.\d+)?)\s*(원|KRW|USD|\$)?/i
-      ], estFx);
-      if (ovFeeRes.hits > 0) found.overseasBankFee = ovFeeRes.total;
+      const feeSlots = docs.map(doc => ({
+        rem: extractDocFee(doc, remPats),
+        ov: extractDocFee(doc, ovPats),
+        cab: extractDocFee(doc, cabPats)
+      })).filter(s => s.rem || s.ov || s.cab);
 
-      const cabFeeRes = sumKeywordAmounts(docs, [
-        /(?:전신료|전신환료|전신\s*수수료|SWIFT\s*수수료|케이블\s*차지)[^\d\n]{0,20}(?:KRW|USD|US\$|\$)?\s*([\d,]+(?:\.\d+)?)\s*(원|KRW|USD|\$)?/i
-      ], estFx);
-      if (cabFeeRes.hits > 0) found.cableFee = cabFeeRes.total;
+      if (feeSlots.length > 0) {
+        const s1 = feeSlots[0];
+        const s2 = feeSlots[1] || {};
+        found.feeDetail = {
+          p1: {
+            rem: s1.rem ? s1.rem.val : 0, remCurr: s1.rem ? s1.rem.curr : 'KRW',
+            ov:  s1.ov  ? s1.ov.val  : 0, ovCurr:  s1.ov  ? s1.ov.curr  : 'KRW',
+            cab: s1.cab ? s1.cab.val : 0, cabCurr: s1.cab ? s1.cab.curr : 'KRW'
+          },
+          p2: {
+            rem: s2.rem ? s2.rem.val : 0, remCurr: s2.rem ? s2.rem.curr : 'KRW',
+            ov:  s2.ov  ? s2.ov.val  : 0, ovCurr:  s2.ov  ? s2.ov.curr  : 'KRW',
+            cab: s2.cab ? s2.cab.val : 0, cabCurr: s2.cab ? s2.cab.curr : 'KRW'
+          }
+        };
+      }
 
       return { found, docs };
     }
@@ -2650,9 +2848,7 @@
           document.getElementById('hPayFx1').value = existingDup.payFx1 ?? existingDup.payFx;
           document.getElementById('hPayPct2').value = existingDup.payPct2 ?? 0;
           document.getElementById('hPayFx2').value = existingDup.payFx2 ?? existingDup.payFx;
-          document.getElementById('hRemittanceFee').value = Number(existingDup.remittanceFee) || 0;
-          document.getElementById('hOverseasBankFee').value = Number(existingDup.overseasBankFee) || 0;
-          document.getElementById('hCableFee').value = Number(existingDup.cableFee) || 0;
+          setFormBankFees(existingDup.feeDetail, existingDup);
         }
 
         // Apply extracted fields to form
@@ -2676,11 +2872,11 @@
         if (found.doCost !== undefined) document.getElementById('hDo').value = found.doCost;
         if (found.inland !== undefined) document.getElementById('hInland').value = found.inland;
         if (found.clearance !== undefined) document.getElementById('hClearance').value = found.clearance;
-        if (found.remittanceFee !== undefined) document.getElementById('hRemittanceFee').value = found.remittanceFee;
-        if (found.overseasBankFee !== undefined) document.getElementById('hOverseasBankFee').value = found.overseasBankFee;
-        if (found.cableFee !== undefined) document.getElementById('hCableFee').value = found.cableFee;
+        if (found.feeDetail) setFormBankFees(found.feeDetail);
         updateHistoryFormPreview();
 
+        const bankCalcNow = computeFormBankFees();
+        const hasBankFee = bankCalcNow.totalKrw > 0;
         const badges = [
           ['수리일자', found.date],
           ['B/L', found.bl],
@@ -2693,9 +2889,9 @@
           ['D/O', found.doCost !== undefined ? `${fmt(found.doCost)}원` : null],
           ['내륙', found.inland !== undefined ? `${fmt(found.inland)}원` : null],
           ['통관', found.clearance !== undefined ? `${fmt(found.clearance)}원` : null],
-          ['송금수수료', found.remittanceFee !== undefined ? `${fmt(found.remittanceFee)}원` : null],
-          ['해외은행수수료', found.overseasBankFee !== undefined ? `${fmt(found.overseasBankFee)}원` : null],
-          ['전신료', found.cableFee !== undefined ? `${fmt(found.cableFee)}원` : null]
+          ['송금수수료', hasBankFee ? `${fmt(bankCalcNow.remittanceFee)}원` : null],
+          ['해외은행수수료', hasBankFee ? `${fmt(bankCalcNow.overseasBankFee)}원` : null],
+          ['전신료', hasBankFee ? `${fmt(bankCalcNow.cableFee)}원` : null]
         ];
 
         const coreReady = Boolean(found.date && found.bl && found.kg > 0 && found.yarnTotalUsd > 0);
