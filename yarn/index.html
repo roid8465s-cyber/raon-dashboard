@@ -638,6 +638,65 @@
             <label class="block text-[11px] font-medium text-slate-600">통관수수료 (원)</label>
             <input id="hClearance" type="number" step="any" min="0" value="113608" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" />
           </div>
+          <div>
+            <label class="block text-[11px] font-medium text-rose-700 font-semibold">외환차손 (원) <span class="font-normal text-[10px] text-slate-400">(차손+ / 차익-)</span></label>
+            <input id="hFxLoss" type="number" step="any" value="0" placeholder="0" class="mt-1 w-full rounded-lg border border-rose-300 bg-rose-50/30 px-2.5 py-1.5 text-right tabular-nums" />
+          </div>
+
+          <!-- Collapsible 12-item D/O Detail Breakdown -->
+          <div id="doDetailCard" class="col-span-2 sm:col-span-4 lg:col-span-6 rounded-xl border border-indigo-200 bg-indigo-50/30 p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-slate-800">D/O 비용 세부 내역 (12개 항목 · USD/KRW · VAT 10%)</span>
+                <div class="flex flex-wrap gap-1">
+                  <button type="button" data-do-preset="incheon_40" class="rounded-md border border-indigo-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">인천 40FT</button>
+                  <button type="button" data-do-preset="incheon_20" class="rounded-md border border-indigo-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">인천 20FT</button>
+                  <button type="button" data-do-preset="busan_40" class="rounded-md border border-indigo-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">부산 40FT</button>
+                  <button type="button" data-do-preset="cif_40" class="rounded-md border border-indigo-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">CIF 40FT</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="doDetailTotalBadge" class="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-bold text-indigo-900 tabular-nums">직접입력</span>
+                <button type="button" id="toggleDoDetailBtn" class="rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-100 transition">세부 펼치기 ▾</button>
+              </div>
+            </div>
+            <div id="doDetailBody" class="hidden mt-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-100 bg-white px-3 py-2">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <label class="text-[11px] font-semibold text-slate-700">D/O 기준 환율 (원/USD):</label>
+                  <input id="hDoFx" type="number" step="any" min="0" value="1400" class="w-24 rounded-md border border-slate-300 px-2 py-1 text-right text-xs font-bold tabular-nums" />
+                  <button type="button" id="syncDoFxBtn" class="rounded-md border border-slate-300 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">결제환율 가져오기</button>
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer ml-1">
+                    <input id="hDoIncludeVat" type="checkbox" checked class="h-3.5 w-3.5 rounded text-indigo-600" />
+                    <span>과세 항목(Handling·DOC) VAT 10% 포함</span>
+                  </label>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="addDoItemBtn" class="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">+ 기타 항목 추가</button>
+                  <button type="button" id="applyDoTotalBtn" class="rounded-md bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-700">세부 합계 → D/O 반영</button>
+                </div>
+              </div>
+              <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                <table class="w-full min-w-[820px] text-left text-[11px] tabular-nums">
+                  <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                    <tr>
+                      <th class="px-2 py-2 text-center w-10">포함</th>
+                      <th class="px-2 py-2">항목 (Description)</th>
+                      <th class="px-2 py-2 text-right w-16">수량</th>
+                      <th class="px-2 py-2 text-center w-20">통화</th>
+                      <th class="px-2 py-2 text-right w-28">단가 (Rate)</th>
+                      <th class="px-2 py-2 text-center w-16">VAT 10%</th>
+                      <th class="px-2 py-2 text-right w-28">원화 환산 (원)</th>
+                      <th class="px-2 py-2 w-36">비고</th>
+                      <th class="px-2 py-2 text-center w-10">삭제</th>
+                    </tr>
+                  </thead>
+                  <tbody id="doDetailTableBody" class="divide-y divide-slate-100"></tbody>
+                  <tfoot id="doDetailTableFoot" class="bg-slate-50 border-t border-slate-200 font-bold text-slate-800"></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
           <div class="col-span-2 sm:col-span-4 lg:col-span-6 rounded-xl border border-amber-200 bg-amber-50/40 p-3">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <div>
@@ -746,6 +805,7 @@
                 <th class="px-3 py-3 font-semibold text-right">결제환율</th>
                 <th class="px-3 py-3 font-semibold text-right">관세+D/O+내륙+통관</th>
                 <th class="px-3 py-3 font-semibold text-right">은행수수료<br><span class="text-[10px] font-normal text-slate-400">송금·해외·전신</span></th>
+                <th class="px-3 py-3 font-semibold text-right">외환차손</th>
                 <th class="px-3 py-3 font-semibold text-right">부대비(원/kg)</th>
                 <th class="px-3 py-3 font-semibold text-right bg-blue-50/60 text-blue-900">순입고단가(원/kg)</th>
                 <th class="px-3 py-3 font-semibold text-center">수정/삭제</th>
@@ -1908,8 +1968,9 @@
       const actualUsd = actual.yarnTotalUsd ?? actual.kg * actual.priceUsd;
       const actualYarnKrw = weightedPaymentKrw(actual);
       const actualBankFees = (Number(actual.remittanceFee) || 0) + (Number(actual.overseasBankFee) || 0) + (Number(actual.cableFee) || 0);
-      const actualCash = actualYarnKrw + actual.duty + actual.vat + actual.doCost + actual.inland + actual.clearance + actualBankFees;
-      const actualSettlement = actual.duty + actual.vat + actual.doCost + actual.inland + actual.clearance + actualBankFees;
+      const actualFxLoss = Number(actual.fxLoss) || 0;
+      const actualCash = actualYarnKrw + actual.duty + actual.vat + actual.doCost + actual.inland + actual.clearance + actualBankFees + actualFxLoss;
+      const actualSettlement = actual.duty + actual.vat + actual.doCost + actual.inland + actual.clearance + actualBankFees + actualFxLoss;
       const candidates = quotes.slice(0, Math.min(2, quotes.length));
       const won = n => `${fmt(n)}원`;
       const unit = n => `${fmt(n / (actual.kg || totalKg), 1)}원/kg`;
@@ -1923,7 +1984,8 @@
         ['④ 내륙운송료',actual.inland,e=>e.inlandCost],
         ['⑤ 통관수수료',actual.clearance,e=>e.clearanceCost],
         ['⑥ 은행수수료 (송금·해외·전신)',actualBankFees,()=>0],
-        ['통관정산·수수료 합계 (①~⑥)',actualSettlement,e=>e.settlementCash,true],
+        ['⑦ 외환차손(익)',actualFxLoss,()=>0],
+        ['통관정산·수수료·환차손 합계 (①~⑦)',actualSettlement,e=>e.settlementCash,true],
         ['총 지출 합계 (원사대+정산서)',actualCash,e=>e.grandTotalCash,true],
         ['수입부가세 제외 순원가',actualCash-actual.vat,e=>e.netCostExclImportVat,true]
       ];
@@ -1959,6 +2021,7 @@
         remittanceFee: 0,
         overseasBankFee: 0,
         cableFee: 0,
+        fxLoss: 0,
         payTerm: 'T/T 100%', payPct1: 100, payFx1: 1344.5, payPct2: 0, payFx2: 1344.5
       }
     ];
@@ -2046,7 +2109,8 @@
             clearance: Number(row.clearance_krw),
             remittanceFee: Number(row.remittance_fee_krw ?? split.remittanceFee ?? 0),
             overseasBankFee: Number(row.overseas_bank_fee_krw ?? split.overseasBankFee ?? 0),
-            cableFee: Number(row.cable_fee_krw ?? split.cableFee ?? 0)
+            cableFee: Number(row.cable_fee_krw ?? split.cableFee ?? 0),
+            fxLoss: Number(row.fx_loss_krw ?? split.fxLoss ?? 0)
           });
           });
           saveHistory();
@@ -2083,12 +2147,13 @@
     function calcHistMetrics(h) {
       const yarnKrw = (h.yarnTotalUsd ?? h.kg * h.priceUsd) * weightedPaymentFx(h);
       const bankFees = (Number(h.remittanceFee) || 0) + (Number(h.overseasBankFee) || 0) + (Number(h.cableFee) || 0);
+      const fxLoss = Number(h.fxLoss) || 0;
       const customsExtras = (Number(h.duty) || 0) + (Number(h.doCost) || 0) + (Number(h.inland) || 0) + (Number(h.clearance) || 0);
-      const nonVatExtras = customsExtras + bankFees;
+      const nonVatExtras = customsExtras + bankFees + fxLoss;
       const netTotal = yarnKrw + nonVatExtras;
       const extrasUnit = h.kg > 0 ? nonVatExtras / h.kg : 0;
       const netUnit = h.kg > 0 ? netTotal / h.kg : 0;
-      return { yarnKrw, bankFees, customsExtras, nonVatExtras, netTotal, extrasUnit, netUnit };
+      return { yarnKrw, bankFees, fxLoss, customsExtras, nonVatExtras, netTotal, extrasUnit, netUnit };
     }
 
     function weightedPaymentFx(h) {
@@ -2112,13 +2177,15 @@
     function savePaymentSplitMap(history = state.history) {
       const map = readPaymentSplitMap();
       history.forEach(h => {
-        if (h.payTerm || Number.isFinite(Number(h.payPct1)) || Number(h.remittanceFee) || Number(h.overseasBankFee) || Number(h.cableFee) || h.feeDetail) {
+        if (h.payTerm || Number.isFinite(Number(h.payPct1)) || Number(h.remittanceFee) || Number(h.overseasBankFee) || Number(h.cableFee) || Number(h.fxLoss) || h.feeDetail || h.doDetail) {
           map[`${h.date}|${h.bl}`] = {
             payTerm: h.payTerm, payPct1: h.payPct1, payFx1: h.payFx1, payPct2: h.payPct2, payFx2: h.payFx2,
             remittanceFee: Number(h.remittanceFee) || 0,
             overseasBankFee: Number(h.overseasBankFee) || 0,
             cableFee: Number(h.cableFee) || 0,
-            feeDetail: h.feeDetail || null
+            fxLoss: Number(h.fxLoss) || 0,
+            feeDetail: h.feeDetail || null,
+            doDetail: h.doDetail || null
           };
         }
       });
@@ -2161,6 +2228,11 @@
           ovF ? `해외 ${fmt(ovF)}` : '',
           cabF ? `전신 ${fmt(cabF)}` : ''
         ].filter(Boolean).join(' · ');
+        const fxLoss = Number(h.fxLoss) || 0;
+        const dd = h.doDetail;
+        const doTip = dd && Array.isArray(dd.items)
+          ? `D/O 세부(환율 ${dd.doFx || ''}원): ` + dd.items.filter(x => x.include !== false).map(x => `${x.name} ${x.curr === 'USD' ? '$' + x.rate : fmt(x.rate) + '원'}`).join(', ')
+          : '';
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-3 py-2.5 text-slate-700">${h.date}</td>
@@ -2170,8 +2242,9 @@
             <td class="px-3 py-2.5 text-right">$${fmt(h.yarnTotalUsd ?? (h.kg * h.priceUsd), 2)}</td>
             <td class="px-3 py-2.5 text-right">$${Number(h.priceUsd).toFixed(4)}</td>
             <td class="px-3 py-2.5 text-right">${fmt(weightedPaymentFx(h), 2)}원${h.payTerm ? `<br><span class="text-[10px] text-slate-500">${h.payTerm}: ${fmt(h.payPct1,1)}%@${fmt(h.payFx1,1)} + ${fmt(h.payPct2,1)}%@${fmt(h.payFx2,1)}</span>` : ''}</td>
-            <td class="px-3 py-2.5 text-right">${fmt(m.customsExtras)}원</td>
+            <td class="px-3 py-2.5 text-right" title="${doTip}">${fmt(m.customsExtras)}원${dd ? `<br><span class="text-[10px] text-indigo-600">D/O ${dd.items?.filter(x => x.include !== false).length || 0}항목</span>` : ''}</td>
             <td class="px-3 py-2.5 text-right ${m.bankFees > 0 ? 'text-amber-700 font-semibold' : 'text-slate-400'}" title="${feeTooltip}">${fmt(m.bankFees)}원${p2HasFee ? ' <span class="text-[10px] text-amber-600">(1+2차)</span>' : ''}${feeParts ? `<br><span class="text-[10px] font-normal text-slate-500">${feeParts}</span>` : ''}</td>
+            <td class="px-3 py-2.5 text-right ${fxLoss > 0 ? 'text-rose-600 font-semibold' : fxLoss < 0 ? 'text-emerald-600 font-semibold' : 'text-slate-400'}">${fxLoss > 0 ? '+' : ''}${fmt(fxLoss)}원</td>
             <td class="px-3 py-2.5 text-right text-indigo-700 font-semibold">${fmt(m.extrasUnit, 1)}원</td>
             <td class="px-3 py-2.5 text-right bg-blue-50/40 font-bold text-blue-800">${fmt(m.netUnit, 1)}원</td>
             <td class="px-3 py-2.5 text-center">
@@ -2194,6 +2267,7 @@
           const fieldId = ['hDate','hBl','hSupplier','hTerm','hKg','hDuty','hVat','hDo','hInland','hClearance'][i];
           document.getElementById(fieldId).value = rec[key];
         });
+        document.getElementById('hFxLoss').value = Number(rec.fxLoss) || 0;
         document.getElementById('hYarnTotalUsd').value = Number(rec.yarnTotalUsd ?? (rec.kg * rec.priceUsd)).toFixed(2);
         syncHistoryYarnPrice();
         document.getElementById('hPayTerm').value = rec.payTerm || 'T/T 100%';
@@ -2203,6 +2277,7 @@
         document.getElementById('hPayFx2').value = rec.payFx2 ?? rec.payFx;
         syncWeightedPaymentFx();
         setFormBankFees(rec.feeDetail, rec);
+        setFormDoDetail(rec.doDetail || null, !!rec.doDetail);
         updateHistoryFormPreview();
         document.getElementById('historyFormTitle').textContent = '실거래 수정';
         document.getElementById('historySubmitLabel').textContent = '수정 내용 저장';
@@ -2255,6 +2330,256 @@
 
     document.getElementById('tabBtnHistory').addEventListener('click', () => switchTab('history'));
     document.getElementById('historySearch').addEventListener('input', renderHistorySheet);
+
+    const DEFAULT_DO_ITEMS_40 = [
+      { key: 'of',       name: 'Ocean Freight',               qty: 1, curr: 'USD', rate: 1200,   vat: false, include: true,  remark: 'per Container' },
+      { key: 'hc',       name: 'Handling Charge',             qty: 1, curr: 'USD', rate: 50,     vat: true,  include: true,  remark: 'Exclude VAT 10%' },
+      { key: 'thc',      name: 'Terminal Handling Charge',    qty: 1, curr: 'KRW', rate: 210000, vat: false, include: true,  remark: 'per Container' },
+      { key: 'cleaning', name: 'Container Cleaning Charge',   qty: 1, curr: 'KRW', rate: 50000,  vat: false, include: true,  remark: 'per Container' },
+      { key: 'sec',      name: 'Port Security Charge',        qty: 1, curr: 'KRW', rate: 172,    vat: false, include: true,  remark: 'per Container' },
+      { key: 'safety',   name: 'Port Safety Maintenance',     qty: 1, curr: 'KRW', rate: 518,    vat: false, include: true,  remark: 'per Container' },
+      { key: 'wharf',    name: 'Wharfage',                    qty: 1, curr: 'KRW', rate: 8400,   vat: false, include: true,  remark: 'per Container' },
+      { key: 'doc',      name: 'DOC fee',                     qty: 1, curr: 'KRW', rate: 40000,  vat: true,  include: true,  remark: 'Exclude VAT 10%' },
+      { key: 'baf',      name: 'B.A.F.',                      qty: 1, curr: 'USD', rate: 380,    vat: false, include: true,  remark: 'per Container' },
+      { key: 'caf',      name: 'C.A.F.',                      qty: 1, curr: 'USD', rate: 60,     vat: false, include: true,  remark: 'per Container' },
+      { key: 'crs',      name: 'C.R.S.',                      qty: 1, curr: 'USD', rate: 80,     vat: false, include: true,  remark: 'per Container' },
+      { key: 'lss',      name: 'LSS',                         qty: 1, curr: 'USD', rate: 400,    vat: false, include: false, remark: '수출자 협의 비용' }
+    ];
+
+    const DEFAULT_DO_PRESETS = {
+      incheon_40: DEFAULT_DO_ITEMS_40.map(x => ({ ...x })),
+      incheon_20: DEFAULT_DO_ITEMS_40.map(x => {
+        const rates20 = { of: 600, hc: 50, thc: 150000, cleaning: 35000, sec: 86, safety: 259, wharf: 4200, doc: 40000, baf: 190, caf: 30, crs: 40, lss: 200 };
+        return { ...x, rate: rates20[x.key] ?? x.rate };
+      }),
+      busan_40: DEFAULT_DO_ITEMS_40.map(x => {
+        const ratesBusan = { of: 600, wharf: 8858 };
+        return { ...x, rate: ratesBusan[x.key] ?? x.rate };
+      }),
+      cif_40: DEFAULT_DO_ITEMS_40.map(x => {
+        if (x.key === 'of' || x.key === 'lss') return { ...x, rate: 0, include: false };
+        return { ...x };
+      })
+    };
+
+    let doDetailState = {
+      active: false,
+      open: false,
+      doFx: 1400,
+      includeVat: true,
+      items: DEFAULT_DO_PRESETS.incheon_40.map(x => ({ ...x }))
+    };
+
+    function cloneDoDetail(src) {
+      return {
+        doFx: Number(src.doFx) || 1400,
+        includeVat: src.includeVat !== false,
+        items: (src.items || []).map(x => ({ ...x }))
+      };
+    }
+
+    function calcDoDetailTotals(dd = doDetailState) {
+      const fx = Number(dd.doFx) || 0;
+      const inclVat = dd.includeVat !== false;
+      let supplyKrw = 0, vatKrw = 0;
+      const rows = (dd.items || []).map((item, idx) => {
+        const qty = Number(item.qty) || 0;
+        const rate = Number(item.rate) || 0;
+        const baseKrw = qty * rate * (item.curr === 'USD' ? fx : 1);
+        const itemVatKrw = (item.vat && inclVat) ? baseKrw * 0.1 : 0;
+        const rowTotalKrw = baseKrw + itemVatKrw;
+        if (item.include !== false) {
+          supplyKrw += baseKrw;
+          vatKrw += itemVatKrw;
+        }
+        return { ...item, idx, baseKrw, itemVatKrw, rowTotalKrw };
+      });
+      return {
+        rows,
+        supplyKrw: Math.round(supplyKrw),
+        vatKrw: Math.round(vatKrw),
+        totalKrw: Math.round(supplyKrw + vatKrw)
+      };
+    }
+
+    function renderDoDetailPanel(syncToDoInput = false) {
+      const body = document.getElementById('doDetailBody');
+      const toggleBtn = document.getElementById('toggleDoDetailBtn');
+      const badge = document.getElementById('doDetailTotalBadge');
+      const fxInput = document.getElementById('hDoFx');
+      const vatChk = document.getElementById('hDoIncludeVat');
+      const tbody = document.getElementById('doDetailTableBody');
+      const tfoot = document.getElementById('doDetailTableFoot');
+      if (!tbody) return;
+
+      if (body) body.classList.toggle('hidden', !doDetailState.open);
+      if (toggleBtn) toggleBtn.textContent = doDetailState.open ? '세부 접기 ▴' : '세부 펼치기 ▾';
+      if (fxInput && document.activeElement !== fxInput) fxInput.value = doDetailState.doFx;
+      if (vatChk) vatChk.checked = doDetailState.includeVat !== false;
+
+      const calc = calcDoDetailTotals(doDetailState);
+      if (syncToDoInput) {
+        doDetailState.active = true;
+        const doEl = document.getElementById('hDo');
+        if (doEl) doEl.value = calc.totalKrw;
+      }
+      if (badge) {
+        badge.textContent = doDetailState.active
+          ? `세부 연동 ${fmt(calc.totalKrw)}원`
+          : `직접입력 (${fmt(calc.totalKrw)}원 참고)`;
+      }
+
+      tbody.innerHTML = calc.rows.map(r => `
+        <tr class="${r.include === false ? 'bg-slate-50/70 text-slate-400' : ''}">
+          <td class="px-2 py-1.5 text-center"><input type="checkbox" data-do-field="include" data-do-idx="${r.idx}" ${r.include !== false ? 'checked' : ''} class="h-3.5 w-3.5 rounded text-indigo-600" /></td>
+          <td class="px-2 py-1.5"><input type="text" data-do-field="name" data-do-idx="${r.idx}" value="${String(r.name || '').replace(/"/g, '&quot;')}" class="w-full rounded border border-slate-200 px-1.5 py-0.5 font-semibold text-slate-800" /></td>
+          <td class="px-2 py-1.5"><input type="number" step="any" min="0" data-do-field="qty" data-do-idx="${r.idx}" value="${r.qty}" class="w-full rounded border border-slate-200 px-1.5 py-0.5 text-right tabular-nums" /></td>
+          <td class="px-2 py-1.5">
+            <select data-do-field="curr" data-do-idx="${r.idx}" class="w-full rounded border border-slate-200 bg-slate-50 px-1 py-0.5 font-semibold">
+              <option value="USD" ${r.curr === 'USD' ? 'selected' : ''}>USD</option>
+              <option value="KRW" ${r.curr !== 'USD' ? 'selected' : ''}>KRW</option>
+            </select>
+          </td>
+          <td class="px-2 py-1.5"><input type="number" step="any" min="0" data-do-field="rate" data-do-idx="${r.idx}" value="${r.rate}" class="w-full rounded border border-slate-200 px-1.5 py-0.5 text-right tabular-nums" /></td>
+          <td class="px-2 py-1.5 text-center">
+            <label class="inline-flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" data-do-field="vat" data-do-idx="${r.idx}" ${r.vat ? 'checked' : ''} class="h-3.5 w-3.5 rounded text-indigo-600" />
+              <span class="text-[10px]">${r.vat && doDetailState.includeVat ? `+${fmt(Math.round(r.itemVatKrw))}` : '-'}</span>
+            </label>
+          </td>
+          <td class="px-2 py-1.5 text-right font-semibold ${r.include === false ? 'line-through text-slate-400' : 'text-slate-900'}">${fmt(Math.round(r.rowTotalKrw))}원</td>
+          <td class="px-2 py-1.5"><input type="text" data-do-field="remark" data-do-idx="${r.idx}" value="${String(r.remark || '').replace(/"/g, '&quot;')}" class="w-full rounded border border-slate-200 px-1.5 py-0.5 text-slate-500" /></td>
+          <td class="px-2 py-1.5 text-center"><button type="button" data-do-del="${r.idx}" class="rounded px-1.5 py-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" title="삭제">×</button></td>
+        </tr>
+      `).join('');
+
+      if (tfoot) {
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="6" class="px-3 py-2 text-right">공급가액 ${fmt(calc.supplyKrw)}원 + 과세 부가세(10%) ${fmt(calc.vatKrw)}원 =</td>
+            <td class="px-2 py-2 text-right text-indigo-700">${fmt(calc.totalKrw)}원</td>
+            <td colspan="2" class="px-2 py-2 text-[10px] font-normal text-slate-500">체크된 항목만 D/O 합계에 반영됩니다</td>
+          </tr>`;
+      }
+
+      tbody.querySelectorAll('[data-do-field]').forEach(el => {
+        const evt = (el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'input';
+        el.addEventListener(evt, () => {
+          const idx = Number(el.dataset.doIdx);
+          const field = el.dataset.doField;
+          const item = doDetailState.items[idx];
+          if (!item) return;
+          if (field === 'include' || field === 'vat') item[field] = el.checked;
+          else if (field === 'qty' || field === 'rate') item[field] = parseFloat(el.value) || 0;
+          else item[field] = el.value;
+          doDetailState.active = true;
+          const totalsNow = calcDoDetailTotals(doDetailState);
+          const doEl = document.getElementById('hDo');
+          if (doEl) doEl.value = totalsNow.totalKrw;
+          if (field === 'include' || field === 'vat' || field === 'curr') {
+            renderDoDetailPanel(true);
+          } else {
+            const tr = el.closest('tr');
+            if (tr) {
+              const rowCalc = totalsNow.rows[idx];
+              const tds = tr.querySelectorAll('td');
+              if (tds[6]) tds[6].textContent = `${fmt(Math.round(rowCalc.rowTotalKrw))}원`;
+              if (tds[5]) {
+                const span = tds[5].querySelector('span');
+                if (span) span.textContent = (rowCalc.vat && doDetailState.includeVat) ? `+${fmt(Math.round(rowCalc.itemVatKrw))}` : '-';
+              }
+            }
+            if (badge) badge.textContent = `세부 연동 ${fmt(totalsNow.totalKrw)}원`;
+            if (tfoot) {
+              tfoot.innerHTML = `
+                <tr>
+                  <td colspan="6" class="px-3 py-2 text-right">공급가액 ${fmt(totalsNow.supplyKrw)}원 + 과세 부가세(10%) ${fmt(totalsNow.vatKrw)}원 =</td>
+                  <td class="px-2 py-2 text-right text-indigo-700">${fmt(totalsNow.totalKrw)}원</td>
+                  <td colspan="2" class="px-2 py-2 text-[10px] font-normal text-slate-500">체크된 항목만 D/O 합계에 반영됩니다</td>
+                </tr>`;
+            }
+          }
+          updateHistoryFormPreview();
+        });
+      });
+
+      tbody.querySelectorAll('[data-do-del]').forEach(btn => btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.doDel);
+        if (doDetailState.items.length <= 1) return;
+        doDetailState.items.splice(idx, 1);
+        renderDoDetailPanel(true);
+        updateHistoryFormPreview();
+      }));
+
+      if (syncToDoInput) updateHistoryFormPreview();
+    }
+
+    function setFormDoDetail(dd, openPanel = false) {
+      if (dd && Array.isArray(dd.items) && dd.items.length) {
+        doDetailState = {
+          active: true,
+          open: openPanel,
+          doFx: Number(dd.doFx) || 1400,
+          includeVat: dd.includeVat !== false,
+          items: dd.items.map(x => ({ ...x }))
+        };
+        renderDoDetailPanel(false);
+      } else {
+        doDetailState = {
+          active: false,
+          open: openPanel,
+          doFx: parseFloat(document.getElementById('hPayFx')?.value) || 1400,
+          includeVat: true,
+          items: DEFAULT_DO_PRESETS.incheon_40.map(x => ({ ...x }))
+        };
+        renderDoDetailPanel(false);
+      }
+    }
+
+    document.getElementById('toggleDoDetailBtn').addEventListener('click', () => {
+      doDetailState.open = !doDetailState.open;
+      renderDoDetailPanel(false);
+    });
+    document.querySelectorAll('[data-do-preset]').forEach(btn => btn.addEventListener('click', () => {
+      const key = btn.dataset.doPreset;
+      const preset = DEFAULT_DO_PRESETS[key];
+      if (!preset) return;
+      doDetailState.items = preset.map(x => ({ ...x }));
+      doDetailState.open = true;
+      doDetailState.active = true;
+      renderDoDetailPanel(true);
+      showToast(`${btn.textContent} D/O 세부 항목을 불러왔습니다.`);
+    }));
+    document.getElementById('hDoFx').addEventListener('input', e => {
+      doDetailState.doFx = Math.max(0, parseFloat(e.target.value) || 0);
+      renderDoDetailPanel(true);
+    });
+    document.getElementById('syncDoFxBtn').addEventListener('click', () => {
+      const fx = parseFloat(document.getElementById('hPayFx')?.value) || state.globalFx || 1400;
+      doDetailState.doFx = Number(fx.toFixed(2));
+      renderDoDetailPanel(true);
+      showToast(`가중평균 결제환율(${fmt(doDetailState.doFx, 2)}원)을 D/O 환율에 적용했습니다.`);
+    });
+    document.getElementById('hDoIncludeVat').addEventListener('change', e => {
+      doDetailState.includeVat = e.target.checked;
+      renderDoDetailPanel(true);
+    });
+    document.getElementById('addDoItemBtn').addEventListener('click', () => {
+      doDetailState.items.push({ key: 'custom_' + Date.now(), name: '기타 비용', qty: 1, curr: 'KRW', rate: 0, vat: false, include: true, remark: '' });
+      doDetailState.open = true;
+      renderDoDetailPanel(true);
+    });
+    document.getElementById('applyDoTotalBtn').addEventListener('click', () => {
+      doDetailState.active = true;
+      renderDoDetailPanel(true);
+      showToast('D/O 세부 합계가 반영되었습니다.');
+    });
+    document.getElementById('hDo').addEventListener('input', () => {
+      doDetailState.active = false;
+      const badge = document.getElementById('doDetailTotalBadge');
+      if (badge) badge.textContent = '직접입력';
+      updateHistoryFormPreview();
+    });
 
     const FEE_INPUT_IDS = ['hRem1', 'hOv1', 'hCab1', 'hRem2', 'hOv2', 'hCab2'];
     const FEE_CURR_IDS = ['hRem1Curr', 'hOv1Curr', 'hCab1Curr', 'hRem2Curr', 'hOv2Curr', 'hCab2Curr'];
@@ -2335,6 +2660,7 @@
       const doCost = parseFloat(document.getElementById('hDo')?.value) || 0;
       const inland = parseFloat(document.getElementById('hInland')?.value) || 0;
       const clearance = parseFloat(document.getElementById('hClearance')?.value) || 0;
+      const fxLoss = parseFloat(document.getElementById('hFxLoss')?.value) || 0;
 
       const feeCalc = computeFormBankFees();
       const hintMap = [
@@ -2364,10 +2690,12 @@
       const yarnKrw = usd * fx;
       const customsExtras = duty + doCost + inland + clearance;
       const bankFees = feeCalc.totalKrw;
-      const totalExtras = customsExtras + bankFees;
+      const totalExtras = customsExtras + bankFees + fxLoss;
       const netTotal = yarnKrw + totalExtras;
       const netUnit = kg > 0 ? netTotal / kg : 0;
       const extrasUnit = kg > 0 ? totalExtras / kg : 0;
+      const fxLossLabel = fxLoss < 0 ? '외환차익' : '외환차손';
+      const fxLossCls = fxLoss > 0 ? 'text-rose-700' : fxLoss < 0 ? 'text-emerald-700' : 'text-slate-500';
       box.innerHTML = `
         <div class="flex flex-wrap items-center gap-3 text-slate-700">
           <span>원사대 <strong>${fmt(Math.round(yarnKrw))}원</strong></span>
@@ -2375,6 +2703,8 @@
           <span>통관·물류 <strong>${fmt(Math.round(customsExtras))}원</strong></span>
           <span class="text-slate-300">+</span>
           <span class="text-amber-700">은행수수료 <strong>${fmt(Math.round(bankFees))}원</strong></span>
+          <span class="text-slate-300">+</span>
+          <span class="${fxLossCls}">${fxLossLabel} <strong>${fxLoss > 0 ? '+' : ''}${fmt(Math.round(fxLoss))}원</strong></span>
           <span class="text-slate-300">=</span>
           <span class="text-slate-900 font-bold">순입고총액 ${fmt(Math.round(netTotal))}원</span>
         </div>
@@ -2399,6 +2729,8 @@
       state.editingHistoryId = null;
       document.getElementById('addHistoryForm').reset();
       resetHistoryFeeInputs();
+      document.getElementById('hFxLoss').value = 0;
+      setFormDoDetail(null, false);
       document.getElementById('historyFormTitle').textContent = '실제 거래 입력';
       document.getElementById('historySubmitLabel').textContent = '실거래 저장';
       document.getElementById('cancelHistoryEditBtn').classList.add('hidden');
@@ -2427,7 +2759,7 @@
     }
     document.getElementById('hYarnTotalUsd').addEventListener('input', () => syncHistoryYarnPrice());
     document.getElementById('hKg').addEventListener('input', () => syncHistoryYarnPrice(true));
-    ['hDuty','hVat','hDo','hInland','hClearance',...FEE_INPUT_IDS].forEach(id => {
+    ['hDuty','hVat','hInland','hClearance','hFxLoss',...FEE_INPUT_IDS].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('input', updateHistoryFormPreview);
     });
@@ -2456,7 +2788,9 @@
       document.getElementById('hDo').value = Math.round(est.doCost);
       document.getElementById('hInland').value = Math.round(est.inlandCost);
       document.getElementById('hClearance').value = Math.round(est.clearanceCost);
+      document.getElementById('hFxLoss').value = 0;
       resetHistoryFeeInputs();
+      setFormDoDetail(null, false);
       updateHistoryFormPreview();
       showToast('선택한 견적의 예상 정산값이 입력폼에 채워졌습니다.');
     });
@@ -2488,7 +2822,9 @@
         remittanceFee: feeCalc.remittanceFee,
         overseasBankFee: feeCalc.overseasBankFee,
         cableFee: feeCalc.cableFee,
-        feeDetail: feeCalc.feeDetail
+        fxLoss: parseFloat(document.getElementById('hFxLoss').value) || 0,
+        feeDetail: feeCalc.feeDetail,
+        doDetail: doDetailState.active ? cloneDoDetail(doDetailState) : null
       };
     }
 
@@ -2508,7 +2844,8 @@
         clearance_krw: rec.clearance,
         remittance_fee_krw: rec.remittanceFee,
         overseas_bank_fee_krw: rec.overseasBankFee,
-        cable_fee_krw: rec.cableFee
+        cable_fee_krw: rec.cableFee,
+        fx_loss_krw: rec.fxLoss
       };
 
       if (editingId) {
@@ -2539,8 +2876,8 @@
             await writeToCloud(cloudRow);
           } catch (colErr) {
             const msg = String(colErr?.message || '');
-            if (/remittance_fee_krw|overseas_bank_fee_krw|cable_fee_krw|column|schema/i.test(msg)) {
-              const { remittance_fee_krw, overseas_bank_fee_krw, cable_fee_krw, ...legacyRow } = cloudRow;
+            if (/remittance_fee_krw|overseas_bank_fee_krw|cable_fee_krw|fx_loss_krw|column|schema/i.test(msg)) {
+              const { remittance_fee_krw, overseas_bank_fee_krw, cable_fee_krw, fx_loss_krw, ...legacyRow } = cloudRow;
               await writeToCloud(legacyRow);
             } else {
               throw colErr;
@@ -2812,6 +3149,63 @@
         };
       }
 
+      // 10) 외환차손 / 외환차익
+      const fxLossM = allText.match(/(?:외환\s*차손|환차손)[^\d\-\n]{0,16}(-?[\d,]+)/i);
+      const fxGainM = allText.match(/(?:외환\s*차익|환차익)[^\d\n]{0,16}([\d,]+)/i);
+      if (fxLossM) {
+        const v = parseNumToken(fxLossM[1]);
+        if (v !== null) found.fxLoss = Math.round(v);
+      } else if (fxGainM) {
+        const v = parseNumToken(fxGainM[1]);
+        if (v !== null) found.fxLoss = -Math.round(v);
+      }
+
+      // 11) D/O 세부 12개 항목 인식
+      const doPatterns = [
+        ['of',       /Ocean\s*Freight|O\/F/i],
+        ['hc',       /Handling\s*Charge/i],
+        ['thc',      /Terminal\s*Handling|THC/i],
+        ['cleaning', /Container\s*Cleaning/i],
+        ['sec',      /Port\s*Security/i],
+        ['safety',   /Port\s*Safety/i],
+        ['wharf',    /Wharfage/i],
+        ['doc',      /DOC\s*fee/i],
+        ['baf',      /B\.?A\.?F\.?/i],
+        ['caf',      /C\.?A\.?F\.?/i],
+        ['crs',      /C\.?R\.?S\.?/i],
+        ['lss',      /\bL\.?S\.?S\.?\b/i]
+      ];
+      let doItemHits = 0;
+      const basePresetKey = /20FT|20'/i.test(allText) ? 'incheon_20' : /부산|BUSAN/i.test(allText) ? 'busan_40' : 'incheon_40';
+      const parsedDoItems = DEFAULT_DO_PRESETS[basePresetKey].map(x => ({ ...x }));
+      const doFxMatch = allText.match(/(?:기준\s*환율|D\/O\s*환율)[^\d\n]{0,16}([\d,]+(?:\.\d+)?)/i);
+      let parsedDoFx = found.payFx1 || state.globalFx || 1400;
+      if (doFxMatch) {
+        const fxV = parseNumToken(doFxMatch[1]);
+        if (fxV && fxV >= 900 && fxV <= 2000) parsedDoFx = fxV;
+      }
+      allLines.forEach(line => {
+        for (const [k, re] of doPatterns) {
+          if (!re.test(line)) continue;
+          const m = line.match(/(USD|KRW)?\s*([\d,]+(?:\.\d+)?)\s*(?:per|USD|KRW|원|\$|$)/i);
+          const nums = [...line.matchAll(/([\d,]+(?:\.\d+)?)/g)].map(x => parseNumToken(x[1])).filter(v => v !== null && v > 0);
+          const rateVal = nums.length >= 2 ? nums[nums.length - 1] : (nums[0] ?? null);
+          const item = parsedDoItems.find(x => x.key === k);
+          if (item && rateVal !== null) {
+            item.rate = rateVal;
+            item.include = true;
+            if (/USD|\$/i.test(line)) item.curr = 'USD';
+            else if (/KRW|원/i.test(line)) item.curr = 'KRW';
+            doItemHits += 1;
+          }
+          break;
+        }
+      });
+      if (doItemHits >= 2) {
+        found.doDetail = { doFx: parsedDoFx, includeVat: true, items: parsedDoItems };
+        found.doCost = calcDoDetailTotals(found.doDetail).totalKrw;
+      }
+
       return { found, docs };
     }
 
@@ -2848,7 +3242,9 @@
           document.getElementById('hPayFx1').value = existingDup.payFx1 ?? existingDup.payFx;
           document.getElementById('hPayPct2').value = existingDup.payPct2 ?? 0;
           document.getElementById('hPayFx2').value = existingDup.payFx2 ?? existingDup.payFx;
+          document.getElementById('hFxLoss').value = Number(existingDup.fxLoss) || 0;
           setFormBankFees(existingDup.feeDetail, existingDup);
+          setFormDoDetail(existingDup.doDetail || null, !!existingDup.doDetail);
         }
 
         // Apply extracted fields to form
@@ -2872,7 +3268,9 @@
         if (found.doCost !== undefined) document.getElementById('hDo').value = found.doCost;
         if (found.inland !== undefined) document.getElementById('hInland').value = found.inland;
         if (found.clearance !== undefined) document.getElementById('hClearance').value = found.clearance;
+        if (found.fxLoss !== undefined) document.getElementById('hFxLoss').value = found.fxLoss;
         if (found.feeDetail) setFormBankFees(found.feeDetail);
+        if (found.doDetail) setFormDoDetail(found.doDetail, true);
         updateHistoryFormPreview();
 
         const bankCalcNow = computeFormBankFees();
@@ -2891,7 +3289,8 @@
           ['통관', found.clearance !== undefined ? `${fmt(found.clearance)}원` : null],
           ['송금수수료', hasBankFee ? `${fmt(bankCalcNow.remittanceFee)}원` : null],
           ['해외은행수수료', hasBankFee ? `${fmt(bankCalcNow.overseasBankFee)}원` : null],
-          ['전신료', hasBankFee ? `${fmt(bankCalcNow.cableFee)}원` : null]
+          ['전신료', hasBankFee ? `${fmt(bankCalcNow.cableFee)}원` : null],
+          ['외환차손', found.fxLoss !== undefined ? `${found.fxLoss > 0 ? '+' : ''}${fmt(found.fxLoss)}원` : null]
         ];
 
         const coreReady = Boolean(found.date && found.bl && found.kg > 0 && found.yarnTotalUsd > 0);
@@ -2956,14 +3355,14 @@
     }
 
     document.getElementById('exportHistoryCsvBtn').addEventListener('click', () => {
-      const headers = ['수리일자', 'B/L번호', '업체명', '조건', '중량(kg)', '원사 결제총액(USD)', '원사단가($/kg)', '가중평균 결제환율', '원사대(원)', '관세(원)', '수입부가세(원)', 'D/O비용(원)', '내륙운송료(원)', '통관수수료(원)', '부대비(원/kg)', '순입고단가(원/kg)', '결제조건', '1차비율(%)', '1차환율', '2차비율(%)', '2차환율', '송금수수료(원)', '해외은행수수료(원)', '전신료(원)'];
+      const headers = ['수리일자', 'B/L번호', '업체명', '조건', '중량(kg)', '원사 결제총액(USD)', '원사단가($/kg)', '가중평균 결제환율', '원사대(원)', '관세(원)', '수입부가세(원)', 'D/O비용(원)', '내륙운송료(원)', '통관수수료(원)', '부대비(원/kg)', '순입고단가(원/kg)', '결제조건', '1차비율(%)', '1차환율', '2차비율(%)', '2차환율', '송금수수료(원)', '해외은행수수료(원)', '전신료(원)', '외환차손(원)'];
       const rows = state.history.map(h => {
         const m = calcHistMetrics(h);
         return [
           h.date, h.bl, h.supplier, h.term, h.kg, Number(h.yarnTotalUsd ?? h.kg * h.priceUsd).toFixed(2), Number(h.priceUsd).toFixed(6), Number(weightedPaymentFx(h)).toFixed(2),
           Math.round(m.yarnKrw), Math.round(h.duty), Math.round(h.vat), Math.round(h.doCost), Math.round(h.inland), Math.round(h.clearance),
           m.extrasUnit.toFixed(1), m.netUnit.toFixed(1), h.payTerm || '', h.payPct1 ?? '', h.payFx1 ?? '', h.payPct2 ?? '', h.payFx2 ?? '',
-          Math.round(h.remittanceFee || 0), Math.round(h.overseasBankFee || 0), Math.round(h.cableFee || 0)
+          Math.round(h.remittanceFee || 0), Math.round(h.overseasBankFee || 0), Math.round(h.cableFee || 0), Math.round(h.fxLoss || 0)
         ].join(',');
       });
       const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
@@ -3014,7 +3413,8 @@
             payFx2: cols.length >= 21 ? (parseFloat(cols[20]) || 0) : undefined,
             remittanceFee: cols.length >= 24 ? (parseFloat(cols[21]) || 0) : 0,
             overseasBankFee: cols.length >= 24 ? (parseFloat(cols[22]) || 0) : 0,
-            cableFee: cols.length >= 24 ? (parseFloat(cols[23]) || 0) : 0
+            cableFee: cols.length >= 24 ? (parseFloat(cols[23]) || 0) : 0,
+            fxLoss: cols.length >= 25 ? (parseFloat(cols[24]) || 0) : 0
           });
         }
         if (imported.length) {
@@ -3088,6 +3488,7 @@
       document.getElementById('kgPerCntrInput').value = state.kgPerCntr;
       document.getElementById('cntrCountSelect').value = String(state.cntrCount);
       document.getElementById('totalKgBadge').textContent = `${fmt(state.kgPerCntr * state.cntrCount)} kg`;
+      renderDoDetailPanel(false);
       updateHistoryFormPreview();
       renderCards();
       initSupabase(false);
