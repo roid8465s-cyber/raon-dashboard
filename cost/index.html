@@ -11,6 +11,7 @@
   <link rel="manifest" id="pwaManifestLink" href="#" />
   <title>지오그리드 원가 산출 대시보드 · ㈜라온이앤지</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -493,23 +494,18 @@
 
       <div class="header-actions">
         <span class="save-status" id="saveStatusBadge">자동 저장됨</span>
-        <div class="control-pill" title="엑셀 현행 수식과 누락된 부가원사·로스 보정 수식을 비교합니다">
-          <label>원단비</label>
-          <div class="segmented" id="fabricModeSwitch">
-            <button type="button" data-mode="excel" class="active">엑셀 현행</button>
-            <button type="button" data-mode="corrected">누락 보정</button>
+        <div class="control-pill" title="조회 및 자동 이월 기준 연도 (2027년 선택 시 2026년 완제품·원자재 기말재고 자동 이월)">
+          <label>회계연도</label>
+          <div class="segmented" id="activeYearSwitch">
+            <button type="button" data-year="2026" class="active">2026년</button>
+            <button type="button" data-year="2027">2027년</button>
+            <button type="button" data-year="2028">2028년</button>
           </div>
         </div>
 
-        <div class="control-pill">
-          <label>관리비</label>
-          <div class="segmented" id="overheadModeSwitch">
-            <button type="button" data-mode="y2026" class="active">2026 (512.9원)</button>
-            <button type="button" data-mode="y2025">2025 (430.0원)</button>
-            <button type="button" data-mode="monthly" id="monthlyOhModeBtn">월누적 (367.0원)</button>
-            <button type="button" data-mode="custom">직접</button>
-          </div>
-          <input type="number" class="input-box" id="topbarCustomOverhead" value="430" step="10" style="width:72px; display:none;" title="직접입력 ㎡당 관리비(원)" />
+        <div class="control-pill" title="선택 연도의 월별관리비현황(적금 제외) 누적 ÷ 매출장 생산량 기준">
+          <label id="topbarOhLabel">2026년 누적 관리비</label>
+          <strong class="num" id="monthlyOhModeBtn" style="font-size:12.5px; color:var(--emerald-dark); padding:2px 6px;">-</strong>
         </div>
 
         <button type="button" class="btn" id="openCloudModalBtn" title="Supabase 클라우드 DB 연동 설정">
@@ -522,7 +518,7 @@
         <button type="button" class="btn" id="importJsonBtn" title="백업 파일 불러오기">복원</button>
         <input type="file" id="importJsonFile" accept="application/json" style="display:none;" />
         <button type="button" class="btn" id="resetBtn">초기화</button>
-        <button type="button" class="btn btn-dark" id="exportCsvBtn">원가표 CSV</button>
+        <button type="button" class="btn btn-dark" id="exportCsvBtn" title="경영요약·월별원가·BOM·관리비·운반비·원자재재고 통합 엑셀(.xlsx) 다운로드">엑셀 다운로드 (.xlsx)</button>
       </div>
     </section>
 
@@ -534,7 +530,7 @@
       <button type="button" class="tab-btn" data-tab="capacity">4. 가동률·인원 시나리오</button>
       <button type="button" class="tab-btn" data-tab="expenses">5. 월별관리비현황</button>
       <button type="button" class="tab-btn" data-tab="freight">6. 월별 운반비 & 판매운반비</button>
-      <button type="button" class="tab-btn" data-tab="materials">7. 원자재 입고현황</button>
+      <button type="button" class="tab-btn" data-tab="materials">7. 원자재 입고 · 재고현황</button>
     </div>
 
     <!-- ================= TAB 1: 경영 요약 ================= -->
@@ -555,6 +551,7 @@
               <input type="checkbox" id="actualIncludeYarnChk" checked />
               <span>원사 수입(yarn) 합산</span>
             </label>
+            <button type="button" class="btn" id="goMatInvBtn">원자재 재고 입력 →</button>
             <button type="button" class="btn btn-emerald" id="goShockSimBtn">원가 인상 시뮬레이션 →</button>
           </div>
         </div>
@@ -608,8 +605,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">품목별 총이익 기여도 & 판매 비중 (1~9월)</div>
-              <div class="card-subtitle">6T 적자가 고평량(8T~20T) 흑자를 잠식하는 구조</div>
+              <div class="card-title" id="profitContribTitle">품목별 총이익 기여도 & 판매 비중</div>
+              <div class="card-subtitle">품목별 매출액 · 매출원가 · 총이익 기여 구조 (매출장 실시간 연동)</div>
             </div>
           </div>
           <div id="profitContribChart"></div>
@@ -629,8 +626,8 @@
       <div class="card">
           <div class="card-header">
           <div>
-            <div class="card-title">재고 · 생산 · 매출 · 손익 종합현황 (1~9월)</div>
-            <div class="card-subtitle">품목 자체 이익률과 전체 매출 대비 이익 기여율 병기 (기초재고·생산·판매·현재고 직접 수정 가능)</div>
+            <div class="card-title" id="pnlInventoryTitle">재고 · 생산 · 매출 · 손익 종합현황</div>
+            <div class="card-subtitle">품목별 기초재고·생산·판매·현재고(차기연도 자동 이월)와 매출장 실제 판매가·매출액을 기준으로 손익을 집계합니다.</div>
           </div>
         </div>
         <div class="table-wrap"><table id="pnlInventoryTable"></table></div>
@@ -651,7 +648,7 @@
           <div class="sim-group">
             <div class="sim-group-title">실적 평균 · 기준 단가 불러오기</div>
             <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">
-              <button type="button" class="btn btn-emerald" id="simLoadAvgPricesBtn" style="width:100%; justify-content:center;">1~11월 입고 평균단가 일괄 적용</button>
+              <button type="button" class="btn btn-emerald" id="simLoadAvgPricesBtn" style="width:100%; justify-content:center;">입고 평균단가 일괄 적용</button>
               <div style="display:flex; gap:6px;">
                 <button type="button" class="btn" id="simLoadMinPricesBtn" style="flex:1; justify-content:center; font-size:12px;">최저 입고단가</button>
                 <button type="button" class="btn" id="simLoadLastPricesBtn" style="flex:1; justify-content:center; font-size:12px;">최근 입고단가</button>
@@ -693,14 +690,6 @@
           <div class="sim-group">
             <div class="sim-group-title">품목별 목표 판매단가 (원/㎡)</div>
             <div id="sellingPriceInputs"></div>
-          </div>
-
-          <div class="sim-group" id="customOverheadBox" style="display:none;">
-            <div class="sim-group-title">사용자 지정 ㎡당 관리비</div>
-            <div class="input-row">
-              <label>㎡당 관리비 (원)</label>
-              <input type="number" class="input-box" id="customOverheadInput" value="430" step="10" />
-            </div>
           </div>
 
           <div class="sim-group">
@@ -1330,9 +1319,27 @@
       </div>
     </section>
 
-    <!-- ================= TAB 7: 원자재 입고현황 ================= -->
+    <!-- ================= TAB 7: 원자재 입고 · 재고현황 ================= -->
     <section class="tab-panel" id="tab-materials">
       <div class="kpi-grid" id="materialKpis"></div>
+
+      <!-- 연도별 원자재 기초·기말 재고 현황 (자동 이월) -->
+      <div class="card" id="materialInventoryCard">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="matInvCardTitle">원자재 기초 · 기말 재고 현황 (2026년 · 다음해 자동 이월)</div>
+            <div class="card-subtitle">기초·기말 재고 수량과 단가를 입력하면 <b>당기 실제 재료비 = 기초재고 + 당기입고(원사 수입 포함) − 기말재고</b>로 자동 반영되며, <b>차기연도(2027년+) 전환 시 전년도 기말재고가 기초재고로 자동 이월</b>됩니다.</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <button type="button" class="btn" id="fillMatInvPriceBtn" title="당기 평균 입고단가·기준단가로 비어있는 단가 채우기">평균단가 자동채움</button>
+            <button type="button" class="btn btn-emerald" id="addMatInvRowBtn">+ 재고 품목 추가</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="matInvSummaryKpis" style="margin-bottom:12px;"></div>
+        <div class="table-wrap">
+          <table class="excel-table" id="materialInventoryTable"></table>
+        </div>
+      </div>
 
       <!-- 신규 원자재 입고 등록 -->
       <div class="card">
@@ -1615,7 +1622,7 @@ create policy "Allow write cost_dashboard_state"
         { id: "20T", warpEnds: 24, warpMult: 64, excelYarnLossApplied: false, coatingMeasuredM3PerM2: 0.17556 / 536.36,  coatingOffsetWon: 250, coatingIsEstimated: true,  circumference: 1.20, wrapPrice: 815,  beginQty: 8900,  endQty: 3400,  prodQty: 20400,  salesQty: 25900,  revenue: 85388000 },
       ],
       scenarios: [
-        { key: "current",     name: "현재 실적 (1~9월)", desc: "가동률 58.4% · 8명",              maxCapM2: 2142000, targetProdM2: 1251400, expectedSalesM2: 1307300, headcount: 8, laborCost: 192922160, otherFixedCost: 448973850, excelProfit: 25582973.93 },
+        { key: "current",     name: "현재 기준 실적",    desc: "가동률 58.4% · 8명",              maxCapM2: 2142000, targetProdM2: 1251400, expectedSalesM2: 1307300, headcount: 8, laborCost: 192922160, otherFixedCost: 448973850, excelProfit: 25582973.93 },
         { key: "7units",      name: "7대 가동 (연간)",   desc: "가동률 77.0% · 8명",              maxCapM2: 2856000, targetProdM2: 2200000, expectedSalesM2: 2100000, headcount: 8, laborCost: 368400000, otherFixedCost: 598631800, excelProfit: 141857259.20 },
         { key: "8units100",   name: "8대 100% 가동",    desc: "326만㎡ · 재고 116만㎡ 누적",      maxCapM2: 3264000, targetProdM2: 3264000, expectedSalesM2: 2100000, headcount: 8, laborCost: 368400000, otherFixedCost: 598631800, excelProfit: 309191659.20 },
         { key: "8units",      name: "8대 가동 (연간)",   desc: "가동률 70.5% · 8명",              maxCapM2: 3264000, targetProdM2: 2300000, expectedSalesM2: 2100000, headcount: 8, laborCost: 368400000, otherFixedCost: 598631800, excelProfit: 177154359.20 },
@@ -1679,6 +1686,7 @@ create policy "Allow write cost_dashboard_state"
     const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
 
     let salesProdByMonth = {};
+    let salesProdByMonthProduct = {};
     let salesProdTotal = 0;
     let salesProdMonthsCount = 0;
     let salesProdLoaded = false;
@@ -1691,6 +1699,7 @@ create policy "Allow write cost_dashboard_state"
     let salesQtyMonthsCount = 0;
     let salesQtyLoaded = false;
     let salesQtyError = "";
+    let yarnImportRows = [];
 
     function mapSalesItemToProductId(itemCode, itemName) {
       const nMatch = String(itemName || "").match(/(20T|15T|10T|8T|6T)/i);
@@ -1810,10 +1819,12 @@ create policy "Allow write cost_dashboard_state"
     }
 
     function buildActualPeriodCostModel(state) {
-      const enteredMonths = Object.keys(state.monthlyLedgers || {}).sort();
+      const year = Number(state.activeYear) || 2026;
+      const yearPrefix = `${year}-`;
+      const enteredMonths = Object.keys(state.monthlyLedgers || {}).filter((ym) => ym.startsWith(yearPrefix)).sort();
       const periodLabel = enteredMonths.length
         ? `${enteredMonths[0]} ~ ${enteredMonths[enteredMonths.length - 1]} (${enteredMonths.length}개월)`
-        : "기준 데이터";
+        : `${year}년 입력 대기`;
       const matAvgs = getMaterialReceiptAverages(state);
 
       const avgState = deepClone(state);
@@ -2034,19 +2045,219 @@ create policy "Allow write cost_dashboard_state"
     let yarnImportLoaded = false;
     let yarnImportError = "";
 
-    function getActualInputCostSummary(state, periodKey = "ALL", includeYarn = true) {
+    const DEFAULT_MAT_INV_ITEMS = [
+      { key: "yarn_import",     category: "원사",    itemName: "해외 수입 원사 (yarn)",   unit: "kg" },
+      { key: "yarn_4000D",      category: "원사",    itemName: "PET 원사 4000D",          unit: "kg" },
+      { key: "yarn_5000D",      category: "원사",    itemName: "PET 원사 5000D",          unit: "kg" },
+      { key: "yarn_1000D",      category: "원사",    itemName: "PET 원사 1000D",          unit: "kg" },
+      { key: "yarn_PE",         category: "원사",    itemName: "PE 백사",                 unit: "kg" },
+      { key: "coat_pvc",        category: "코팅원료", itemName: "PVC (EL-103)",            unit: "kg" },
+      { key: "coat_caco3",      category: "코팅원료", itemName: "탄산칼슘 (CM-2)",         unit: "kg" },
+      { key: "coat_diluent",    category: "코팅원료", itemName: "희석제 (D80)",            unit: "kg" },
+      { key: "coat_stabilizer", category: "코팅원료", itemName: "안정제 (PBC-267)",        unit: "kg" },
+      { key: "coat_pigment",    category: "코팅원료", itemName: "색소 (BLACK 7019)",       unit: "kg" },
+      { key: "coat_plasticizer",category: "코팅원료", itemName: "가소제 (GL500)",          unit: "kg" },
+      { key: "sup_core",        category: "부자재",   itemName: "지관",                    unit: "EA" },
+      { key: "sup_pack",        category: "부자재",   itemName: "포장지 · 테이프류",        unit: "EA" },
+      { key: "other_mat",       category: "기타",     itemName: "기타 원자재",              unit: "EA" },
+    ];
+
+    function classifyReceiptToInvKey(itemName, category) {
+      const bomKey = classifyReceiptToBomKey(itemName);
+      if (bomKey) {
+        if (bomKey.startsWith("sup_wrap_") || bomKey === "sup_clearTape" || bomKey === "sup_colorTape") return "sup_pack";
+        return bomKey;
+      }
+      if (category === "부자재") return "sup_pack";
+      if (category === "원사") return "yarn_4000D";
+      if (category === "코팅원료") return "coat_pvc";
+      return "other_mat";
+    }
+
+    function getDefaultMatInvPrice(state, key) {
+      if (key === "yarn_import" || key === "yarn_4000D") return Number(state.yarnPrices?.["4000D"]) || 2200;
+      if (key === "yarn_5000D") return Number(state.yarnPrices?.["5000D"]) || 2200;
+      if (key === "yarn_1000D") return Number(state.yarnPrices?.["1000D"]) || 1900;
+      if (key === "yarn_PE") return Number(state.yarnPrices?.["PE"]) || 4850;
+      if (key === "coat_pvc") return Number(state.coatingPrices?.pvc) || 0;
+      if (key === "coat_caco3") return Number(state.coatingPrices?.caco3) || 0;
+      if (key === "coat_diluent") return Number(state.coatingPrices?.diluent) || 0;
+      if (key === "coat_stabilizer") return Number(state.coatingPrices?.stabilizer) || 0;
+      if (key === "coat_pigment") return Number(state.coatingPrices?.pigment) || 0;
+      if (key === "coat_plasticizer") return Number(state.coatingPrices?.plasticizer) || 0;
+      if (key === "sup_core") return Number(state.bom?.supplies?.corePrice) || 1620;
+      return 0;
+    }
+
+    function getYearMaterialInventory(state, year = 2026, includeYarn = true) {
+      const y = Math.max(2026, Number(year) || 2026);
+      const yStr = String(y);
+      const yearPrefix = `${yStr}-`;
+      const prevInv = y > 2026 ? getYearMaterialInventory(state, y - 1, includeYarn) : null;
+      const prevByKey = {};
+      if (prevInv) prevInv.rows.forEach((r) => { prevByKey[r.key] = r; });
+
+      // Sum receipts in year y
+      const recMap = {};
+      DEFAULT_MAT_INV_ITEMS.forEach((d) => { recMap[d.key] = { qty: 0, amt: 0 }; });
+      (state.materialReceipts || []).forEach((r) => {
+        if (!String(r.date || "").startsWith(yearPrefix)) return;
+        const k = classifyReceiptToInvKey(r.itemName, r.category);
+        if (!recMap[k]) recMap[k] = { qty: 0, amt: 0 };
+        const qty = Number(r.qty) || 0;
+        const rawPrice = Number(r.unitPrice) || 0;
+        const normQty = (k === "coat_caco3" && (r.unit === "톤" || rawPrice >= 10000)) ? qty * 1000 : qty;
+        recMap[k].qty += normQty;
+        recMap[k].amt += qty * rawPrice;
+      });
+      if (includeYarn) {
+        (yarnImportRows || []).forEach((yr) => {
+          if (!String(yr.ym || "").startsWith(yearPrefix)) return;
+          recMap.yarn_import.qty += Number(yr.weight_kg) || 0;
+          recMap.yarn_import.amt += Number(yr.landed) || 0;
+        });
+      }
+
+      const savedList = Array.isArray(state.materialInventoryByYear?.[yStr]) ? state.materialInventoryByYear[yStr] : [];
+      const savedByKey = {};
+      const customRows = [];
+      savedList.forEach((item) => {
+        if (item && item.key && DEFAULT_MAT_INV_ITEMS.some((d) => d.key === item.key)) {
+          savedByKey[item.key] = item;
+        } else if (item && item.itemName) {
+          customRows.push(item);
+        }
+      });
+      if (prevInv) {
+        prevInv.rows.filter((r) => r.isCustom).forEach((pr) => {
+          if (!customRows.some((c) => c.key === pr.key)) {
+            customRows.push({ ...pr, beginQty: pr.endQty, beginPrice: pr.endPrice, endQty: 0, endPrice: pr.endPrice, beginManual: false });
+          }
+        });
+      }
+
+      const buildRow = (base, isCustom = false) => {
+        const saved = isCustom ? base : savedByKey[base.key];
+        const prev = prevByKey[base.key];
+        const rec = recMap[base.key] || { qty: 0, amt: 0 };
+        const recAvgPrice = rec.qty > 0 ? rec.amt / rec.qty : getDefaultMatInvPrice(state, base.key);
+        const manualBegin = !!(saved && saved.beginManual);
+        const canAutoCarry = y > 2026 && prev && !manualBegin;
+        const beginQty = canAutoCarry ? (Number(prev.endQty) || 0) : (Number(saved?.beginQty) || 0);
+        const beginPrice = canAutoCarry
+          ? (Number(prev.endPrice) || Number(prev.recAvgPrice) || recAvgPrice)
+          : (Number(saved?.beginPrice) || 0);
+        const endQty = Number(saved?.endQty) || 0;
+        const endPrice = (saved && saved.endPrice !== undefined && saved.endPrice !== "") ? (Number(saved.endPrice) || 0) : (recAvgPrice || beginPrice);
+        const beginAmt = Math.round(beginQty * beginPrice);
+        const endAmt = Math.round(endQty * endPrice);
+        const receiptAmt = Math.round(rec.amt);
+        const consumedAmt = Math.max(0, beginAmt + receiptAmt - endAmt);
+        return {
+          key: base.key,
+          category: base.category || "기타",
+          itemName: base.itemName,
+          unit: base.unit || "kg",
+          isCustom,
+          isAutoCarryOver: canAutoCarry,
+          beginManual: manualBegin,
+          beginQty,
+          beginPrice,
+          beginAmt,
+          receiptQty: rec.qty,
+          receiptAmt,
+          recAvgPrice,
+          endQty,
+          endPrice,
+          endAmt,
+          consumedAmt,
+        };
+      };
+
+      const rows = [
+        ...DEFAULT_MAT_INV_ITEMS.map((d) => buildRow(d, false)),
+        ...customRows.map((c) => buildRow(c, true)),
+      ];
+      const totBeginAmt = rows.reduce((s, r) => s + r.beginAmt, 0);
+      const totReceiptAmt = rows.reduce((s, r) => s + r.receiptAmt, 0);
+      const totEndAmt = rows.reduce((s, r) => s + r.endAmt, 0);
+      const totConsumedAmt = Math.max(0, totBeginAmt + totReceiptAmt - totEndAmt);
+      const hasInventoryInput = rows.some((r) => r.beginQty > 0 || r.endQty > 0);
+      return { year: y, rows, totBeginAmt, totReceiptAmt, totEndAmt, totConsumedAmt, hasInventoryInput };
+    }
+
+    function getYearProductStats(state, year = 2026) {
+      const y = Math.max(2026, Number(year) || 2026);
+      const yStr = String(y);
+      const prefix = `${yStr}-`;
+      const prevStats = y > 2026 ? getYearProductStats(state, y - 1) : null;
+      const beginMap = (state.yearlyProductBeginQty && state.yearlyProductBeginQty[yStr]) || {};
+      const prodOvr = (state.yearlyProductProdOverride && state.yearlyProductProdOverride[yStr]) || {};
+      const salesOvr = (state.yearlyProductSalesOverride && state.yearlyProductSalesOverride[yStr]) || {};
+      const endOvr = (state.yearlyProductEndOverride && state.yearlyProductEndOverride[yStr]) || {};
+
+      const prodSums = {}, salesSums = {}, supplySums = {};
+      Object.keys(salesProdByMonthProduct || {}).forEach((ym) => {
+        if (!ym.startsWith(prefix)) return;
+        const m = salesProdByMonthProduct[ym] || {};
+        Object.keys(m).forEach((pid) => { prodSums[pid] = (prodSums[pid] || 0) + (Number(m[pid]) || 0); });
+      });
+      Object.keys(salesByMonthProduct || {}).forEach((ym) => {
+        if (!ym.startsWith(prefix)) return;
+        const m = salesByMonthProduct[ym] || {};
+        Object.keys(m).forEach((pid) => {
+          salesSums[pid] = (salesSums[pid] || 0) + (Number(m[pid]?.qty) || 0);
+          supplySums[pid] = (supplySums[pid] || 0) + (Number(m[pid]?.supply) || 0);
+        });
+      });
+
+      const out = {};
+      (state.bom?.products || []).forEach((p) => {
+        const hasBeginOverride = beginMap[p.id] !== undefined && beginMap[p.id] !== null;
+        const isAutoBegin = y > 2026 && !hasBeginOverride && !!prevStats;
+        const beginQty = hasBeginOverride
+          ? Math.max(0, Number(beginMap[p.id]) || 0)
+          : (prevStats ? prevStats[p.id].endQty : (y === 2026 ? (Number(p.beginQty) || 0) : 0));
+        const ledgerProd = prodSums[p.id] || 0;
+        const ledgerSales = salesSums[p.id] || 0;
+        const ledgerSupply = supplySums[p.id] || 0;
+        const prodQty = prodOvr[p.id] !== undefined ? Number(prodOvr[p.id]) || 0 : (salesProdLoaded ? ledgerProd : (y === 2026 ? (Number(p.prodQty) || 0) : 0));
+        const salesQty = salesOvr[p.id] !== undefined ? Number(salesOvr[p.id]) || 0 : (salesQtyLoaded ? ledgerSales : (y === 2026 ? (Number(p.salesQty) || 0) : 0));
+        const endQty = endOvr[p.id] !== undefined ? Math.max(0, Number(endOvr[p.id]) || 0) : Math.max(0, beginQty + prodQty - salesQty);
+        const actualSellPrice = (salesQtyLoaded && ledgerSales > 0) ? (ledgerSupply / ledgerSales) : (Number(state.sellingPrices?.[p.id]) || 0);
+        const actualRevenue = (salesQtyLoaded && salesOvr[p.id] === undefined) ? ledgerSupply : salesQty * actualSellPrice;
+        out[p.id] = {
+          beginQty,
+          isAutoBegin,
+          prodQty,
+          salesQty,
+          endQty,
+          ledgerProd,
+          ledgerSales,
+          ledgerSupply,
+          actualSellPrice,
+          actualRevenue,
+        };
+      });
+      return out;
+    }
+
+    function getActualInputCostSummary(state, periodKey = "ALL", includeYarn = true, year = Number(state.activeYear) || 2026) {
+      const yearPrefix = `${year}-`;
       const monthSet = new Set([
-        ...Object.keys(state.monthlyLedgers || {}),
-        ...Object.keys(state.freightLedgers || {}),
-        ...Object.keys(salesProdByMonth || {}),
-        ...Object.keys(salesQtyByMonth || {}),
+        ...Object.keys(state.monthlyLedgers || {}).filter((m) => m.startsWith(yearPrefix)),
+        ...Object.keys(state.freightLedgers || {}).filter((m) => m.startsWith(yearPrefix)),
+        ...Object.keys(salesProdByMonth || {}).filter((m) => m.startsWith(yearPrefix)),
+        ...Object.keys(salesQtyByMonth || {}).filter((m) => m.startsWith(yearPrefix)),
       ]);
       (state.materialReceipts || []).forEach((r) => {
         const ym = String(r.date || "").slice(0, 7);
-        if (/^\d{4}-\d{2}$/.test(ym)) monthSet.add(ym);
+        if (ym.startsWith(yearPrefix) && /^\d{4}-\d{2}$/.test(ym)) monthSet.add(ym);
       });
       if (includeYarn) {
-        Object.keys(yarnImportByMonth || {}).forEach((ym) => monthSet.add(ym));
+        Object.keys(yarnImportByMonth || {}).forEach((ym) => {
+          if (ym.startsWith(yearPrefix)) monthSet.add(ym);
+        });
       }
 
       const allMonths = [...monthSet].filter((m) => /^\d{4}-\d{2}$/.test(m)).sort();
@@ -2152,13 +2363,21 @@ create policy "Allow write cost_dashboard_state"
         if (r.freightAmt > 0) { frMonths += 1; frSalesM2 += r.salesM2; }
       });
 
-      const unitMat = matProdM2 > 0 ? totMat / matProdM2 : 0;
+      const matInv = getYearMaterialInventory(state, year, includeYarn);
+      const hasMatInvAdjustment = periodKey === "ALL" && matInv.hasInventoryInput;
+      const effectiveTotMat = hasMatInvAdjustment
+        ? Math.max(0, matInv.totBeginAmt + totMat - matInv.totEndAmt)
+        : totMat;
+      const effectiveTotInput = effectiveTotMat + totOverhead + totFreight;
+      const effectiveMatProdM2 = matProdM2 > 0 ? matProdM2 : totProdM2;
+      const unitMat = effectiveMatProdM2 > 0 ? effectiveTotMat / effectiveMatProdM2 : 0;
       const unitOh = ohProdM2 > 0 ? totOverhead / ohProdM2 : 0;
       const unitFreight = frSalesM2 > 0 ? totFreight / frSalesM2 : 0;
       const actualUnitCost = unitMat + unitOh + unitFreight;
-      const totProfit = totRevenue - totInput;
+      const totProfit = totRevenue - effectiveTotInput;
 
       return {
+        year,
         allMonths,
         allRows,
         rows,
@@ -2170,9 +2389,14 @@ create policy "Allow write cost_dashboard_state"
         totMatSupplies,
         totMatOther,
         totMat,
+        matBeginAmt: matInv.totBeginAmt,
+        matEndAmt: matInv.totEndAmt,
+        hasMatInvAdjustment,
+        effectiveTotMat,
         totOverhead,
         totFreight,
-        totInput,
+        totInput: effectiveTotInput,
+        rawTotInput: totInput,
         totProdM2,
         totSalesM2,
         totRevenue,
@@ -2190,9 +2414,10 @@ create policy "Allow write cost_dashboard_state"
       };
     }
 
-    function getCumulativeFreightStats(state) {
+    function getCumulativeFreightStats(state, year = Number(state.activeYear) || 2026) {
+      const yearPrefix = `${year}-`;
       const ledgers = state.freightLedgers || {};
-      const months = Object.keys(ledgers).sort();
+      const months = Object.keys(ledgers).filter((m) => m.startsWith(yearPrefix)).sort();
       let cumFreight = 0, cumSalesM2ForCost = 0, cumCount = 0, activeMonthsCount = 0;
       const rows = months.map((ym) => {
         const m = ledgers[ym] || {};
@@ -2232,8 +2457,9 @@ create policy "Allow write cost_dashboard_state"
       };
     }
 
-    function getCumulativeMonthlyStats(state) {
-      const months = Object.keys(state.monthlyLedgers).sort();
+    function getCumulativeMonthlyStats(state, year = Number(state.activeYear) || 2026) {
+      const yearPrefix = `${year}-`;
+      const months = Object.keys(state.monthlyLedgers || {}).filter((m) => m.startsWith(yearPrefix)).sort();
       let cumIncluded = 0, cumExcluded = 0, cumTotal = 0, cumProdM2 = 0;
       const rows = months.map((ym) => {
         const m = state.monthlyLedgers[ym];
@@ -2425,28 +2651,31 @@ create policy "Allow write cost_dashboard_state"
       });
       const coatingCostPerM3 = tankVolumeM3 > 0 ? batchCost / tankVolumeM3 : 0;
 
-      const cumStats = getCumulativeMonthlyStats(state);
-      const baseOverheadPerM2 =
-        state.overheadMode === "y2025" ? base.overheadBenchmarks.y2025.unitCost :
-        state.overheadMode === "y2026" ? base.overheadBenchmarks.y2026.unitCost :
-        state.overheadMode === "monthly" ? cumStats.cumUnitCost :
-        state.customOverheadPerM2;
+      const activeYear = Math.max(2026, Number(state.activeYear) || 2026);
+      const cumStats = getCumulativeMonthlyStats(state, activeYear);
+      const baseOverheadPerM2 = cumStats.cumUnitCost;
       const overheadPerM2 = baseOverheadPerM2 * sOh;
 
-      const freightStats = getCumulativeFreightStats(state);
+      const freightStats = getCumulativeFreightStats(state, activeYear);
       const baseFreightPerM2 = state.freightMode === "custom"
         ? Math.max(0, Number(state.customFreightPerM2) || 0)
         : freightStats.cumUnitCost;
       const freightPerM2 = baseFreightPerM2 * sFr;
 
-      let totalSalesQty = 0, totalProdQty = 0, totalBeginQty = 0, totalEndQty = 0, totalRevenue = 0, totalCogs = 0;
+      const yrProdStats = getYearProductStats(state, activeYear);
+      let totalSalesQty = 0, totalProdQty = 0, totalBeginQty = 0, totalEndQty = 0, totalRevenue = 0, totalActualRevenue = 0, totalCogs = 0;
 
       const productResults = bom.products.map((prod) => {
+        const ys = yrProdStats[prod.id] || {};
+        const beginQty = ys.beginQty ?? prod.beginQty;
+        const prodQty = ys.prodQty ?? prod.prodQty;
+        const salesQty = ys.salesQty ?? prod.salesQty;
+        const endQty = ys.endQty ?? prod.endQty;
+        const isAutoBegin = !!ys.isAutoBegin;
+
         const warpLen = (prod.warpEnds * prod.warpMult) / widthM;
         const warpCost = (yarnPricePerM["4000D"] || 0) * warpLen;
-        const baseFabricCost = state.fabricMode === "excel"
-          ? (prod.excelYarnLossApplied ? warpCost * yarnLossMult : warpCost) + extraYarnExcelTotal
-          : (warpCost + extraYarnTotal) * yarnLossMult;
+        const baseFabricCost = (prod.excelYarnLossApplied ? warpCost * yarnLossMult : warpCost) + extraYarnExcelTotal;
         const fabricCost = baseFabricCost * sYarn;
 
         const coatingCost = (prod.coatingMeasuredM3PerM2 * coatingCostPerM3 + prod.coatingOffsetWon) * coatingLossMult * sCoat;
@@ -2462,30 +2691,43 @@ create policy "Allow write cost_dashboard_state"
         const mfgUnitCost = fabricCost + coatingCost + suppliesCost + overheadPerM2;
         const finalUnitCost = mfgUnitCost + freightPerM2;
         const totalUnitCost = finalUnitCost;
+        const ledgerAvgSell = (salesQtyLoaded && ys.ledgerSales > 0) ? ys.actualSellPrice : (Number(state.sellingPrices[prod.id]) || 0);
         const sellingPrice = state.sellingPrices[prod.id] * sSell;
+        const overviewSellingPrice = (salesQtyLoaded && ys.ledgerSales > 0) ? (ledgerAvgSell * sSell) : sellingPrice;
+
         const unitProfit = sellingPrice - finalUnitCost;
         const unitMarginPct = sellingPrice > 0 ? (unitProfit / sellingPrice) * 100 : 0;
 
-        const simRevenue = sellingPrice * prod.salesQty;
-        const cogs = finalUnitCost * prod.salesQty;
+        const simRevenue = sellingPrice * salesQty;
+        const actualRevenue = (ys.actualRevenue !== undefined ? ys.actualRevenue : simRevenue) * sSell;
+        const ovUnitProfit = overviewSellingPrice - finalUnitCost;
+        const ovUnitMarginPct = overviewSellingPrice > 0 ? (ovUnitProfit / overviewSellingPrice) * 100 : 0;
+        const cogs = finalUnitCost * salesQty;
         const grossProfit = simRevenue - cogs;
+        const actualGrossProfit = actualRevenue - cogs;
         const productMarginPct = simRevenue > 0 ? (grossProfit / simRevenue) * 100 : 0;
+        const actualProductMarginPct = actualRevenue > 0 ? (actualGrossProfit / actualRevenue) * 100 : 0;
 
-        totalSalesQty += prod.salesQty; totalProdQty += prod.prodQty;
-        totalBeginQty += prod.beginQty; totalEndQty += prod.endQty;
-        totalRevenue += simRevenue; totalCogs += cogs;
+        totalSalesQty += salesQty; totalProdQty += prodQty;
+        totalBeginQty += beginQty; totalEndQty += endQty;
+        totalRevenue += simRevenue; totalActualRevenue += actualRevenue; totalCogs += cogs;
 
         return {
-          ...prod, warpLen, warpCost, fabricCost, coatingCost, suppliesCost, overheadPerM2,
+          ...prod, beginQty, prodQty, salesQty, endQty, isAutoBegin,
+          warpLen, warpCost, fabricCost, coatingCost, suppliesCost, overheadPerM2,
           mfgUnitCost, freightPerM2, finalUnitCost,
-          totalUnitCost, sellingPrice, unitProfit, unitMarginPct, simRevenue, cogs, grossProfit, productMarginPct,
+          totalUnitCost, sellingPrice, ledgerAvgSell, overviewSellingPrice,
+          unitProfit, unitMarginPct, ovUnitProfit, ovUnitMarginPct,
+          simRevenue, actualRevenue, cogs, grossProfit, actualGrossProfit, productMarginPct, actualProductMarginPct,
           bepPrice: finalUnitCost,
         };
       });
 
+      const totalActualGrossProfit = totalActualRevenue - totalCogs;
       productResults.forEach((p) => {
         p.salesSharePct = totalSalesQty > 0 ? (p.salesQty / totalSalesQty) * 100 : 0;
         p.revenueContribMarginPct = totalRevenue > 0 ? (p.grossProfit / totalRevenue) * 100 : 0;
+        p.actualContribMarginPct = totalActualRevenue > 0 ? (p.actualGrossProfit / totalActualRevenue) * 100 : 0;
       });
 
       const totalGrossProfit = totalRevenue - totalCogs;
@@ -2526,12 +2768,15 @@ create policy "Allow write cost_dashboard_state"
       });
 
       return {
+        activeYear,
         yarnPricePerM, yarnLossMult, extraYarnDetails, extraYarnTotal, extraYarnExcelTotal, extraYarnAppliedTotal, coatingMixDetails, batchCost, batchWeight,
         tankVolumeM3, coatingCostPerM3, overheadPerM2, freightPerM2, cumStats, freightStats, productResults,
         dipTank: bom.dipTank, coatingLineStats, coatingProductAverages,
         summary: {
-          totalBeginQty, totalEndQty, totalProdQty, totalSalesQty, totalRevenue, totalCogs, totalGrossProfit,
+          totalBeginQty, totalEndQty, totalProdQty, totalSalesQty, totalRevenue, totalActualRevenue, totalCogs, totalGrossProfit,
+          totalActualGrossProfit,
           totalMarginPct: totalRevenue > 0 ? (totalGrossProfit / totalRevenue) * 100 : 0,
+          totalActualMarginPct: totalActualRevenue > 0 ? (totalActualGrossProfit / totalActualRevenue) * 100 : 0,
         },
       };
     };
@@ -2786,10 +3031,14 @@ create policy "Allow write cost_dashboard_state"
         bom.coatingMaterials.forEach((m) => (coatingPrices[m.key] = m.priceKg));
         bom.products.forEach((p) => (sellingPrices[p.id] = p.revenue / p.salesQty));
 
+        const yearlyBegin = {};
+        bom.products.forEach((p) => (yearlyBegin[p.id] = p.beginQty));
+
         return {
           activeTab: "overview",
+          activeYear: 2026,
           fabricMode: "excel",
-          overheadMode: "y2026",
+          overheadMode: "monthly",
           customOverheadPerM2: 430,
           bom,
           yarnPrices,
@@ -2816,6 +3065,11 @@ create policy "Allow write cost_dashboard_state"
           freightFilter: { search: "" },
           materialReceipts: [],
           materialFilter: { month: "ALL", category: "ALL", search: "" },
+          yearlyProductBeginQty: { "2026": yearlyBegin },
+          yearlyProductProdOverride: {},
+          yearlyProductSalesOverride: {},
+          yearlyProductEndOverride: {},
+          materialInventoryByYear: {},
         };
       }
 
@@ -2830,10 +3084,18 @@ create policy "Allow write cost_dashboard_state"
           const merged = {
             ...def,
             ...saved,
+            activeYear: Math.max(2026, Number(saved.activeYear) || 2026),
+            fabricMode: "excel",
+            overheadMode: "monthly",
             bom: saved.bom ? { ...def.bom, ...saved.bom } : def.bom,
             monthlyLedgers: saved.monthlyLedgers || def.monthlyLedgers,
             freightLedgers: saved.freightLedgers || def.freightLedgers,
             freightFilter: saved.freightFilter || def.freightFilter,
+            yearlyProductBeginQty: saved.yearlyProductBeginQty || def.yearlyProductBeginQty,
+            yearlyProductProdOverride: saved.yearlyProductProdOverride || {},
+            yearlyProductSalesOverride: saved.yearlyProductSalesOverride || {},
+            yearlyProductEndOverride: saved.yearlyProductEndOverride || {},
+            materialInventoryByYear: saved.materialInventoryByYear || {},
           };
           ensureCoatingBomNormalized(merged.bom);
           return merged;
@@ -2960,10 +3222,11 @@ create policy "Allow write cost_dashboard_state"
 
       function buildSyncPayload() {
         return {
-          version: 3,
+          version: 4,
           updatedAt: new Date().toISOString(),
-          fabricMode: state.fabricMode,
-          overheadMode: state.overheadMode,
+          activeYear: Number(state.activeYear) || 2026,
+          fabricMode: "excel",
+          overheadMode: "monthly",
           customOverheadPerM2: state.customOverheadPerM2,
           yarnLossPct: state.yarnLossPct,
           coatingLossPct: state.coatingLossPct,
@@ -2978,6 +3241,11 @@ create policy "Allow write cost_dashboard_state"
           activeFreightMonth: state.activeFreightMonth || "2026-09",
           freightLedgers: state.freightLedgers || {},
           materialReceipts: state.materialReceipts || [],
+          yearlyProductBeginQty: state.yearlyProductBeginQty || {},
+          yearlyProductProdOverride: state.yearlyProductProdOverride || {},
+          yearlyProductSalesOverride: state.yearlyProductSalesOverride || {},
+          yearlyProductEndOverride: state.yearlyProductEndOverride || {},
+          materialInventoryByYear: state.materialInventoryByYear || {},
         };
       }
 
@@ -2990,17 +3258,19 @@ create policy "Allow write cost_dashboard_state"
         pendingNewFreightMonth = null;
         freightDraftMonth = null;
         freightDraftDirty = false;
+        const nextActiveYear = Math.max(2026, Number(data.activeYear) || Number(state.activeYear) || 2026);
         const nextActiveMonth = data.activeMonth || Object.keys(data.monthlyLedgers).sort()[0];
-        selectedExpYear = Number(String(nextActiveMonth || "2026-09").slice(0, 4)) || 2026;
+        selectedExpYear = nextActiveYear;
         const nextFreightLedgers = data.freightLedgers || {};
         const freightKeys = Object.keys(nextFreightLedgers).sort();
         const nextFreightMonth = data.activeFreightMonth || (freightKeys.length ? freightKeys[0] : "2026-09");
-        selectedFreightYear = Number(String(nextFreightMonth || "2026-09").slice(0, 4)) || 2026;
+        selectedFreightYear = nextActiveYear;
         state = {
           ...createInitialState(),
           ...state,
-          fabricMode: data.fabricMode || state.fabricMode,
-          overheadMode: data.overheadMode || state.overheadMode,
+          activeYear: nextActiveYear,
+          fabricMode: "excel",
+          overheadMode: "monthly",
           customOverheadPerM2: typeof data.customOverheadPerM2 === "number" ? data.customOverheadPerM2 : state.customOverheadPerM2,
           yarnLossPct: typeof data.yarnLossPct === "number" ? data.yarnLossPct : state.yarnLossPct,
           coatingLossPct: typeof data.coatingLossPct === "number" ? data.coatingLossPct : state.coatingLossPct,
@@ -3015,6 +3285,11 @@ create policy "Allow write cost_dashboard_state"
           activeFreightMonth: nextFreightMonth,
           freightLedgers: nextFreightLedgers,
           materialReceipts: Array.isArray(data.materialReceipts) ? data.materialReceipts : (state.materialReceipts || []),
+          yearlyProductBeginQty: data.yearlyProductBeginQty || state.yearlyProductBeginQty || {},
+          yearlyProductProdOverride: data.yearlyProductProdOverride || state.yearlyProductProdOverride || {},
+          yearlyProductSalesOverride: data.yearlyProductSalesOverride || state.yearlyProductSalesOverride || {},
+          yearlyProductEndOverride: data.yearlyProductEndOverride || state.yearlyProductEndOverride || {},
+          materialInventoryByYear: data.materialInventoryByYear || state.materialInventoryByYear || {},
         };
         ensureCoatingBomNormalized(state.bom);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -3173,7 +3448,7 @@ create policy "Allow write cost_dashboard_state"
           while (true) {
             const { data, error } = await sbClient
               .from("ledger_prod")
-              .select("date, item_code, good")
+              .select("date, item_code, item_name, good")
               .is("deleted_at", null)
               .range(from, from + step - 1);
             if (error) throw error;
@@ -3182,16 +3457,22 @@ create policy "Allow write cost_dashboard_state"
             if (data.length < step) break;
             from += step;
           }
-          const map = {};
+          const map = {}, byMp = {};
           let total = 0;
           allRows.forEach((p) => {
             const ym = String(p.date || "").slice(0, 7);
             if (!/^\d{4}-\d{2}$/.test(ym)) return;
             const g = Number(p.good) || 0;
             map[ym] = (map[ym] || 0) + g;
+            const pid = mapSalesItemToProductId(p.item_code, p.item_name);
+            if (pid) {
+              if (!byMp[ym]) byMp[ym] = {};
+              byMp[ym][pid] = (byMp[ym][pid] || 0) + g;
+            }
             total += g;
           });
           salesProdByMonth = map;
+          salesProdByMonthProduct = byMp;
           salesProdTotal = total;
           salesProdMonthsCount = Object.keys(map).length;
           salesProdLoaded = true;
@@ -3267,7 +3548,7 @@ create policy "Allow write cost_dashboard_state"
           while (true) {
             const { data, error } = await sbClient
               .from("yarn_transactions")
-              .select("trade_date, weight_kg, price_usd, pay_fx, duty_krw, do_krw, inland_krw, clearance_krw")
+              .select("trade_date, bl_no, supplier, incoterm, weight_kg, price_usd, pay_fx, duty_krw, do_krw, inland_krw, clearance_krw, remittance_fee_krw, overseas_bank_fee_krw, cable_fee_krw, fx_loss_krw")
               .range(from, from + step - 1);
             if (error) throw error;
             if (!data || !data.length) break;
@@ -3276,6 +3557,7 @@ create policy "Allow write cost_dashboard_state"
             from += step;
           }
           const map = {};
+          const rowList = [];
           let totKrw = 0, totKg = 0;
           allRows.forEach((y) => {
             const ym = String(y.trade_date || "").slice(0, 7);
@@ -3283,15 +3565,19 @@ create policy "Allow write cost_dashboard_state"
             const kg = Number(y.weight_kg) || 0;
             const landed = kg * (Number(y.price_usd) || 0) * (Number(y.pay_fx) || 0)
               + (Number(y.duty_krw) || 0) + (Number(y.do_krw) || 0)
-              + (Number(y.inland_krw) || 0) + (Number(y.clearance_krw) || 0);
+              + (Number(y.inland_krw) || 0) + (Number(y.clearance_krw) || 0)
+              + (Number(y.remittance_fee_krw) || 0) + (Number(y.overseas_bank_fee_krw) || 0)
+              + (Number(y.cable_fee_krw) || 0) + (Number(y.fx_loss_krw) || 0);
             if (!map[ym]) map[ym] = { amount: 0, weightKg: 0, count: 0 };
             map[ym].amount += landed;
             map[ym].weightKg += kg;
             map[ym].count += 1;
+            rowList.push({ ...y, ym, weight_kg: kg, landed });
             totKrw += landed;
             totKg += kg;
           });
           yarnImportByMonth = map;
+          yarnImportRows = rowList;
           yarnImportTotalKrw = totKrw;
           yarnImportTotalKg = totKg;
           yarnImportCount = allRows.length;
@@ -3359,18 +3645,28 @@ create policy "Allow write cost_dashboard_state"
           });
         });
 
-        document.querySelectorAll("#fabricModeSwitch button").forEach((btn) => {
-          btn.addEventListener("click", () => { state.fabricMode = btn.dataset.mode; persistState(); renderAll(); });
-        });
-
-        document.querySelectorAll("#overheadModeSwitch button").forEach((btn) => {
-          btn.addEventListener("click", () => { state.overheadMode = btn.dataset.mode; persistState(); renderAll(); });
-        });
-
-        document.getElementById("topbarCustomOverhead").addEventListener("input", (e) => {
-          state.customOverheadPerM2 = Math.max(0, Number(e.target.value) || 0);
-          document.getElementById("customOverheadInput").value = state.customOverheadPerM2;
-          persistState(); renderAll();
+        document.querySelectorAll("#activeYearSwitch button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const yr = Number(btn.dataset.year) || 2026;
+            if (state.activeYear === yr) return;
+            state.activeYear = yr;
+            selectedExpYear = yr;
+            selectedFreightYear = yr;
+            actualPeriodFilter = "ALL";
+            const yPrefix = `${yr}-`;
+            const expMonths = Object.keys(state.monthlyLedgers || {}).filter((m) => m.startsWith(yPrefix)).sort();
+            state.activeMonth = expMonths.length ? expMonths[expMonths.length - 1] : `${yr}-01`;
+            const frMonths = Object.keys(state.freightLedgers || {}).filter((m) => m.startsWith(yPrefix)).sort();
+            state.activeFreightMonth = frMonths.length ? frMonths[frMonths.length - 1] : `${yr}-01`;
+            monthDraftMonth = null;
+            monthDraftDirty = false;
+            pendingNewMonth = null;
+            freightDraftMonth = null;
+            freightDraftDirty = false;
+            pendingNewFreightMonth = null;
+            persistState(`${yr}년 조회 전환 (기초재고 자동 이월)`);
+            renderAll();
+          });
         });
 
         document.getElementById("resetBtn").addEventListener("click", () => {
@@ -3501,17 +3797,14 @@ create policy "Allow write cost_dashboard_state"
       }
 
       function syncTopControls(model) {
-        const cumUnitCost = model && model.cumStats ? model.cumStats.cumUnitCost : undefined;
+        const cumUnitCost = model && model.cumStats ? model.cumStats.cumUnitCost : 0;
         const freightAvgCost = model && model.freightStats ? model.freightStats.cumUnitCost : 0;
-        document.querySelectorAll("#fabricModeSwitch button").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.fabricMode));
-        document.querySelectorAll("#overheadModeSwitch button").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.overheadMode));
-        const isCustom = state.overheadMode === "custom";
-        document.getElementById("customOverheadBox").style.display = isCustom ? "block" : "none";
-        document.getElementById("topbarCustomOverhead").style.display = isCustom ? "inline-block" : "none";
-        document.getElementById("topbarCustomOverhead").value = state.customOverheadPerM2;
-        document.getElementById("customOverheadInput").value = state.customOverheadPerM2;
+        const activeYear = Number(state.activeYear) || 2026;
+        document.querySelectorAll("#activeYearSwitch button").forEach((b) => b.classList.toggle("active", Number(b.dataset.year) === activeYear));
+        const topOhLbl = document.getElementById("topbarOhLabel");
+        if (topOhLbl) topOhLbl.textContent = `${activeYear}년 누적 관리비`;
         const monthlyBtn = document.getElementById("monthlyOhModeBtn");
-        if (monthlyBtn && typeof cumUnitCost === "number") monthlyBtn.textContent = `월누적 (${fmt(cumUnitCost, 1)}원)`;
+        if (monthlyBtn) monthlyBtn.textContent = cumUnitCost > 0 ? `${fmt(cumUnitCost, 1)}원/㎡` : "입력대기 (0원)";
 
         const fMode = state.freightMode || "monthly";
         document.querySelectorAll("#freightModeSwitch button").forEach((b) => b.classList.toggle("active", b.dataset.fmode === fMode));
@@ -3559,7 +3852,7 @@ create policy "Allow write cost_dashboard_state"
           ? "최근 입고단가 시뮬레이터 적용됨"
           : mode === "min"
             ? "입고 최저단가 시뮬레이터 적용됨"
-            : "1~11월 입고 평균단가 시뮬레이터 적용됨";
+            : `${state.activeYear || 2026}년 입고 평균단가 시뮬레이터 적용됨`;
         persistState(msg);
         renderAll();
       }
@@ -3626,12 +3919,6 @@ create policy "Allow write cost_dashboard_state"
         sellWrap.innerHTML = state.bom.products.map((p) => `<div class="input-row"><label>${p.id} 판매단가</label><input type="number" class="input-box" data-sell="${p.id}" value="${state.sellingPrices[p.id].toFixed(1)}" step="10" /></div>`).join("");
         sellWrap.querySelectorAll("input").forEach((i) => i.addEventListener("input", () => { state.sellingPrices[i.dataset.sell] = Math.max(0, Number(i.value) || 0); persistState(); renderAll(); }));
 
-        document.getElementById("customOverheadInput").addEventListener("input", (e) => {
-          state.customOverheadPerM2 = Math.max(0, Number(e.target.value) || 0);
-          document.getElementById("topbarCustomOverhead").value = state.customOverheadPerM2;
-          persistState(); renderAll();
-        });
-
         document.getElementById("simCorePrice").addEventListener("input", (e) => {
           state.bom.supplies.corePrice = Math.max(0, Number(e.target.value) || 0);
           persistState("지관 단가 저장됨"); renderAll();
@@ -3669,6 +3956,17 @@ create policy "Allow write cost_dashboard_state"
           renderActualCostSection(m);
           renderCostShock(m);
         });
+        const goMatBtn = document.getElementById("goMatInvBtn");
+        if (goMatBtn) {
+          goMatBtn.addEventListener("click", () => {
+            state.activeTab = "materials";
+            document.querySelectorAll("#navTabs .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === "materials"));
+            document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-materials"));
+            renderAll();
+            const card = document.getElementById("materialInventoryCard");
+            if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }
         document.getElementById("goShockSimBtn").addEventListener("click", () => {
           state.activeTab = "simulator";
           document.querySelectorAll("#navTabs .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === "simulator"));
@@ -4156,6 +4454,51 @@ create policy "Allow write cost_dashboard_state"
           const url = URL.createObjectURL(blob), a = document.createElement("a");
           a.href = url; a.download = `라온이앤지_원자재입고현황.csv`; a.click(); URL.revokeObjectURL(url);
         });
+
+        const addInvBtn = document.getElementById("addMatInvRowBtn");
+        if (addInvBtn) {
+          addInvBtn.addEventListener("click", () => {
+            const yr = String(Number(state.activeYear) || 2026);
+            const itemName = prompt("추가할 원자재 품목명을 입력하세요 (예: 실리콘 첨가제):");
+            if (!itemName || !itemName.trim()) return;
+            const inv = getYearMaterialInventory(state, Number(yr), true);
+            if (!state.materialInventoryByYear) state.materialInventoryByYear = {};
+            const existing = inv.rows.map((r) => ({
+              key: r.key, category: r.category, itemName: r.itemName, unit: r.unit,
+              isCustom: r.isCustom, beginManual: r.beginManual, beginQty: r.beginQty,
+              beginPrice: r.beginPrice, endQty: r.endQty, endPrice: r.endPrice,
+            }));
+            existing.push({
+              key: `custom_${Date.now()}`, category: "기타", itemName: itemName.trim(), unit: "kg",
+              isCustom: true, beginManual: true, beginQty: 0, beginPrice: 0, endQty: 0, endPrice: 0,
+            });
+            state.materialInventoryByYear[yr] = existing;
+            persistState("재고 품목 추가됨");
+            renderAll();
+          });
+        }
+
+        const fillInvBtn = document.getElementById("fillMatInvPriceBtn");
+        if (fillInvBtn) {
+          fillInvBtn.addEventListener("click", () => {
+            const yr = String(Number(state.activeYear) || 2026);
+            const inv = getYearMaterialInventory(state, Number(yr), true);
+            if (!state.materialInventoryByYear) state.materialInventoryByYear = {};
+            state.materialInventoryByYear[yr] = inv.rows.map((r) => {
+              const p = r.recAvgPrice || getDefaultMatInvPrice(state, r.key);
+              return {
+                key: r.key, category: r.category, itemName: r.itemName, unit: r.unit,
+                isCustom: r.isCustom, beginManual: r.beginManual,
+                beginQty: r.beginQty,
+                beginPrice: r.beginPrice > 0 ? r.beginPrice : Math.round(p),
+                endQty: r.endQty,
+                endPrice: r.endPrice > 0 ? r.endPrice : Math.round(p),
+              };
+            });
+            persistState("원자재 재고 단가 자동 채움 완료");
+            renderAll();
+          });
+        }
       }
 
       function renderAll() {
@@ -4171,11 +4514,12 @@ create policy "Allow write cost_dashboard_state"
       }
 
       function renderActualCostSection(model) {
-        const summary = getActualInputCostSummary(state, actualPeriodFilter, actualIncludeYarn);
+        const activeYear = Number(state.activeYear) || 2026;
+        const summary = getActualInputCostSummary(state, actualPeriodFilter, actualIncludeYarn, activeYear);
         const selEl = document.getElementById("actualPeriodSelect");
         if (selEl) {
           const opts = [
-            `<option value="ALL">전체 누적 (${summary.allMonths.length}개월)</option>`,
+            `<option value="ALL">${activeYear}년 전체 누적 (${summary.allMonths.length}개월)</option>`,
             `<option value="COMPLETE">완전 입력월만 (${summary.completeCount}개월 · 원자재+관리비+운반비)</option>`,
             ...summary.allMonths.slice().reverse().map((m) => `<option value="${m}">${m} 월별 현황</option>`),
           ];
@@ -4190,13 +4534,16 @@ create policy "Allow write cost_dashboard_state"
 
         const profitPct = summary.totRevenue > 0 ? (summary.totProfit / summary.totRevenue) * 100 : 0;
         const unitSell = summary.totSalesM2 > 0 ? summary.totRevenue / summary.totSalesM2 : 0;
-        const periodTag = actualPeriodFilter === "ALL" ? `전체 ${summary.rows.length}개월` : actualPeriodFilter === "COMPLETE" ? `완전월 ${summary.rows.length}개월` : actualPeriodFilter;
+        const periodTag = actualPeriodFilter === "ALL" ? `${activeYear}년 ${summary.rows.length}개월` : actualPeriodFilter === "COMPLETE" ? `완전월 ${summary.rows.length}개월` : actualPeriodFilter;
+        const matSubLine = summary.hasMatInvAdjustment
+          ? `당기입고 ${fmt(Math.round(summary.totMat / 10000))}만 + 기초 ${fmt(Math.round(summary.matBeginAmt / 10000))}만 − 기말 ${fmt(Math.round(summary.matEndAmt / 10000))}만`
+          : `당기입고 ${fmt(Math.round(summary.totMat / 10000))}만 · 관리비 ${fmt(Math.round(summary.totOverhead / 10000))}만 · 운반비 ${fmt(Math.round(summary.totFreight / 10000))}만`;
 
         document.getElementById("actualCostKpis").innerHTML = `
           <div class="kpi-card">
-            <div class="kpi-label"><span>실제 총 투입 원가</span><span class="badge badge-info">${periodTag}</span></div>
+            <div class="kpi-label"><span>실제 총 투입 원가${summary.hasMatInvAdjustment ? " (재고조정)" : ""}</span><span class="badge badge-info">${periodTag}</span></div>
             <div class="kpi-value num">${fmt(Math.round(summary.totInput / 10000))}만원</div>
-            <div class="kpi-sub">원자재 ${fmt(Math.round(summary.totMat / 10000))}만 · 관리비 ${fmt(Math.round(summary.totOverhead / 10000))}만 · 운반비 ${fmt(Math.round(summary.totFreight / 10000))}만</div>
+            <div class="kpi-sub">${matSubLine}</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label"><span>실제 ㎡당 투입 원가</span><span class="badge badge-warning">입력월 기준</span></div>
@@ -4216,7 +4563,7 @@ create policy "Allow write cost_dashboard_state"
 
         const tot = Math.max(1, summary.totInput);
         const items = [
-          { label: "원사·원사수입", val: summary.totMatYarnAll, color: "#3b82f6", hint: actualIncludeYarn && summary.totYarnImport > 0 ? `원사수입 ${fmt(Math.round(summary.totYarnImport / 10000))}만 포함` : "원자재 원사" },
+          { label: "원사·원사수입", val: summary.totMatYarnAll, color: "#3b82f6", hint: actualIncludeYarn && summary.totYarnImport > 0 ? `원사수입 ${fmt(Math.round(summary.totYarnImport / 10000))}만(수수료·차손 포함)` : "원자재 원사" },
           { label: "코팅원료 입고", val: summary.totMatCoating, color: "#06b6d4", hint: "PVC·가소제 등" },
           { label: "부자재·기타", val: summary.totMatSupplies + summary.totMatOther, color: "#8b5cf6", hint: "지관·포장지·테이프 등" },
           { label: "월별 관리비 (적금제외)", val: summary.totOverhead, color: "#64748b", hint: `${summary.ohMonths}개월 입력` },
@@ -4224,7 +4571,7 @@ create policy "Allow write cost_dashboard_state"
         ];
         document.getElementById("actualCostComposition").innerHTML = `
           <div class="actual-bar-track">
-            ${items.map((it) => `<div class="actual-bar-seg" style="width:${summary.totInput > 0 ? (it.val / tot) * 100 : 0}%; background:${it.color};" title="${it.label}: ${fmt(Math.round(it.val))}원"></div>`).join("")}
+            ${items.map((it) => `<div class="actual-bar-seg" style="width:${summary.totInput > 0 ? (it.val / Math.max(1, summary.rawTotInput)) * 100 : 0}%; background:${it.color};" title="${it.label}: ${fmt(Math.round(it.val))}원"></div>`).join("")}
           </div>
           <div style="display:flex; flex-direction:column; gap:5px; font-size:12px;">
             ${items.map((it) => `
@@ -4234,8 +4581,13 @@ create policy "Allow write cost_dashboard_state"
                   <strong>${it.label}</strong>
                   <span class="text-subtle" style="font-size:11px;">(${it.hint})</span>
                 </span>
-                <span class="num"><b>${fmt(Math.round(it.val / 10000))}만원</b> <span class="text-muted">(${summary.totInput > 0 ? fmt((it.val / tot) * 100, 1) : 0}%)</span></span>
+                <span class="num"><b>${fmt(Math.round(it.val / 10000))}만원</b> <span class="text-muted">(${summary.rawTotInput > 0 ? fmt((it.val / summary.rawTotInput) * 100, 1) : 0}%)</span></span>
               </div>`).join("")}
+            ${summary.hasMatInvAdjustment ? `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding-top:4px; color:#047857; font-weight:700;">
+                <span>원자재 재고조정 (기초 ${fmt(Math.round(summary.matBeginAmt / 10000))}만 − 기말 ${fmt(Math.round(summary.matEndAmt / 10000))}만)</span>
+                <span class="num">${summary.matBeginAmt - summary.matEndAmt >= 0 ? "+" : ""}${fmt(Math.round((summary.matBeginAmt - summary.matEndAmt) / 10000))}만원</span>
+              </div>` : ""}
           </div>`;
 
         const totalSalesQty = Math.max(1, model.summary.totalSalesQty);
@@ -4289,7 +4641,7 @@ create policy "Allow write cost_dashboard_state"
           <tfoot>
             <tr>
               <td>합계 (${summary.rows.length}개월)</td>
-              <td class="num">${fmt(Math.round(summary.totMat / 10000))}만</td>
+              <td class="num">${fmt(Math.round(summary.totMat / 10000))}만${summary.hasMatInvAdjustment ? ` <small class="text-pos">(조정 ${fmt(Math.round(summary.effectiveTotMat / 10000))}만)</small>` : ""}</td>
               <td class="num">${fmt(Math.round(summary.totOverhead / 10000))}만</td>
               <td class="num">${fmt(Math.round(summary.totFreight / 10000))}만</td>
               <td class="num">${fmt(Math.round(summary.totInput / 10000))}만</td>
@@ -4311,43 +4663,70 @@ create policy "Allow write cost_dashboard_state"
 
       function renderOverview(model) {
         renderActualCostSection(model);
-        const { summary, productResults, overheadPerM2, freightPerM2, cumStats } = model;
+        const { activeYear, summary, productResults, overheadPerM2, freightPerM2, cumStats } = model;
         const p6 = productResults[0];
-        const ohTag = state.overheadMode === "y2025" ? "2025" : state.overheadMode === "y2026" ? "2026" : state.overheadMode === "monthly" ? `월누적(${cumStats.rows.length}개월)` : "직접";
+        const ohTag = `${activeYear}년 누적(${cumStats.rows.length}개월)`;
+        const totalRev = summary.totalActualRevenue;
+        const totalProfit = summary.totalActualGrossProfit;
+        const totalMarginPct = summary.totalActualMarginPct;
+
+        const contribTitle = document.getElementById("profitContribTitle");
+        if (contribTitle) contribTitle.textContent = `${activeYear}년 품목별 총이익 기여도 & 판매 비중`;
+        const pnlTitle = document.getElementById("pnlInventoryTitle");
+        if (pnlTitle) pnlTitle.textContent = `${activeYear}년 재고 · 생산 · 매출 · 손익 종합현황${activeYear > 2026 ? " (전년도 기말재고 자동 이월)" : ""}`;
+
         document.getElementById("overviewKpis").innerHTML = `
-          <div class="kpi-card"><div class="kpi-label"><span>1~9월 총 매출액</span><span class="badge badge-info">판매 ${fmt(summary.totalSalesQty)}㎡</span></div><div class="kpi-value num">${fmt(Math.round(summary.totalRevenue / 10000))}만원</div><div class="kpi-sub">생산량 ${fmt(summary.totalProdQty)}㎡ · 현재고 ${fmt(summary.totalEndQty)}㎡</div></div>
-          <div class="kpi-card"><div class="kpi-label"><span>예상 매출총이익</span><span class="badge ${summary.totalGrossProfit >= 0 ? "badge-success" : "badge-danger"}">${fmt(summary.totalMarginPct, 2)}%</span></div><div class="kpi-value num ${summary.totalGrossProfit >= 0 ? "text-pos" : "text-neg"}">${summary.totalGrossProfit >= 0 ? "+" : ""}${fmt(Math.round(summary.totalGrossProfit / 10000))}만원</div><div class="kpi-sub">총 최종원가 ${fmt(Math.round(summary.totalCogs / 10000))}만원 (운반비 ${fmt(freightPerM2, 1)}원/㎡)</div></div>
+          <div class="kpi-card"><div class="kpi-label"><span>${activeYear}년 총 매출액 (매출장)</span><span class="badge badge-info">판매 ${fmt(summary.totalSalesQty)}㎡</span></div><div class="kpi-value num">${fmt(Math.round(totalRev / 10000))}만원</div><div class="kpi-sub">생산량 ${fmt(summary.totalProdQty)}㎡ · 현재고 ${fmt(summary.totalEndQty)}㎡</div></div>
+          <div class="kpi-card"><div class="kpi-label"><span>BOM 기준 매출총이익</span><span class="badge ${totalProfit >= 0 ? "badge-success" : "badge-danger"}">${fmt(totalMarginPct, 2)}%</span></div><div class="kpi-value num ${totalProfit >= 0 ? "text-pos" : "text-neg"}">${totalProfit >= 0 ? "+" : ""}${fmt(Math.round(totalProfit / 10000))}만원</div><div class="kpi-sub">BOM 총원가 ${fmt(Math.round(summary.totalCogs / 10000))}만원 (운반비 ${fmt(freightPerM2, 1)}원/㎡)</div></div>
           <div class="kpi-card"><div class="kpi-label"><span>적용 ㎡당 관리비</span><span class="badge badge-warning">${ohTag}</span></div><div class="kpi-value num">${fmt(overheadPerM2, 2)}원</div><div class="kpi-sub">2025년(430.0원) 대비 ${overheadPerM2 >= 430 ? "+" : ""}${fmt(((overheadPerM2 / 430.0025) - 1) * 100, 1)}%</div></div>
-          <div class="kpi-card"><div class="kpi-label"><span>주력 6T 손익 (${fmt(p6.salesSharePct, 1)}%)</span><span class="badge ${p6.unitProfit >= 0 ? "badge-success" : "badge-danger"}">${fmt(p6.unitMarginPct, 2)}%</span></div><div class="kpi-value num ${p6.grossProfit >= 0 ? "text-pos" : "text-neg"}">${p6.grossProfit >= 0 ? "+" : ""}${fmt(Math.round(p6.grossProfit / 10000))}만원</div><div class="kpi-sub">㎡당 ${p6.unitProfit >= 0 ? "+" : ""}${fmt(p6.unitProfit, 1)}원 (최종 BEP ${fmt(p6.bepPrice, 0)}원)</div></div>`;
+          <div class="kpi-card"><div class="kpi-label"><span>주력 6T 손익 (${fmt(p6.salesSharePct, 1)}%)</span><span class="badge ${p6.ovUnitMarginPct >= 0 ? "badge-success" : "badge-danger"}">${fmt(p6.ovUnitMarginPct, 2)}%</span></div><div class="kpi-value num ${p6.actualGrossProfit >= 0 ? "text-pos" : "text-neg"}">${p6.actualGrossProfit >= 0 ? "+" : ""}${fmt(Math.round(p6.actualGrossProfit / 10000))}만원</div><div class="kpi-sub">㎡당 ${p6.ovUnitProfit >= 0 ? "+" : ""}${fmt(p6.ovUnitProfit, 1)}원 (최종 BEP ${fmt(p6.bepPrice, 0)}원)</div></div>`;
 
-        const ohLabel = state.overheadMode === "y2025" ? "2025년(430.00원/㎡)" : state.overheadMode === "y2026" ? "2026년 1~9월(512.94원/㎡)" : state.overheadMode === "monthly" ? `월누적 ${cumStats.rows.length}개월 평균(${fmt(overheadPerM2, 2)}원/㎡ · 적금 제외)` : `직접입력(${fmt(overheadPerM2, 2)}원/㎡)`;
+        const ohLabel = `${activeYear}년 월누적 ${cumStats.rows.length}개월(${fmt(overheadPerM2, 2)}원/㎡ · 적금 제외)`;
         const frLabel = `판매운반비 ${fmt(freightPerM2, 1)}원/㎡ (${state.freightMode === "custom" ? "직접입력" : "운반비 시트"})`;
-        document.getElementById("overviewModeLabel").textContent = `적용 기준: ${state.fabricMode === "excel" ? "엑셀 현행(경사 중심)" : "누락 보정(부가원사+전품목 로스)"} · ${ohLabel} · ${frLabel}`;
+        document.getElementById("overviewModeLabel").textContent = `적용 기준: ${activeYear}년 BOM · ${ohLabel} · ${frLabel}${salesQtyLoaded ? " · 판매가/수량 매출장 실시간 연동" : ""}`;
 
-        CHARTS.renderCostStructure("costStructureChart", productResults);
-        CHARTS.renderProfitContrib("profitContribChart", productResults, summary.totalGrossProfit);
+        const ovChartItems = productResults.map((p) => ({
+          ...p,
+          sellingPrice: p.overviewSellingPrice,
+          grossProfit: p.actualGrossProfit,
+          productMarginPct: p.actualProductMarginPct,
+          revenueContribMarginPct: p.actualContribMarginPct,
+        }));
+        CHARTS.renderCostStructure("costStructureChart", ovChartItems);
+        CHARTS.renderProfitContrib("profitContribChart", ovChartItems, totalProfit);
 
         const unitTbl = document.getElementById("unitCostTable");
-        unitTbl.innerHTML = `<thead><tr><th>품목</th><th>원단비</th><th>코팅비</th><th>부자재</th><th>관리비</th><th>제조원가</th><th>판매운반비</th><th>최종원가</th><th>판매평균단가</th><th>단위이익(원)</th><th>이익률(%)</th><th>BEP</th></tr></thead><tbody>${productResults.map((p) => `
-          <tr><td>${p.id} ${p.coatingIsEstimated ? '<span class="badge badge-warning">추정</span>' : ""}</td><td class="num">${fmt(p.fabricCost, 1)}</td><td class="num">${fmt(p.coatingCost, 1)}</td><td class="num">${fmt(p.suppliesCost, 1)}</td><td class="num">${fmt(p.overheadPerM2, 1)}</td><td class="num" style="font-weight:700;">${fmt(p.mfgUnitCost, 1)}</td><td class="num" style="color:#b45309; font-weight:600;">${fmt(p.freightPerM2, 1)}</td><td class="num" style="font-weight:800; color:var(--text);">${fmt(p.finalUnitCost, 1)}</td><td><input type="number" class="input-box input-box-sm" style="width:86px;" data-ov-sell="${p.id}" value="${p.sellingPrice.toFixed(1)}" step="10" /></td><td class="num ${p.unitProfit >= 0 ? "text-pos" : "text-neg"}">${p.unitProfit >= 0 ? "+" : ""}${fmt(p.unitProfit, 1)}</td><td class="num ${p.unitMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(p.unitMarginPct, 2)}%</td><td class="num text-muted">${fmt(p.bepPrice, 0)}원</td></tr>`).join("")}</tbody>`;
-        unitTbl.querySelectorAll("[data-ov-sell]").forEach((inp) => inp.addEventListener("change", () => {
-          state.sellingPrices[inp.dataset.ovSell] = Math.max(0, Number(inp.value) || 0);
-          syncAllInputs(); persistState("판매단가 수정됨"); renderAll();
-        }));
+        unitTbl.innerHTML = `<thead><tr><th>품목</th><th>원단비</th><th>코팅비</th><th>부자재</th><th>관리비</th><th>제조원가</th><th>판매운반비</th><th>최종원가</th><th>실제 판매단가${salesQtyLoaded ? ' <small class="text-pos">(매출장)</small>' : ""}</th><th>단위이익(원)</th><th>이익률(%)</th><th>BEP</th></tr></thead><tbody>${productResults.map((p) => `
+          <tr><td>${p.id} ${p.coatingIsEstimated ? '<span class="badge badge-warning">추정</span>' : ""}</td><td class="num">${fmt(p.fabricCost, 1)}</td><td class="num">${fmt(p.coatingCost, 1)}</td><td class="num">${fmt(p.suppliesCost, 1)}</td><td class="num">${fmt(p.overheadPerM2, 1)}</td><td class="num" style="font-weight:700;">${fmt(p.mfgUnitCost, 1)}</td><td class="num" style="color:#b45309; font-weight:600;">${fmt(p.freightPerM2, 1)}</td><td class="num" style="font-weight:800; color:var(--text);">${fmt(p.finalUnitCost, 1)}</td><td class="num" style="font-weight:700;">${fmt(p.overviewSellingPrice, 1)}원</td><td class="num ${p.ovUnitProfit >= 0 ? "text-pos" : "text-neg"}">${p.ovUnitProfit >= 0 ? "+" : ""}${fmt(p.ovUnitProfit, 1)}</td><td class="num ${p.ovUnitMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(p.ovUnitMarginPct, 2)}%</td><td class="num text-muted">${fmt(p.bepPrice, 0)}원</td></tr>`).join("")}</tbody>`;
 
         const pnlTbl = document.getElementById("pnlInventoryTable");
-        pnlTbl.innerHTML = `<thead><tr><th>품목</th><th>기초재고</th><th>생산수량</th><th>판매수량</th><th>현재고</th><th>판매비중</th><th>매출액</th><th>판매원가</th><th>매출총이익</th><th>품목 이익률</th><th>매출 기여율</th></tr></thead><tbody>${productResults.map((p, idx) => `
-          <tr><td>${p.id}</td><td><input type="number" class="input-box input-box-sm" style="width:88px;" data-ov-qty="beginQty" data-pidx="${idx}" value="${p.beginQty}" step="100" min="0" /></td><td><input type="number" class="input-box input-box-sm" style="width:88px;" data-ov-qty="prodQty" data-pidx="${idx}" value="${p.prodQty}" step="100" min="0" /></td><td><input type="number" class="input-box input-box-sm" style="width:88px;" data-ov-qty="salesQty" data-pidx="${idx}" value="${p.salesQty}" step="100" min="0" /></td><td><input type="number" class="input-box input-box-sm" style="width:88px;" data-ov-qty="endQty" data-pidx="${idx}" value="${p.endQty}" step="100" min="0" /></td><td class="num">${fmt(p.salesSharePct, 1)}%</td><td class="num">${fmt(Math.round(p.simRevenue))}</td><td class="num">${fmt(Math.round(p.cogs))}</td><td class="num ${p.grossProfit >= 0 ? "text-pos" : "text-neg"}">${p.grossProfit >= 0 ? "+" : ""}${fmt(Math.round(p.grossProfit))}</td><td class="num ${p.productMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(p.productMarginPct, 2)}%</td><td class="num ${p.revenueContribMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(p.revenueContribMarginPct, 2)}%</td></tr>`).join("")}</tbody><tfoot><tr><td>합계</td><td class="num">${fmt(summary.totalBeginQty)}</td><td class="num">${fmt(summary.totalProdQty)}</td><td class="num">${fmt(summary.totalSalesQty)}</td><td class="num">${fmt(summary.totalEndQty)}</td><td class="num">100.0%</td><td class="num">${fmt(Math.round(summary.totalRevenue))}</td><td class="num">${fmt(Math.round(summary.totalCogs))}</td><td class="num ${summary.totalGrossProfit >= 0 ? "text-pos" : "text-neg"}">${summary.totalGrossProfit >= 0 ? "+" : ""}${fmt(Math.round(summary.totalGrossProfit))}</td><td class="num ${summary.totalMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(summary.totalMarginPct, 2)}%</td><td class="num ${summary.totalMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(summary.totalMarginPct, 2)}%</td></tr></tfoot>`;
+        const yStr = String(activeYear);
+        pnlTbl.innerHTML = `<thead><tr><th>품목</th><th>기초재고</th><th>생산수량</th><th>판매수량</th><th>현재고</th><th>판매비중</th><th>매출액 (매출장)</th><th>BOM 원가</th><th>매출총이익</th><th>품목 이익률</th><th>매출 기여율</th></tr></thead><tbody>${productResults.map((p) => `
+          <tr><td>${p.id}</td><td><div style="display:inline-flex; align-items:center; gap:3px;"><input type="number" class="input-box input-box-sm" style="width:86px;" data-ov-qty="beginQty" data-ov-pid="${p.id}" value="${p.beginQty}" step="100" min="0" />${p.isAutoBegin ? '<span class="badge badge-success" style="font-size:9.5px; padding:1px 4px;">이월</span>' : ""}</div></td><td><input type="number" class="input-box input-box-sm" style="width:86px;" data-ov-qty="prodQty" data-ov-pid="${p.id}" value="${p.prodQty}" step="100" min="0" /></td><td><input type="number" class="input-box input-box-sm" style="width:86px;" data-ov-qty="salesQty" data-ov-pid="${p.id}" value="${p.salesQty}" step="100" min="0" /></td><td><input type="number" class="input-box input-box-sm" style="width:86px;" data-ov-qty="endQty" data-ov-pid="${p.id}" value="${p.endQty}" step="100" min="0" /></td><td class="num">${fmt(p.salesSharePct, 1)}%</td><td class="num">${fmt(Math.round(p.actualRevenue))}</td><td class="num">${fmt(Math.round(p.cogs))}</td><td class="num ${p.actualGrossProfit >= 0 ? "text-pos" : "text-neg"}">${p.actualGrossProfit >= 0 ? "+" : ""}${fmt(Math.round(p.actualGrossProfit))}</td><td class="num ${p.actualProductMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(p.actualProductMarginPct, 2)}%</td><td class="num ${p.actualContribMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(p.actualContribMarginPct, 2)}%</td></tr>`).join("")}</tbody><tfoot><tr><td>합계</td><td class="num">${fmt(summary.totalBeginQty)}</td><td class="num">${fmt(summary.totalProdQty)}</td><td class="num">${fmt(summary.totalSalesQty)}</td><td class="num">${fmt(summary.totalEndQty)}</td><td class="num">100.0%</td><td class="num">${fmt(Math.round(totalRev))}</td><td class="num">${fmt(Math.round(summary.totalCogs))}</td><td class="num ${totalProfit >= 0 ? "text-pos" : "text-neg"}">${totalProfit >= 0 ? "+" : ""}${fmt(Math.round(totalProfit))}</td><td class="num ${totalMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(totalMarginPct, 2)}%</td><td class="num ${totalMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(totalMarginPct, 2)}%</td></tr></tfoot>`;
         pnlTbl.querySelectorAll("[data-ov-qty]").forEach((inp) => inp.addEventListener("change", () => {
-          const idx = Number(inp.dataset.pidx), field = inp.dataset.ovQty;
-          const prod = state.bom.products[idx];
-          prod[field] = Math.max(0, Number(inp.value) || 0);
-          if (field === "beginQty" || field === "prodQty" || field === "salesQty") {
-            prod.endQty = Math.max(0, prod.beginQty + prod.prodQty - prod.salesQty);
-            persistState("재고·실적 수정됨");
-          } else {
-            persistState("현재고 수정됨");
+          const pid = inp.dataset.ovPid, field = inp.dataset.ovQty;
+          const val = Math.max(0, Number(inp.value) || 0);
+          if (field === "beginQty") {
+            if (!state.yearlyProductBeginQty) state.yearlyProductBeginQty = {};
+            if (!state.yearlyProductBeginQty[yStr]) state.yearlyProductBeginQty[yStr] = {};
+            state.yearlyProductBeginQty[yStr][pid] = val;
+            if (state.yearlyProductEndOverride?.[yStr]) delete state.yearlyProductEndOverride[yStr][pid];
+          } else if (field === "prodQty") {
+            if (!state.yearlyProductProdOverride) state.yearlyProductProdOverride = {};
+            if (!state.yearlyProductProdOverride[yStr]) state.yearlyProductProdOverride[yStr] = {};
+            state.yearlyProductProdOverride[yStr][pid] = val;
+            if (state.yearlyProductEndOverride?.[yStr]) delete state.yearlyProductEndOverride[yStr][pid];
+          } else if (field === "salesQty") {
+            if (!state.yearlyProductSalesOverride) state.yearlyProductSalesOverride = {};
+            if (!state.yearlyProductSalesOverride[yStr]) state.yearlyProductSalesOverride[yStr] = {};
+            state.yearlyProductSalesOverride[yStr][pid] = val;
+            if (state.yearlyProductEndOverride?.[yStr]) delete state.yearlyProductEndOverride[yStr][pid];
+          } else if (field === "endQty") {
+            if (!state.yearlyProductEndOverride) state.yearlyProductEndOverride = {};
+            if (!state.yearlyProductEndOverride[yStr]) state.yearlyProductEndOverride[yStr] = {};
+            state.yearlyProductEndOverride[yStr][pid] = val;
           }
+          persistState(`${yStr}년 재고·실적 수정됨`);
           renderAll();
         }));
       }
@@ -4724,7 +5103,7 @@ create policy "Allow write cost_dashboard_state"
           <tfoot>
             <tr>
               <td>합계 / 가중평균</td>
-              <td colspan="4" class="text-muted" style="text-align:left; font-weight:500;">1~11월 누적 관리비 ${fmt(actualModel.overheadPerM2, 1)}원 + 운반비 ${fmt(actualModel.freightPerM2, 1)}원 반영</td>
+              <td colspan="4" class="text-muted" style="text-align:left; font-weight:500;">${state.activeYear || 2026}년 누적 관리비 ${fmt(actualModel.overheadPerM2, 1)}원 + 운반비 ${fmt(actualModel.freightPerM2, 1)}원 반영</td>
               <td colspan="3">평균 최종원가: <span class="num">${fmt(actualModel.summary.totalCogs / Math.max(1, actualModel.summary.totalSalesQty), 1)}원</span></td>
               <td class="num">${fmt(actualModel.summary.totalRevenue / Math.max(1, actualModel.summary.totalSalesQty), 1)}원</td>
               <td colspan="2" class="num ${actualModel.summary.totalMarginPct >= 0 ? "text-pos" : "text-neg"}">${fmt(actualModel.summary.totalMarginPct, 2)}%</td>
@@ -4752,7 +5131,7 @@ create policy "Allow write cost_dashboard_state"
           if (colorEl && document.activeElement !== colorEl) colorEl.value = state.bom.supplies.colorTapePrice;
         }
 
-        document.getElementById("simResultTable").innerHTML = `<thead><tr><th>품목</th><th>원단비</th><th>코팅비</th><th>부자재</th><th>관리비</th><th>제조원가</th><th>판매운반비</th><th>최종원가(BEP)</th><th>목표 판매가</th><th>단위손익</th><th>1~9월 예상 총이익</th></tr></thead><tbody>${productResults.map((p) => `
+        document.getElementById("simResultTable").innerHTML = `<thead><tr><th>품목</th><th>원단비</th><th>코팅비</th><th>부자재</th><th>관리비</th><th>제조원가</th><th>판매운반비</th><th>최종원가(BEP)</th><th>목표 판매가</th><th>단위손익</th><th>연간 예상 총이익</th></tr></thead><tbody>${productResults.map((p) => `
           <tr><td>${p.id}</td><td class="num">${fmt(p.fabricCost, 1)}</td><td class="num">${fmt(p.coatingCost, 1)}</td><td class="num">${fmt(p.suppliesCost, 1)}</td><td class="num">${fmt(p.overheadPerM2, 1)}</td><td class="num" style="font-weight:700;">${fmt(p.mfgUnitCost, 1)}원</td><td class="num" style="color:#b45309; font-weight:600;">${fmt(p.freightPerM2, 1)}원</td><td class="num" style="font-weight:800;">${fmt(p.finalUnitCost, 1)}원</td><td class="num">${fmt(p.sellingPrice, 1)}원</td><td class="num ${p.unitProfit >= 0 ? "text-pos" : "text-neg"}">${p.unitProfit >= 0 ? "+" : ""}${fmt(p.unitProfit, 1)}원</td><td class="num ${p.grossProfit >= 0 ? "text-pos" : "text-neg"}">${p.grossProfit >= 0 ? "+" : ""}${fmt(Math.round(p.grossProfit))}원</td></tr>`).join("")}</tbody>`;
 
         document.getElementById("tankCostSubtitle").textContent = `액통 부피 ${fmt(tankVolumeM3, 4)}㎥ · 1회 배합 ${fmt(batchCost)}원 · ㎥당 ${fmt(Math.round(coatingCostPerM3))}원`;
@@ -5980,12 +6359,195 @@ create policy "Allow write cost_dashboard_state"
       }
 
       function exportCsv() {
+        const activeYear = Number(state.activeYear) || 2026;
+        const yearPrefix = `${activeYear}-`;
         const model = window.calculateCostModel(state);
-        const headers = ["품목", "원단비", "코팅비", "부자재", "관리비", "제조원가", "판매운반비", "최종원가", "판매단가", "단위이익", "이익률(%)", "판매수량", "매출액", "총원가", "매출총이익"];
-        const rows = model.productResults.map((p) => [p.id, p.fabricCost.toFixed(2), p.coatingCost.toFixed(2), p.suppliesCost.toFixed(2), p.overheadPerM2.toFixed(2), p.mfgUnitCost.toFixed(2), p.freightPerM2.toFixed(2), p.finalUnitCost.toFixed(2), p.sellingPrice.toFixed(2), p.unitProfit.toFixed(2), p.unitMarginPct.toFixed(2), p.salesQty, Math.round(p.simRevenue), Math.round(p.cogs), Math.round(p.grossProfit)]);
-        const blob = new Blob(["\uFEFF" + [headers, ...rows].map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob), a = document.createElement("a");
-        a.href = url; a.download = `라온이앤지_지오그리드_원가분석_${state.fabricMode}_${state.overheadMode}.csv`; a.click(); URL.revokeObjectURL(url);
+        const actualModel = buildActualPeriodCostModel(state);
+        const actualInput = getActualInputCostSummary(state, "ALL", true, activeYear);
+        const monthlyRows = getMonthlyCostVsPriceRows(state, actualModel);
+        const matInv = getYearMaterialInventory(state, activeYear, true);
+
+        if (typeof XLSX === "undefined" || !XLSX.utils || !XLSX.writeFile) {
+          const headers = ["품목", "기초재고", "생산량", "판매량", "기말재고", "원단비", "코팅비", "부자재", "관리비", "제조원가", "판매운반비", "최종원가", "평균판매단가", "단위이익", "이익률(%)", "매출액", "총원가", "매출총이익"];
+          const rows = model.productResults.map((p) => [
+            p.id, p.beginQty, p.prodQty, p.salesQty, p.endQty,
+            p.fabricCost.toFixed(2), p.coatingCost.toFixed(2), p.suppliesCost.toFixed(2),
+            p.overheadPerM2.toFixed(2), p.mfgUnitCost.toFixed(2), p.freightPerM2.toFixed(2),
+            p.finalUnitCost.toFixed(2), p.overviewSellingPrice.toFixed(2), p.ovUnitProfit.toFixed(2),
+            p.ovUnitMarginPct.toFixed(2), Math.round(p.actualRevenue), Math.round(p.cogs), Math.round(p.actualGrossProfit),
+          ]);
+          const blob = new Blob(["\uFEFF" + [headers, ...rows].map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob), a = document.createElement("a");
+          a.href = url; a.download = `라온이앤지_지오그리드_원가분석_${activeYear}.csv`; a.click(); URL.revokeObjectURL(url);
+          return;
+        }
+
+        const wb = XLSX.utils.book_new();
+        const addSheet = (name, aoa, colWidths) => {
+          const ws = XLSX.utils.aoa_to_sheet(aoa);
+          if (colWidths) ws["!cols"] = colWidths.map((w) => ({ wch: w }));
+          XLSX.utils.book_append_sheet(wb, ws, name.slice(0, 31));
+        };
+
+        // Sheet 1: 경영요약 및 품목별 원가·재고·손익
+        const s1 = [
+          [`라온이앤지 지오그리드 원가·손익 요약 (${activeYear}년)`],
+          ["구분", "매출액(원)", "총원가/실투입(원)", "손익(원)", "이익률(%)", "생산량(㎡)", "판매량(㎡)", "기초재고(㎡)", "기말재고(㎡)"],
+          [
+            "BOM·매출장 기준 손익",
+            Math.round(model.summary.totalActualRevenue),
+            Math.round(model.summary.totalCogs),
+            Math.round(model.summary.totalActualGrossProfit),
+            Number(model.summary.totalActualMarginPct.toFixed(2)),
+            model.summary.totalProdQty,
+            model.summary.totalSalesQty,
+            model.summary.totalBeginQty,
+            model.summary.totalEndQty,
+          ],
+          [
+            "실투입 원가 기준 (재고반영)",
+            Math.round(actualInput.totRevenue),
+            Math.round(actualInput.totInput),
+            Math.round(actualInput.totProfit),
+            Number((actualInput.totRevenue > 0 ? (actualInput.totProfit / actualInput.totRevenue) * 100 : 0).toFixed(2)),
+            actualInput.totProdM2,
+            actualInput.totSalesM2,
+            "",
+            "",
+          ],
+          [],
+          ["품목", "기초재고(㎡)", "생산량(㎡)", "판매량(㎡)", "기말재고(㎡)", "원단비(원/㎡)", "코팅비(원/㎡)", "부자재(원/㎡)", "관리비(원/㎡)", "제조원가(원/㎡)", "판매운반비(원/㎡)", "최종원가(원/㎡)", "실제판매단가(원/㎡)", "시뮬판매가(원/㎡)", "단위이익(원/㎡)", "이익률(%)", "실제매출액(원)", "총원가(원)", "매출총이익(원)"],
+          ...model.productResults.map((p) => [
+            p.id, p.beginQty, p.prodQty, p.salesQty, p.endQty,
+            Number(p.fabricCost.toFixed(2)), Number(p.coatingCost.toFixed(2)), Number(p.suppliesCost.toFixed(2)),
+            Number(p.overheadPerM2.toFixed(2)), Number(p.mfgUnitCost.toFixed(2)), Number(p.freightPerM2.toFixed(2)),
+            Number(p.finalUnitCost.toFixed(2)), Number(p.overviewSellingPrice.toFixed(1)), Number(p.sellingPrice.toFixed(1)),
+            Number(p.ovUnitProfit.toFixed(1)), Number(p.ovUnitMarginPct.toFixed(2)),
+            Math.round(p.actualRevenue), Math.round(p.cogs), Math.round(p.actualGrossProfit),
+          ]),
+          [
+            "합계/평균",
+            model.summary.totalBeginQty, model.summary.totalProdQty, model.summary.totalSalesQty, model.summary.totalEndQty,
+            "", "", "", Number(model.overheadPerM2.toFixed(2)), "", Number(model.freightPerM2.toFixed(2)),
+            Number((model.summary.totalSalesQty > 0 ? model.summary.totalCogs / model.summary.totalSalesQty : 0).toFixed(2)),
+            Number((model.summary.totalSalesQty > 0 ? model.summary.totalActualRevenue / model.summary.totalSalesQty : 0).toFixed(1)),
+            Number((model.summary.totalSalesQty > 0 ? model.summary.totalRevenue / model.summary.totalSalesQty : 0).toFixed(1)),
+            "", Number(model.summary.totalActualMarginPct.toFixed(2)),
+            Math.round(model.summary.totalActualRevenue), Math.round(model.summary.totalCogs), Math.round(model.summary.totalActualGrossProfit),
+          ],
+        ];
+        addSheet("1_경영요약_품목별", s1, [16, 13, 14, 13, 13, 12, 12, 12, 12, 13, 13, 13, 15, 14, 13, 10, 16, 16, 16]);
+
+        // Sheet 2: 월별 관리비 및 생산현황
+        const s2 = [
+          [`${activeYear}년 월별 관리비 · 생산 현황`],
+          ["년월", "생산량(㎡)", "산입 관리비(원)", "제외(적금등)", "총 지출(원)", "월 ㎡당 관리비", "누적 산입관리비", "누적 ㎡당 관리비", "내역 건수"],
+          ...(model.cumStats?.rows || []).map((r) => [
+            r.ym, r.prodM2, r.included, r.excluded, r.total,
+            Number(r.unitCost.toFixed(2)), r.cumIncluded, Number(r.cumUnitCost.toFixed(2)),
+            ((state.monthlyLedgers?.[r.ym]?.expenses) || []).length,
+          ]),
+          [],
+          ["월별 관리비 세부 내역"],
+          ["년월", "계정과목", "거래처/적요", "금액(원)", "산입여부"],
+        ];
+        Object.keys(state.monthlyLedgers || {}).filter((ym) => ym.startsWith(yearPrefix)).sort().forEach((ym) => {
+          (state.monthlyLedgers[ym]?.expenses || []).forEach((e) => {
+            s2.push([ym, e.account || "", e.vendor || "", Number(e.amount) || 0, isExcludedSavings(e.vendor, e.account) ? "제외" : "산입"]);
+          });
+        });
+        addSheet("2_월별_관리비", s2, [12, 16, 26, 16, 14, 14, 16, 16, 10]);
+
+        // Sheet 3: 월별 판매운반비
+        const s3 = [
+          [`${activeYear}년 월별 판매운반비 현황`],
+          ["년월", "운반 건수", "판매량(㎡)", "총 운반비(원)", "월 ㎡당 운반비", "누적 운반비", "누적 ㎡당 운반비"],
+          ...(model.freightStats?.rows || []).map((r) => [
+            r.ym, r.count, r.salesM2, r.totalFreight,
+            Number(r.unitCost.toFixed(2)), r.cumFreight, Number(r.cumUnitCost.toFixed(2)),
+          ]),
+          [],
+          ["월별 운반비 세부 내역"],
+          ["년월", "운송사/구분", "품목/비고", "금액(원)"],
+        ];
+        Object.keys(state.freightLedgers || {}).filter((ym) => ym.startsWith(yearPrefix)).sort().forEach((ym) => {
+          (state.freightLedgers[ym]?.entries || []).forEach((e) => {
+            s3.push([ym, e.carrier || e.vendor || "", e.memo || e.note || "", Number(e.amount) || 0]);
+          });
+        });
+        addSheet("3_월별_운반비", s3, [12, 18, 28, 16, 14, 16, 16]);
+
+        // Sheet 4: 월별 실투입/BOM 원가 비교
+        const s4 = [
+          [`${activeYear}년 월별 원가 vs 판매단가 비교`],
+          ["년월", "판매량(㎡)", "매출액(원)", "평균판매단가", "원단비(㎡)", "코팅비(㎡)", "부자재(㎡)", "재료비소계(㎡)", "관리비(㎡)", "판매운반비(㎡)", "최종원가(㎡)", "단위이익(㎡)", "이익률(%)"],
+          ...(monthlyRows.rows || []).map((r) => [
+            r.ym, r.salesQty, Math.round(r.revenue), Number((r.avgSellPrice || 0).toFixed(1)),
+            Number((r.mixFabricCost || 0).toFixed(1)), Number((r.mixCoatingCost || 0).toFixed(1)), Number((r.mixSuppliesCost || 0).toFixed(1)), Number((r.mixMatCost || 0).toFixed(1)),
+            Number((r.ohPerM2 || 0).toFixed(1)), Number((r.frPerM2 || 0).toFixed(1)), Number((r.finalCost || 0).toFixed(1)),
+            Number((r.unitProfit || 0).toFixed(1)), Number((r.marginPct || 0).toFixed(2)),
+          ]),
+        ];
+        addSheet("4_월별_원가비교", s4, [12, 14, 16, 14, 12, 12, 12, 14, 12, 14, 14, 14, 11]);
+
+        // Sheet 5: BOM · 배합 · 부자재 단가 기준
+        const s5 = [
+          ["1. 원사 단가 (현행 기준)"],
+          ["원사 키", "단가(원/kg)"],
+          ...Object.entries(state.yarnPrices || {}).map(([k, v]) => [k, Number(v) || 0]),
+          [],
+          ["2. 코팅액 배합 원가", `1회 배합 ${Math.round(model.batchCost)}원 / ${model.batchWeight}kg / ㎡당 ${Math.round(model.coatingCostPerM3)}원`],
+          ["원료명", "규격", "단가(원/kg)", "배합량(kg)", "금액(원)"],
+          ...(model.coatingMixDetails || []).map((m) => [m.name, m.spec || "", m.unitPrice, m.batchKg, Math.round(m.subtotal)]),
+          [],
+          ["3. 부자재 단가"],
+          ["품목", "단가(원)"],
+          ["지관", state.bom?.supplies?.corePrice || 0],
+          ["투명테이프", state.bom?.supplies?.clearTapePrice || 0],
+          ["컬러테이프", state.bom?.supplies?.colorTapePrice || 0],
+          [],
+          ["4. 품목별 BOM 기준"],
+          ["품목", "원단폭(m)", "위사길이(m/㎡)", "코팅실측(㎥/㎡)", "코팅보정(원)", "포장지단가(원)"],
+          ...(state.bom?.products || []).map((p) => [p.id, p.fabricWidthM, p.weftLenPerM, p.coatingMeasuredM3PerM2, p.coatingOffsetWon, p.wrapPrice]),
+        ];
+        addSheet("5_BOM_원가기준", s5, [22, 18, 16, 16, 16, 16]);
+
+        // Sheet 6: 원자재 기초·기말 재고 및 입고 내역
+        const s6 = [
+          [`${activeYear}년 원자재 기초·당기입고·기말재고 (${matInv.totBeginAmt > 0 || matInv.totEndAmt > 0 ? "재고조정 활성" : "기초/기말 미입력"})`],
+          ["구분", "품목", "단위", "기초수량", "기초단가(원)", "기초금액(원)", "당기입고수량", "당기입고금액(원)", "입고평균단가(원)", "기말수량", "기말단가(원)", "기말금액(원)", "당기소비금액(원)", "이월구분"],
+          ...matInv.rows.map((r) => [
+            r.category, r.itemName, r.unit,
+            r.beginQty, Math.round(r.beginPrice), r.beginAmt,
+            Number(r.receiptQty.toFixed(2)), r.receiptAmt, Math.round(r.recAvgPrice),
+            r.endQty, Math.round(r.endPrice), r.endAmt,
+            r.consumedAmt, r.isAutoCarryOver ? "전년도 자동이월" : "수동/기본",
+          ]),
+          ["합계", "", "", "", "", matInv.totBeginAmt, "", matInv.totReceiptAmt, "", "", "", matInv.totEndAmt, matInv.totConsumedAmt, ""],
+          [],
+          [`${activeYear}년 국내 원자재 입고 내역`],
+          ["입고일", "분류", "품목", "수량", "단위", "단가(원)", "총액(원)", "메모"],
+          ...(state.materialReceipts || []).filter((r) => String(r.date || "").startsWith(yearPrefix)).map((r) => [
+            r.date, r.category, r.itemName, r.qty, r.unit, r.unitPrice, Math.round((Number(r.qty) || 0) * (Number(r.unitPrice) || 0)), r.memo || "",
+          ]),
+          [],
+          [`${activeYear}년 해외 수입 원사 입고 내역 (수수료·차손 포함)`],
+          ["거래일", "B/L", "공급처", "조건", "중량(kg)", "단가($/kg)", "결제환율", "부대·수수료·차손(원)", "총원가(원)", "kg당 단가(원)"],
+          ...(yarnImportRows || []).filter((yr) => String(yr.ym || "").startsWith(yearPrefix)).map((yr) => {
+            const extraCost = (Number(yr.duty_krw) || 0) + (Number(yr.do_krw) || 0) + (Number(yr.inland_krw) || 0)
+              + (Number(yr.clearance_krw) || 0) + (Number(yr.remittance_fee_krw) || 0) + (Number(yr.overseas_bank_fee_krw) || 0)
+              + (Number(yr.cable_fee_krw) || 0) + (Number(yr.fx_loss_krw) || 0);
+            return [
+              yr.trade_date || yr.ym, yr.bl_no || "", yr.supplier || "", yr.incoterm || "",
+              yr.weight_kg, Number(yr.price_usd) || 0, Number(yr.pay_fx) || 0,
+              Math.round(extraCost), Math.round(yr.landed),
+              yr.weight_kg > 0 ? Math.round(yr.landed / yr.weight_kg) : 0,
+            ];
+          }),
+        ];
+        addSheet("6_원자재_재고_입고", s6, [12, 22, 10, 12, 13, 15, 13, 16, 15, 12, 13, 15, 16, 14]);
+
+        XLSX.writeFile(wb, `라온이앤지_지오그리드_종합원가_${activeYear}.xlsx`);
       }
 
       init();
