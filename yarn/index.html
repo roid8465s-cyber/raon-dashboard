@@ -95,7 +95,7 @@
           </div>
           <div>
             <h1 class="text-base font-bold text-slate-900">원사 구매 단가 시뮬레이터</h1>
-            <p class="text-[11px] text-slate-500">예상 조건은 이 브라우저에 자동 저장 · 실거래 이력은 클라우드 저장</p>
+            <p class="text-[11px] text-slate-500">견적 시뮬레이션·실거래 이력 모두 클라우드 DB 자동 저장</p>
           </div>
         </div>
 
@@ -488,7 +488,7 @@
         <div>
           <div class="text-xs font-semibold text-emerald-700">Supabase 클라우드 DB 실시간 연동 · CSV 백업</div>
           <h2 class="mt-0.5 text-base font-bold text-slate-900">실제 원사 수입 거래 이력 · 누적 관리</h2>
-          <p class="text-xs text-slate-500">실제 거래를 입력하고 아래 이력에서 검색·수정·삭제할 수 있습니다. 클라우드 연결 시 거래가 DB에 저장됩니다.</p>
+          <p class="text-xs text-slate-500">실제 거래와 세부 내역(1·2차 환율·수수료·외환차손·D/O)이 클라우드 DB에 자동 저장됩니다.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
@@ -499,6 +499,10 @@
           <button id="syncCloudHistoryBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition">
             <i data-lucide="cloud" class="h-3.5 w-3.5"></i>
             <span>클라우드 새로고침</span>
+          </button>
+          <button id="pushCloudNowBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition">
+            <i data-lucide="cloud-upload" class="h-3.5 w-3.5"></i>
+            <span>지금 클라우드 저장</span>
           </button>
           <button id="exportHistoryCsvBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition">
             <i data-lucide="download" class="h-3.5 w-3.5"></i>
@@ -617,7 +621,7 @@
             <label class="block text-[11px] font-medium text-slate-600">가중평균 결제환율</label>
             <input id="hPayFx" type="number" step="any" value="1329.4" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-right tabular-nums text-slate-600" readonly />
           </div>
-          <p class="col-span-2 sm:col-span-4 lg:col-span-6 text-[10px] text-slate-500">모든 금액 입력란은 1원 단위·소수점 자유 입력이 가능합니다. 결제 환율은 비율 가중 계산하며, 세부 분할은 브라우저·CSV에, 가중평균 환율은 클라우드에 저장됩니다.</p>
+          <p class="col-span-2 sm:col-span-4 lg:col-span-6 text-[10px] text-slate-500">모든 금액 입력란은 1원 단위·소수점 자유 입력이 가능합니다. 1·2차 환율·수수료·외환차손·D/O 세부 내역까지 모두 클라우드 DB에 함께 저장됩니다.</p>
           <div>
             <label class="block text-[11px] font-medium text-slate-600">관세 (원)</label>
             <input id="hDuty" type="number" step="any" min="0" value="2065780" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" />
@@ -639,8 +643,8 @@
             <input id="hClearance" type="number" step="any" min="0" value="113608" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" />
           </div>
           <div>
-            <label class="block text-[11px] font-medium text-rose-700 font-semibold">외환차손 (원) <span class="font-normal text-[10px] text-slate-400">(차손+ / 차익-)</span></label>
-            <input id="hFxLoss" type="number" step="any" value="0" placeholder="0" class="mt-1 w-full rounded-lg border border-rose-300 bg-rose-50/30 px-2.5 py-1.5 text-right tabular-nums" />
+            <label class="block text-[11px] font-medium text-rose-700 font-semibold">외환차손 합계 (원) <span class="font-normal text-[10px] text-slate-400">(1+2차 자동합산)</span></label>
+            <input id="hFxLoss" type="number" step="any" value="0" placeholder="0" readonly title="아래 1차·2차 외환차손 입력값이 자동 합산됩니다." class="mt-1 w-full rounded-lg border border-rose-200 bg-slate-50 px-2.5 py-1.5 text-right font-semibold text-rose-700 tabular-nums" />
           </div>
 
           <!-- Collapsible 12-item D/O Detail Breakdown -->
@@ -700,21 +704,21 @@
           <div class="col-span-2 sm:col-span-4 lg:col-span-6 rounded-xl border border-amber-200 bg-amber-50/40 p-3">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <div>
-                <span class="text-xs font-bold text-slate-800">은행 수수료 (1차·2차 결제별 · 원화/달러 선택)</span>
-                <span class="ml-2 text-[11px] text-slate-500">달러($) 입력 시 1차·2차 각각의 결제환율로 원화 환산됩니다.</span>
+                <span class="text-xs font-bold text-slate-800">은행 수수료 · 외환차손 (1차·2차 결제별 · 원화/달러 선택)</span>
+                <span class="ml-2 text-[11px] text-slate-500">달러($) 수수료는 1차·2차 환율로 환산되며, 외환차손(원)도 송금 회차별로 나누어 입력합니다.</span>
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" id="copyFee1To2Btn" class="rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-100 transition">1차 → 2차 동일 복사</button>
+                <button type="button" id="copyFee1To2Btn" class="rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-100 transition">1차 수수료·차손 → 2차 복사</button>
                 <span id="bankFeeTotalBadge" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 tabular-nums">합계 0원</span>
               </div>
             </div>
             <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div class="rounded-lg border border-amber-200 bg-white p-2.5">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-1.5 mb-2">
-                  <span class="text-[11px] font-bold text-slate-800">1차 결제 수수료 <span class="font-normal text-slate-400">(1차 환율 적용)</span></span>
+                  <span class="text-[11px] font-bold text-slate-800">1차 결제 수수료·차손 <span class="font-normal text-slate-400">(1차 환율 적용)</span></span>
                   <span id="hBankFee1Sub" class="text-[11px] font-bold text-amber-700 tabular-nums">0원</span>
                 </div>
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <div>
                     <label class="block text-[10px] font-medium text-slate-600">송금수수료</label>
                     <div class="mt-0.5 flex gap-1">
@@ -739,14 +743,19 @@
                     </div>
                     <div id="hCab1Hint" class="mt-0.5 text-right text-[10px] text-amber-700 tabular-nums"></div>
                   </div>
+                  <div>
+                    <label class="block text-[10px] font-medium text-rose-700 font-semibold">1차 외환차손 (원)</label>
+                    <input id="hFxLoss1" type="number" step="any" value="0" placeholder="0" class="mt-0.5 w-full min-w-0 rounded-md border border-rose-200 bg-rose-50/40 px-1.5 py-1 text-right text-xs tabular-nums" />
+                    <div class="mt-0.5 text-right text-[10px] text-slate-400">차손+ / 차익-</div>
+                  </div>
                 </div>
               </div>
               <div id="bankFee2Box" class="rounded-lg border border-amber-200 bg-white p-2.5 transition">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-1.5 mb-2">
-                  <span class="text-[11px] font-bold text-slate-800">2차 결제 수수료 <span class="font-normal text-slate-400">(2차 환율 적용)</span></span>
+                  <span class="text-[11px] font-bold text-slate-800">2차 결제 수수료·차손 <span class="font-normal text-slate-400">(2차 환율 적용)</span></span>
                   <span id="hBankFee2Sub" class="text-[11px] font-bold text-amber-700 tabular-nums">0원</span>
                 </div>
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <div>
                     <label class="block text-[10px] font-medium text-slate-600">송금수수료</label>
                     <div class="mt-0.5 flex gap-1">
@@ -770,6 +779,11 @@
                       <select id="hCab2Curr" class="rounded-md border border-slate-300 bg-slate-50 px-1 py-1 text-[11px] font-semibold"><option value="KRW">원</option><option value="USD">$</option></select>
                     </div>
                     <div id="hCab2Hint" class="mt-0.5 text-right text-[10px] text-amber-700 tabular-nums"></div>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-medium text-rose-700 font-semibold">2차 외환차손 (원)</label>
+                    <input id="hFxLoss2" type="number" step="any" value="0" placeholder="0" class="mt-0.5 w-full min-w-0 rounded-md border border-rose-200 bg-rose-50/40 px-1.5 py-1 text-right text-xs tabular-nums" />
+                    <div class="mt-0.5 text-right text-[10px] text-slate-400">차손+ / 차익-</div>
                   </div>
                 </div>
               </div>
@@ -1001,18 +1015,118 @@
       }
     } catch (e) {}
 
+    let isApplyingCloudState = false;
+    let cloudSimPushTimer = null;
+    let lastCloudSimHash = '';
+
+    function buildComparisonPayload() {
+      return {
+        globalFx: state.globalFx,
+        customsFx: state.customsFx,
+        syncCustomsFx: state.syncCustomsFx,
+        domesticPrice: state.domesticPrice,
+        kgPerCntr: state.kgPerCntr,
+        cntrCount: state.cntrCount,
+        quotes: state.quotes
+      };
+    }
+
+    function applySimulatorControlsToDom() {
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setVal('globalFxSlider', state.globalFx);
+      setVal('globalFxInput', state.globalFx);
+      const lbl = document.getElementById('globalFxLabel');
+      if (lbl) lbl.textContent = `${fmt(state.globalFx, 1)}원`;
+      setVal('customsFxInput', state.customsFx);
+      const cIn = document.getElementById('customsFxInput');
+      if (cIn) cIn.disabled = state.syncCustomsFx;
+      const tgl = document.getElementById('syncCustomsToggle');
+      if (tgl) tgl.checked = state.syncCustomsFx;
+      setVal('domesticInput', state.domesticPrice);
+      setVal('kgPerCntrInput', state.kgPerCntr);
+      setVal('cntrCountSelect', String(state.cntrCount));
+      const kgBadge = document.getElementById('totalKgBadge');
+      if (kgBadge) kgBadge.textContent = `${fmt(state.kgPerCntr * state.cntrCount)} kg`;
+    }
+
     function saveComparisonState() {
+      const payload = buildComparisonPayload();
+      const jsonStr = JSON.stringify(payload);
       try {
-        localStorage.setItem(COMPARISON_STORAGE_KEY, JSON.stringify({
-          globalFx: state.globalFx,
-          customsFx: state.customsFx,
-          syncCustomsFx: state.syncCustomsFx,
-          domesticPrice: state.domesticPrice,
-          kgPerCntr: state.kgPerCntr,
-          cntrCount: state.cntrCount,
-          quotes: state.quotes
-        }));
+        localStorage.setItem(COMPARISON_STORAGE_KEY, jsonStr);
       } catch (e) {}
+      if (!isApplyingCloudState && jsonStr !== lastCloudSimHash) {
+        scheduleCloudSimulatorPush(jsonStr);
+      }
+    }
+
+    function scheduleCloudSimulatorPush(jsonStr) {
+      if (!ensureSbClient()) return;
+      clearTimeout(cloudSimPushTimer);
+      cloudSimPushTimer = setTimeout(() => {
+        pushCloudSimulatorState(false, jsonStr);
+      }, 1200);
+    }
+
+    async function pushCloudSimulatorState(showFeedback = false, expectedHash = null) {
+      const client = ensureSbClient();
+      if (!client) return false;
+      clearTimeout(cloudSimPushTimer);
+      cloudSimPushTimer = null;
+      const payload = buildComparisonPayload();
+      const jsonStr = expectedHash || JSON.stringify(payload);
+      try {
+        updateCloudBadge('saving');
+        const { error } = await client
+          .from('yarn_dashboard_state')
+          .upsert({ id: 'main', state_json: payload, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+        if (error) throw error;
+        lastCloudSimHash = jsonStr;
+        updateCloudBadge('connected', formatSyncTime());
+        if (showFeedback) showToast('시뮬레이션 설정이 클라우드 DB에 저장되었습니다.');
+        return true;
+      } catch (err) {
+        updateCloudBadge('error');
+        if (showFeedback) showToast('클라우드 설정 저장 오류: ' + (err?.message || '연결을 확인하세요.'));
+        return false;
+      }
+    }
+
+    async function pullCloudSimulatorState() {
+      const client = ensureSbClient();
+      if (!client) return false;
+      try {
+        const { data, error } = await client
+          .from('yarn_dashboard_state')
+          .select('state_json, updated_at')
+          .eq('id', 'main')
+          .maybeSingle();
+        if (error) throw error;
+        if (data?.state_json && typeof data.state_json === 'object') {
+          const s = data.state_json;
+          isApplyingCloudState = true;
+          try {
+            ['globalFx', 'customsFx', 'syncCustomsFx', 'domesticPrice', 'kgPerCntr', 'cntrCount'].forEach(key => {
+              if (s[key] !== undefined) state[key] = s[key];
+            });
+            if (Array.isArray(s.quotes) && s.quotes.length) {
+              state.quotes = s.quotes.map(q => ({ ...q }));
+            }
+            const loadedStr = JSON.stringify(buildComparisonPayload());
+            lastCloudSimHash = loadedStr;
+            try { localStorage.setItem(COMPARISON_STORAGE_KEY, loadedStr); } catch (e) {}
+            applySimulatorControlsToDom();
+            renderCards();
+          } finally {
+            isApplyingCloudState = false;
+          }
+        } else {
+          await pushCloudSimulatorState(false);
+        }
+        return true;
+      } catch (err) {
+        return false;
+      }
     }
 
     let fxChart = null;
@@ -2044,45 +2158,83 @@
       return null;
     }
 
-    function updateCloudBadge(connected) {
+    function formatSyncTime(d = new Date()) {
+      return d.toTimeString().slice(0, 8);
+    }
+
+    function ensureSbClient() {
+      if (sbClient) return sbClient;
+      const cfg = getSavedSbConfig();
+      if (cfg && window.supabase && window.supabase.createClient) {
+        sbClient = window.supabase.createClient(cfg.url, cfg.anonKey);
+      }
+      return sbClient;
+    }
+
+    function updateCloudBadge(status, detailText = '') {
       const dot = document.getElementById('cloudDot');
       const txt = document.getElementById('cloudStatusText');
-      if (connected) {
+      if (!dot || !txt) return;
+      const mode = status === true ? 'connected' : status === false ? 'local' : status;
+      if (mode === 'connected') {
         dot.className = 'h-2 w-2 rounded-full bg-emerald-500';
-        txt.textContent = '클라우드 DB 연결됨';
+        txt.textContent = detailText ? `클라우드 자동저장 ON · ${detailText}` : '클라우드 자동저장 ON';
+      } else if (mode === 'saving') {
+        dot.className = 'h-2 w-2 rounded-full bg-amber-400 animate-pulse';
+        txt.textContent = detailText || '클라우드 저장 중...';
+      } else if (mode === 'error') {
+        dot.className = 'h-2 w-2 rounded-full bg-rose-500';
+        txt.textContent = detailText || '클라우드 저장 오류';
       } else {
         dot.className = 'h-2 w-2 rounded-full bg-slate-400';
         txt.textContent = '로컬 모드';
       }
     }
 
+    function buildRecordDetailJson(rec) {
+      return {
+        payTerm: rec.payTerm || '',
+        payPct1: Number(rec.payPct1 ?? 100),
+        payFx1: Number(rec.payFx1 ?? rec.payFx ?? 0),
+        payPct2: Number(rec.payPct2 ?? 0),
+        payFx2: Number(rec.payFx2 ?? rec.payFx ?? 0),
+        feeDetail: rec.feeDetail || null,
+        fxLossDetail: rec.fxLossDetail || null,
+        doDetail: rec.doDetail || null
+      };
+    }
+
     async function initSupabase(showFeedback = false) {
       const cfg = getSavedSbConfig();
       if (!cfg || !window.supabase || !window.supabase.createClient) {
         sbClient = null;
-        updateCloudBadge(false);
+        updateCloudBadge('local');
         return false;
       }
       try {
         sbClient = window.supabase.createClient(cfg.url, cfg.anonKey);
-        const ok = await fetchCloudHistory(showFeedback);
-        updateCloudBadge(ok);
-        return ok;
+        const [histOk] = await Promise.all([
+          fetchCloudHistory(showFeedback),
+          pullCloudSimulatorState()
+        ]);
+        updateCloudBadge(histOk ? 'connected' : 'error', histOk ? formatSyncTime() : '');
+        return histOk;
       } catch (e) {
         sbClient = null;
-        updateCloudBadge(false);
+        updateCloudBadge('error');
         if (showFeedback) showToast('Supabase 연결에 실패했습니다. URL과 Key를 확인하세요.');
         return false;
       }
     }
 
     async function fetchCloudHistory(showFeedback = false) {
-      if (!sbClient) {
+      const client = ensureSbClient();
+      if (!client) {
         if (showFeedback) showToast('먼저 상단에서 Supabase 클라우드 DB를 연결해주세요.');
         return false;
       }
       try {
-        const { data, error } = await sbClient
+        const { data, error } = await client
           .from('yarn_transactions')
           .select('*')
           .order('trade_date', { ascending: false });
@@ -2090,35 +2242,42 @@
         if (Array.isArray(data) && data.length > 0) {
           const localSplits = readPaymentSplitMap();
           state.history = data.map(row => {
-            const split = localSplits[`${row.trade_date}|${row.bl_no}`] || {};
-            return ({
-            id: row.id,
-            date: row.trade_date,
-            bl: row.bl_no,
-            supplier: row.supplier,
-            term: row.incoterm,
-            kg: Number(row.weight_kg),
-            priceUsd: Number(row.price_usd),
-            yarnTotalUsd: Number(row.weight_kg) * Number(row.price_usd),
-            payFx: Number(row.pay_fx),
-            ...split,
-            duty: Number(row.duty_krw),
-            vat: Number(row.vat_krw),
-            doCost: Number(row.do_krw),
-            inland: Number(row.inland_krw),
-            clearance: Number(row.clearance_krw),
-            remittanceFee: Number(row.remittance_fee_krw ?? split.remittanceFee ?? 0),
-            overseasBankFee: Number(row.overseas_bank_fee_krw ?? split.overseasBankFee ?? 0),
-            cableFee: Number(row.cable_fee_krw ?? split.cableFee ?? 0),
-            fxLoss: Number(row.fx_loss_krw ?? split.fxLoss ?? 0)
-          });
+            const localSplit = localSplits[`${row.trade_date}|${row.bl_no}`] || {};
+            const dj = (row.detail_json && typeof row.detail_json === 'object') ? row.detail_json : {};
+            const merged = { ...localSplit };
+            ['payTerm', 'payPct1', 'payFx1', 'payPct2', 'payFx2', 'feeDetail', 'fxLossDetail', 'doDetail'].forEach(k => {
+              if (dj[k] !== undefined) merged[k] = dj[k];
+            });
+            return {
+              id: row.id,
+              date: row.trade_date,
+              bl: row.bl_no,
+              supplier: row.supplier,
+              term: row.incoterm,
+              kg: Number(row.weight_kg),
+              priceUsd: Number(row.price_usd),
+              yarnTotalUsd: Number(row.weight_kg) * Number(row.price_usd),
+              payFx: Number(row.pay_fx),
+              ...merged,
+              duty: Number(row.duty_krw),
+              vat: Number(row.vat_krw),
+              doCost: Number(row.do_krw),
+              inland: Number(row.inland_krw),
+              clearance: Number(row.clearance_krw),
+              remittanceFee: Number(row.remittance_fee_krw ?? merged.remittanceFee ?? 0),
+              overseasBankFee: Number(row.overseas_bank_fee_krw ?? merged.overseasBankFee ?? 0),
+              cableFee: Number(row.cable_fee_krw ?? merged.cableFee ?? 0),
+              fxLoss: Number(row.fx_loss_krw ?? merged.fxLoss ?? 0)
+            };
           });
           saveHistory();
           if (state.activeTab === 'history') renderHistorySheet();
         }
+        updateCloudBadge('connected', formatSyncTime());
         if (showFeedback) showToast('클라우드 DB에서 최신 거래 이력을 불러왔습니다.');
         return true;
       } catch (err) {
+        updateCloudBadge('error');
         if (showFeedback) showToast('DB 연결 오류: ' + (err?.message || '테이블/키를 확인하세요.'));
         return false;
       }
@@ -2177,7 +2336,7 @@
     function savePaymentSplitMap(history = state.history) {
       const map = readPaymentSplitMap();
       history.forEach(h => {
-        if (h.payTerm || Number.isFinite(Number(h.payPct1)) || Number(h.remittanceFee) || Number(h.overseasBankFee) || Number(h.cableFee) || Number(h.fxLoss) || h.feeDetail || h.doDetail) {
+        if (h.payTerm || Number.isFinite(Number(h.payPct1)) || Number(h.remittanceFee) || Number(h.overseasBankFee) || Number(h.cableFee) || Number(h.fxLoss) || h.feeDetail || h.fxLossDetail || h.doDetail) {
           map[`${h.date}|${h.bl}`] = {
             payTerm: h.payTerm, payPct1: h.payPct1, payFx1: h.payFx1, payPct2: h.payPct2, payFx2: h.payFx2,
             remittanceFee: Number(h.remittanceFee) || 0,
@@ -2185,6 +2344,7 @@
             cableFee: Number(h.cableFee) || 0,
             fxLoss: Number(h.fxLoss) || 0,
             feeDetail: h.feeDetail || null,
+            fxLossDetail: h.fxLossDetail || null,
             doDetail: h.doDetail || null
           };
         }
@@ -2229,6 +2389,9 @@
           cabF ? `전신 ${fmt(cabF)}` : ''
         ].filter(Boolean).join(' · ');
         const fxLoss = Number(h.fxLoss) || 0;
+        const fxD = h.fxLossDetail;
+        const fxP2Active = fxD && (Number(fxD.p2) !== 0 || (Number(fxD.p1) !== 0 && fxLoss !== Number(fxD.p1)));
+        const fxTip = fxD ? `1차: ${Number(fxD.p1) > 0 ? '+' : ''}${fmt(fxD.p1 || 0)}원 / 2차: ${Number(fxD.p2) > 0 ? '+' : ''}${fmt(fxD.p2 || 0)}원` : '';
         const dd = h.doDetail;
         const doTip = dd && Array.isArray(dd.items)
           ? `D/O 세부(환율 ${dd.doFx || ''}원): ` + dd.items.filter(x => x.include !== false).map(x => `${x.name} ${x.curr === 'USD' ? '$' + x.rate : fmt(x.rate) + '원'}`).join(', ')
@@ -2244,7 +2407,7 @@
             <td class="px-3 py-2.5 text-right">${fmt(weightedPaymentFx(h), 2)}원${h.payTerm ? `<br><span class="text-[10px] text-slate-500">${h.payTerm}: ${fmt(h.payPct1,1)}%@${fmt(h.payFx1,1)} + ${fmt(h.payPct2,1)}%@${fmt(h.payFx2,1)}</span>` : ''}</td>
             <td class="px-3 py-2.5 text-right" title="${doTip}">${fmt(m.customsExtras)}원${dd ? `<br><span class="text-[10px] text-indigo-600">D/O ${dd.items?.filter(x => x.include !== false).length || 0}항목</span>` : ''}</td>
             <td class="px-3 py-2.5 text-right ${m.bankFees > 0 ? 'text-amber-700 font-semibold' : 'text-slate-400'}" title="${feeTooltip}">${fmt(m.bankFees)}원${p2HasFee ? ' <span class="text-[10px] text-amber-600">(1+2차)</span>' : ''}${feeParts ? `<br><span class="text-[10px] font-normal text-slate-500">${feeParts}</span>` : ''}</td>
-            <td class="px-3 py-2.5 text-right ${fxLoss > 0 ? 'text-rose-600 font-semibold' : fxLoss < 0 ? 'text-emerald-600 font-semibold' : 'text-slate-400'}">${fxLoss > 0 ? '+' : ''}${fmt(fxLoss)}원</td>
+            <td class="px-3 py-2.5 text-right ${fxLoss > 0 ? 'text-rose-600 font-semibold' : fxLoss < 0 ? 'text-emerald-600 font-semibold' : 'text-slate-400'}" title="${fxTip}">${fxLoss > 0 ? '+' : ''}${fmt(fxLoss)}원${fxP2Active ? `<br><span class="text-[10px] font-normal text-slate-500">1차 ${Number(fxD.p1) > 0 ? '+' : ''}${fmt(fxD.p1 || 0)} · 2차 ${Number(fxD.p2) > 0 ? '+' : ''}${fmt(fxD.p2 || 0)}</span>` : ''}</td>
             <td class="px-3 py-2.5 text-right text-indigo-700 font-semibold">${fmt(m.extrasUnit, 1)}원</td>
             <td class="px-3 py-2.5 text-right bg-blue-50/40 font-bold text-blue-800">${fmt(m.netUnit, 1)}원</td>
             <td class="px-3 py-2.5 text-center">
@@ -2267,7 +2430,6 @@
           const fieldId = ['hDate','hBl','hSupplier','hTerm','hKg','hDuty','hVat','hDo','hInland','hClearance'][i];
           document.getElementById(fieldId).value = rec[key];
         });
-        document.getElementById('hFxLoss').value = Number(rec.fxLoss) || 0;
         document.getElementById('hYarnTotalUsd').value = Number(rec.yarnTotalUsd ?? (rec.kg * rec.priceUsd)).toFixed(2);
         syncHistoryYarnPrice();
         document.getElementById('hPayTerm').value = rec.payTerm || 'T/T 100%';
@@ -2277,6 +2439,7 @@
         document.getElementById('hPayFx2').value = rec.payFx2 ?? rec.payFx;
         syncWeightedPaymentFx();
         setFormBankFees(rec.feeDetail, rec);
+        setFormFxLoss(rec.fxLossDetail, rec.fxLoss);
         setFormDoDetail(rec.doDetail || null, !!rec.doDetail);
         updateHistoryFormPreview();
         document.getElementById('historyFormTitle').textContent = '실거래 수정';
@@ -2286,19 +2449,33 @@
       }));
 
       document.querySelectorAll('[data-del-hist]').forEach(btn => {
-        btn.addEventListener('click', e => {
+        btn.addEventListener('click', async e => {
           const id = e.currentTarget.dataset.delHist;
           if (state.history.length <= 1) {
             showToast('최소 1건의 실적은 유지해야 합니다.');
             return;
           }
+          const targetRec = state.history.find(x => String(x.id) === String(id));
           state.history = state.history.filter(x => String(x.id) !== String(id));
+          if (targetRec) {
+            const splits = readPaymentSplitMap();
+            delete splits[`${targetRec.date}|${targetRec.bl}`];
+            try { localStorage.setItem('raon_yarn_payment_splits_v1', JSON.stringify(splits)); } catch (err) {}
+          }
           saveHistory();
           renderHistorySheet();
-          if (sbClient && !String(id).startsWith('h_')) {
-            sbClient.from('yarn_transactions').delete().eq('id', id).then(() => {
+          const client = ensureSbClient();
+          if (client && !String(id).startsWith('h_')) {
+            try {
+              updateCloudBadge('saving');
+              const { error } = await client.from('yarn_transactions').delete().eq('id', id);
+              if (error) throw error;
+              updateCloudBadge('connected', formatSyncTime());
               showToast('클라우드 DB에서 삭제되었습니다.');
-            });
+            } catch (delErr) {
+              updateCloudBadge('error');
+              showToast('클라우드 DB 삭제 실패: ' + (delErr?.message || '연결 확인'));
+            }
           }
         });
       });
@@ -2640,6 +2817,26 @@
       document.getElementById('hCab2Curr').value = p2.cabCurr === 'USD' ? 'USD' : 'KRW';
     }
 
+    function computeFormFxLoss() {
+      const fx1 = parseFloat(document.getElementById('hFxLoss1')?.value) || 0;
+      const fx2 = parseFloat(document.getElementById('hFxLoss2')?.value) || 0;
+      const total = Math.round(fx1 + fx2);
+      const sumEl = document.getElementById('hFxLoss');
+      if (sumEl) sumEl.value = total;
+      return { fx1: Math.round(fx1), fx2: Math.round(fx2), total, fxLossDetail: { p1: Math.round(fx1), p2: Math.round(fx2) } };
+    }
+
+    function setFormFxLoss(fxLossDetail, fallbackTotal = 0) {
+      const hasSplit = fxLossDetail && (fxLossDetail.p1 !== undefined || fxLossDetail.p2 !== undefined);
+      const fx1 = hasSplit ? (Number(fxLossDetail.p1) || 0) : (Number(fallbackTotal) || 0);
+      const fx2 = hasSplit ? (Number(fxLossDetail.p2) || 0) : 0;
+      const el1 = document.getElementById('hFxLoss1');
+      const el2 = document.getElementById('hFxLoss2');
+      if (el1) el1.value = Math.round(fx1);
+      if (el2) el2.value = Math.round(fx2);
+      computeFormFxLoss();
+    }
+
     function resetHistoryFeeInputs() {
       FEE_INPUT_IDS.forEach(id => {
         const el = document.getElementById(id);
@@ -2649,6 +2846,7 @@
         const el = document.getElementById(id);
         if (el) el.value = 'KRW';
       });
+      setFormFxLoss(null, 0);
     }
 
     function updateHistoryFormPreview() {
@@ -2660,7 +2858,8 @@
       const doCost = parseFloat(document.getElementById('hDo')?.value) || 0;
       const inland = parseFloat(document.getElementById('hInland')?.value) || 0;
       const clearance = parseFloat(document.getElementById('hClearance')?.value) || 0;
-      const fxLoss = parseFloat(document.getElementById('hFxLoss')?.value) || 0;
+      const fxCalc = computeFormFxLoss();
+      const fxLoss = fxCalc.total;
 
       const feeCalc = computeFormBankFees();
       const hintMap = [
@@ -2680,9 +2879,10 @@
       const sub2El = document.getElementById('hBankFee2Sub');
       const badgeEl = document.getElementById('bankFeeTotalBadge');
       const box2El = document.getElementById('bankFee2Box');
-      if (sub1El) sub1El.textContent = `${fmt(feeCalc.p1TotalKrw)}원`;
-      if (sub2El) sub2El.textContent = `${fmt(feeCalc.p2TotalKrw)}원`;
-      if (badgeEl) badgeEl.textContent = `합계 ${fmt(feeCalc.totalKrw)}원`;
+      const fmtFxInline = v => v ? ` · 차손 ${v > 0 ? '+' : ''}${fmt(v)}원` : '';
+      if (sub1El) sub1El.textContent = `${fmt(feeCalc.p1TotalKrw)}원${fmtFxInline(fxCalc.fx1)}`;
+      if (sub2El) sub2El.textContent = `${fmt(feeCalc.p2TotalKrw)}원${fmtFxInline(fxCalc.fx2)}`;
+      if (badgeEl) badgeEl.textContent = `수수료 ${fmt(feeCalc.totalKrw)}원` + (fxLoss ? ` · 외환차손 ${fxLoss > 0 ? '+' : ''}${fmt(fxLoss)}원` : '');
       if (box2El) box2El.classList.toggle('opacity-60', pct2 <= 0);
 
       const box = document.getElementById('historyFormPreview');
@@ -2721,15 +2921,16 @@
       document.getElementById('hOv2Curr').value = document.getElementById('hOv1Curr').value;
       document.getElementById('hCab2').value = document.getElementById('hCab1').value;
       document.getElementById('hCab2Curr').value = document.getElementById('hCab1Curr').value;
+      document.getElementById('hFxLoss2').value = document.getElementById('hFxLoss1').value;
       updateHistoryFormPreview();
-      showToast('1차 수수료를 2차에 복사했습니다.');
+      showToast('1차 수수료·외환차손을 2차에 복사했습니다.');
     });
 
     document.getElementById('cancelHistoryEditBtn').addEventListener('click', () => {
       state.editingHistoryId = null;
       document.getElementById('addHistoryForm').reset();
       resetHistoryFeeInputs();
-      document.getElementById('hFxLoss').value = 0;
+      setFormFxLoss(null, 0);
       setFormDoDetail(null, false);
       document.getElementById('historyFormTitle').textContent = '실제 거래 입력';
       document.getElementById('historySubmitLabel').textContent = '실거래 저장';
@@ -2759,7 +2960,7 @@
     }
     document.getElementById('hYarnTotalUsd').addEventListener('input', () => syncHistoryYarnPrice());
     document.getElementById('hKg').addEventListener('input', () => syncHistoryYarnPrice(true));
-    ['hDuty','hVat','hInland','hClearance','hFxLoss',...FEE_INPUT_IDS].forEach(id => {
+    ['hDuty','hVat','hInland','hClearance','hFxLoss1','hFxLoss2',...FEE_INPUT_IDS].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('input', updateHistoryFormPreview);
     });
@@ -2788,7 +2989,7 @@
       document.getElementById('hDo').value = Math.round(est.doCost);
       document.getElementById('hInland').value = Math.round(est.inlandCost);
       document.getElementById('hClearance').value = Math.round(est.clearanceCost);
-      document.getElementById('hFxLoss').value = 0;
+      setFormFxLoss(null, 0);
       resetHistoryFeeInputs();
       setFormDoDetail(null, false);
       updateHistoryFormPreview();
@@ -2799,6 +3000,7 @@
       const payPct1 = parseFloat(document.getElementById('hPayPct1').value) || 0;
       const payPct2 = parseFloat(document.getElementById('hPayPct2').value) || 0;
       const feeCalc = computeFormBankFees();
+      const fxCalc = computeFormFxLoss();
       return {
         id: editingId || 'h_' + Date.now(),
         date: document.getElementById('hDate').value,
@@ -2822,8 +3024,9 @@
         remittanceFee: feeCalc.remittanceFee,
         overseasBankFee: feeCalc.overseasBankFee,
         cableFee: feeCalc.cableFee,
-        fxLoss: parseFloat(document.getElementById('hFxLoss').value) || 0,
+        fxLoss: fxCalc.total,
         feeDetail: feeCalc.feeDetail,
+        fxLossDetail: fxCalc.fxLossDetail,
         doDetail: doDetailState.active ? cloneDoDetail(doDetailState) : null
       };
     }
@@ -2845,7 +3048,8 @@
         remittance_fee_krw: rec.remittanceFee,
         overseas_bank_fee_krw: rec.overseasBankFee,
         cable_fee_krw: rec.cableFee,
-        fx_loss_krw: rec.fxLoss
+        fx_loss_krw: rec.fxLoss,
+        detail_json: buildRecordDetailJson(rec)
       };
 
       if (editingId) {
@@ -2856,37 +3060,68 @@
       saveHistory();
       renderHistorySheet();
       state.editingHistoryId = null;
+      document.getElementById('addHistoryForm').reset();
+      resetHistoryFeeInputs();
+      setFormFxLoss(null, 0);
+      setFormDoDetail(null, false);
       document.getElementById('historyFormTitle').textContent = '실제 거래 입력';
       document.getElementById('historySubmitLabel').textContent = '실거래 저장';
       document.getElementById('cancelHistoryEditBtn').classList.add('hidden');
+      syncHistoryYarnPrice();
+      syncWeightedPaymentFx();
 
-      if (sbClient) {
+      const client = ensureSbClient();
+      if (client) {
         try {
+          updateCloudBadge('saving');
           const writeToCloud = async (payload) => {
             if (editingId && !String(editingId).startsWith('h_')) {
-              const { error } = await sbClient.from('yarn_transactions').update(payload).eq('id', editingId);
+              const { data, error } = await client.from('yarn_transactions').update(payload).eq('id', editingId).select();
               if (error) throw error;
+              if (!data || data.length === 0) {
+                const ins = await client.from('yarn_transactions').insert([payload]).select();
+                if (ins.error) throw ins.error;
+                if (ins.data?.[0]) rec.id = ins.data[0].id;
+              }
             } else {
-              const { data, error } = await sbClient.from('yarn_transactions').insert([payload]).select();
+              const { data, error } = await client.from('yarn_transactions').insert([payload]).select();
               if (error) throw error;
               if (data?.[0]) rec.id = data[0].id;
             }
           };
-          try {
-            await writeToCloud(cloudRow);
-          } catch (colErr) {
-            const msg = String(colErr?.message || '');
-            if (/remittance_fee_krw|overseas_bank_fee_krw|cable_fee_krw|fx_loss_krw|column|schema/i.test(msg)) {
-              const { remittance_fee_krw, overseas_bank_fee_krw, cable_fee_krw, fx_loss_krw, ...legacyRow } = cloudRow;
-              await writeToCloud(legacyRow);
-            } else {
+
+          const optionalCols = ['detail_json', 'remittance_fee_krw', 'overseas_bank_fee_krw', 'cable_fee_krw', 'fx_loss_krw'];
+          let attemptPayload = { ...cloudRow };
+          let savedOk = false;
+          for (let attempt = 0; attempt <= optionalCols.length; attempt++) {
+            try {
+              await writeToCloud(attemptPayload);
+              savedOk = true;
+              break;
+            } catch (colErr) {
+              const msg = String(colErr?.message || '');
+              const missingCol = optionalCols.find(c => msg.includes(c));
+              if (missingCol && missingCol in attemptPayload) {
+                delete attemptPayload[missingCol];
+                continue;
+              }
+              if (/schema|column|PGRST204/i.test(msg)) {
+                const { detail_json, remittance_fee_krw, overseas_bank_fee_krw, cable_fee_krw, fx_loss_krw, ...legacyRow } = attemptPayload;
+                await writeToCloud(legacyRow);
+                savedOk = true;
+                break;
+              }
               throw colErr;
             }
           }
-          saveHistory();
-          renderHistorySheet();
-          showToast(customToast || (editingId ? '수정 내용이 클라우드 DB에 저장되었습니다.' : '클라우드 DB에 실적이 저장되었습니다.'));
+          if (savedOk) {
+            saveHistory();
+            renderHistorySheet();
+            updateCloudBadge('connected', formatSyncTime());
+            showToast(customToast || (editingId ? '수정 내용이 클라우드 DB에 저장되었습니다.' : '클라우드 DB에 실적이 저장되었습니다.'));
+          }
         } catch (err) {
+          updateCloudBadge('error');
           showToast('화면에는 저장했지만 클라우드 동기화에 실패했습니다. 연결 상태를 확인하세요.');
         }
       } else {
@@ -3149,15 +3384,27 @@
         };
       }
 
-      // 10) 외환차손 / 외환차익
-      const fxLossM = allText.match(/(?:외환\s*차손|환차손)[^\d\-\n]{0,16}(-?[\d,]+)/i);
-      const fxGainM = allText.match(/(?:외환\s*차익|환차익)[^\d\n]{0,16}([\d,]+)/i);
-      if (fxLossM) {
-        const v = parseNumToken(fxLossM[1]);
-        if (v !== null) found.fxLoss = Math.round(v);
-      } else if (fxGainM) {
-        const v = parseNumToken(fxGainM[1]);
-        if (v !== null) found.fxLoss = -Math.round(v);
+      // 10) 외환차손 / 외환차익 (1차·2차 분리 인식 지원)
+      const extractDocFxLoss = (txt) => {
+        const lossM = txt.match(/(?:외환\s*차손|환차손)[^\d\-\n]{0,16}(-?[\d,]+)/i);
+        if (lossM) {
+          const v = parseNumToken(lossM[1]);
+          if (v !== null) return Math.round(v);
+        }
+        const gainM = txt.match(/(?:외환\s*차익|환차익)[^\d\n]{0,16}([\d,]+)/i);
+        if (gainM) {
+          const v = parseNumToken(gainM[1]);
+          if (v !== null) return -Math.round(v);
+        }
+        return null;
+      };
+      const fxSlots = docs.map(doc => extractDocFxLoss(doc.fullText)).filter(v => v !== null);
+      if (fxSlots.length >= 2) {
+        found.fxLossDetail = { p1: fxSlots[0], p2: fxSlots[1] };
+        found.fxLoss = fxSlots[0] + fxSlots[1];
+      } else if (fxSlots.length === 1) {
+        found.fxLossDetail = { p1: fxSlots[0], p2: 0 };
+        found.fxLoss = fxSlots[0];
       }
 
       // 11) D/O 세부 12개 항목 인식
@@ -3242,8 +3489,8 @@
           document.getElementById('hPayFx1').value = existingDup.payFx1 ?? existingDup.payFx;
           document.getElementById('hPayPct2').value = existingDup.payPct2 ?? 0;
           document.getElementById('hPayFx2').value = existingDup.payFx2 ?? existingDup.payFx;
-          document.getElementById('hFxLoss').value = Number(existingDup.fxLoss) || 0;
           setFormBankFees(existingDup.feeDetail, existingDup);
+          setFormFxLoss(existingDup.fxLossDetail, existingDup.fxLoss);
           setFormDoDetail(existingDup.doDetail || null, !!existingDup.doDetail);
         }
 
@@ -3268,7 +3515,8 @@
         if (found.doCost !== undefined) document.getElementById('hDo').value = found.doCost;
         if (found.inland !== undefined) document.getElementById('hInland').value = found.inland;
         if (found.clearance !== undefined) document.getElementById('hClearance').value = found.clearance;
-        if (found.fxLoss !== undefined) document.getElementById('hFxLoss').value = found.fxLoss;
+        if (found.fxLossDetail) setFormFxLoss(found.fxLossDetail, found.fxLoss);
+        else if (found.fxLoss !== undefined) setFormFxLoss(null, found.fxLoss);
         if (found.feeDetail) setFormBankFees(found.feeDetail);
         if (found.doDetail) setFormDoDetail(found.doDetail, true);
         updateHistoryFormPreview();
@@ -3355,14 +3603,16 @@
     }
 
     document.getElementById('exportHistoryCsvBtn').addEventListener('click', () => {
-      const headers = ['수리일자', 'B/L번호', '업체명', '조건', '중량(kg)', '원사 결제총액(USD)', '원사단가($/kg)', '가중평균 결제환율', '원사대(원)', '관세(원)', '수입부가세(원)', 'D/O비용(원)', '내륙운송료(원)', '통관수수료(원)', '부대비(원/kg)', '순입고단가(원/kg)', '결제조건', '1차비율(%)', '1차환율', '2차비율(%)', '2차환율', '송금수수료(원)', '해외은행수수료(원)', '전신료(원)', '외환차손(원)'];
+      const headers = ['수리일자', 'B/L번호', '업체명', '조건', '중량(kg)', '원사 결제총액(USD)', '원사단가($/kg)', '가중평균 결제환율', '원사대(원)', '관세(원)', '수입부가세(원)', 'D/O비용(원)', '내륙운송료(원)', '통관수수료(원)', '부대비(원/kg)', '순입고단가(원/kg)', '결제조건', '1차비율(%)', '1차환율', '2차비율(%)', '2차환율', '송금수수료(원)', '해외은행수수료(원)', '전신료(원)', '외환차손(원)', '1차 외환차손(원)', '2차 외환차손(원)'];
       const rows = state.history.map(h => {
         const m = calcHistMetrics(h);
+        const fx1 = h.fxLossDetail ? Math.round(h.fxLossDetail.p1 || 0) : Math.round(h.fxLoss || 0);
+        const fx2 = h.fxLossDetail ? Math.round(h.fxLossDetail.p2 || 0) : 0;
         return [
           h.date, h.bl, h.supplier, h.term, h.kg, Number(h.yarnTotalUsd ?? h.kg * h.priceUsd).toFixed(2), Number(h.priceUsd).toFixed(6), Number(weightedPaymentFx(h)).toFixed(2),
           Math.round(m.yarnKrw), Math.round(h.duty), Math.round(h.vat), Math.round(h.doCost), Math.round(h.inland), Math.round(h.clearance),
           m.extrasUnit.toFixed(1), m.netUnit.toFixed(1), h.payTerm || '', h.payPct1 ?? '', h.payFx1 ?? '', h.payPct2 ?? '', h.payFx2 ?? '',
-          Math.round(h.remittanceFee || 0), Math.round(h.overseasBankFee || 0), Math.round(h.cableFee || 0), Math.round(h.fxLoss || 0)
+          Math.round(h.remittanceFee || 0), Math.round(h.overseasBankFee || 0), Math.round(h.cableFee || 0), Math.round(h.fxLoss || 0), fx1, fx2
         ].join(',');
       });
       const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
@@ -3414,7 +3664,8 @@
             remittanceFee: cols.length >= 24 ? (parseFloat(cols[21]) || 0) : 0,
             overseasBankFee: cols.length >= 24 ? (parseFloat(cols[22]) || 0) : 0,
             cableFee: cols.length >= 24 ? (parseFloat(cols[23]) || 0) : 0,
-            fxLoss: cols.length >= 25 ? (parseFloat(cols[24]) || 0) : 0
+            fxLoss: cols.length >= 25 ? (parseFloat(cols[24]) || 0) : 0,
+            fxLossDetail: cols.length >= 27 ? { p1: parseFloat(cols[25]) || 0, p2: parseFloat(cols[26]) || 0 } : null
           });
         }
         if (imported.length) {
@@ -3471,23 +3722,66 @@
       showToast('클라우드 연결이 해제되었습니다 (로컬 모드).');
     });
 
-    document.getElementById('syncCloudHistoryBtn').addEventListener('click', () => fetchCloudHistory(true));
+    document.getElementById('syncCloudHistoryBtn').addEventListener('click', async () => {
+      await Promise.all([fetchCloudHistory(true), pullCloudSimulatorState()]);
+    });
+
+    async function pushAllToCloudNow() {
+      const client = ensureSbClient();
+      if (!client) {
+        showToast('먼저 상단에서 Supabase 클라우드 DB를 연결해주세요.');
+        return;
+      }
+      updateCloudBadge('saving');
+      let syncedCount = 0;
+      const simOk = await pushCloudSimulatorState(false);
+      for (const h of state.history) {
+        const detail = buildRecordDetailJson(h);
+        if (!String(h.id).startsWith('h_')) {
+          const { error } = await client.from('yarn_transactions').update({ detail_json: detail }).eq('id', h.id);
+          if (!error) syncedCount++;
+        } else {
+          const dupCheck = await client.from('yarn_transactions').select('id').eq('trade_date', h.date).eq('bl_no', h.bl).maybeSingle();
+          if (dupCheck.data?.id) {
+            h.id = dupCheck.data.id;
+            const { error } = await client.from('yarn_transactions').update({ detail_json: detail }).eq('id', h.id);
+            if (!error) syncedCount++;
+          } else {
+            const { data, error } = await client.from('yarn_transactions').insert([{
+              trade_date: h.date, bl_no: h.bl, supplier: h.supplier, incoterm: h.term,
+              weight_kg: h.kg, price_usd: h.priceUsd, pay_fx: h.payFx,
+              duty_krw: h.duty, vat_krw: h.vat, do_krw: h.doCost, inland_krw: h.inland, clearance_krw: h.clearance,
+              remittance_fee_krw: h.remittanceFee || 0, overseas_bank_fee_krw: h.overseasBankFee || 0,
+              cable_fee_krw: h.cableFee || 0, fx_loss_krw: h.fxLoss || 0, detail_json: detail
+            }]).select();
+            if (!error && data?.[0]) { h.id = data[0].id; syncedCount++; }
+          }
+        }
+      }
+      saveHistory();
+      renderHistorySheet();
+      if (simOk) {
+        updateCloudBadge('connected', formatSyncTime());
+        showToast(`시뮬레이터 설정 및 거래 세부내역(${syncedCount}건)을 클라우드에 저장했습니다.`);
+      } else {
+        updateCloudBadge('error');
+        showToast('클라우드 저장 중 일부 오류가 발생했습니다. SQL 설정을 확인하세요.');
+      }
+    }
+    document.getElementById('pushCloudNowBtn').addEventListener('click', pushAllToCloudNow);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && cloudSimPushTimer) {
+        pushCloudSimulatorState(false);
+      }
+    });
 
     
     window.addEventListener('DOMContentLoaded', () => {
       if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       }
-      document.getElementById('globalFxSlider').value = state.globalFx;
-      document.getElementById('globalFxInput').value = state.globalFx;
-      document.getElementById('globalFxLabel').textContent = `${fmt(state.globalFx, 1)}원`;
-      document.getElementById('customsFxInput').value = state.customsFx;
-      document.getElementById('customsFxInput').disabled = state.syncCustomsFx;
-      document.getElementById('syncCustomsToggle').checked = state.syncCustomsFx;
-      document.getElementById('domesticInput').value = state.domesticPrice;
-      document.getElementById('kgPerCntrInput').value = state.kgPerCntr;
-      document.getElementById('cntrCountSelect').value = String(state.cntrCount);
-      document.getElementById('totalKgBadge').textContent = `${fmt(state.kgPerCntr * state.cntrCount)} kg`;
+      applySimulatorControlsToDom();
       renderDoDetailPanel(false);
       updateHistoryFormPreview();
       renderCards();
