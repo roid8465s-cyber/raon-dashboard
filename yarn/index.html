@@ -276,35 +276,102 @@
       </div>
     </section>
 
-    <!-- Freight Breakdown Reference Drawer / Section -->
-    <section class="hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+    <!-- Freight Breakdown Reference Table: FOB vs CIF -->
+    <section id="fobCifRefSection" class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div class="border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-sm font-bold text-slate-900">항구별 기본 물류비 프리셋 (IS SEA&AIR 견적 참고)</h3>
-          <p class="text-xs text-slate-500">운임 변동 시 각 카드에서 직접 수정하거나 아래 프리셋을 카드에 바로 적용할 수 있습니다.</p>
+          <h3 class="text-sm font-bold text-slate-900">FOB vs CIF 조건별 상세 비용 기준표 (40HQ · 실정산 및 포워더 견적 기준)</h3>
+          <p class="text-xs text-slate-500">FOB는 해상운임(O/F)·LSS·적하보험을 수입자가 별도 부담(과세가격 포함), CIF는 수출자 원사대에 포함됩니다. 2번 탭 카드에서 13개 세부항목을 직접 조정할 수 있습니다.</p>
         </div>
+        <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">VAT 10% 별도항목(Handling·DOC) 포함</span>
       </div>
-      <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs tabular-nums">
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-          <div class="font-bold text-slate-900">FOB 인천</div>
-          <div class="mt-1 text-slate-600">해상·USD 부대: <strong>$2,170</strong> (O/F $1,200+LSS $400+기타 $570)</div>
-          <div class="text-slate-600">국내항: <strong>309,090원</strong> · 내륙: <strong>504,130원</strong></div>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-          <div class="font-bold text-slate-900">FOB 부산</div>
-          <div class="mt-1 text-slate-600">해상·USD 부대: <strong>$1,570</strong> (O/F $600+LSS $400+기타 $570)</div>
-          <div class="text-slate-600">국내항: <strong>309,548원</strong> · 내륙: <strong>828,960원</strong></div>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-          <div class="font-bold text-slate-900">CIF 인천</div>
-          <div class="mt-1 text-slate-600">해상·USD 부대: <strong>$570</strong> (Handling/BAF/CAF/CRS)</div>
-          <div class="text-slate-600">국내항: <strong>309,090원</strong> · 내륙: <strong>504,130원</strong></div>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-          <div class="font-bold text-slate-900">CIF 부산</div>
-          <div class="mt-1 text-slate-600">해상·USD 부대: <strong>$570</strong> (Handling/BAF/CAF/CRS)</div>
-          <div class="text-slate-600">국내항: <strong>309,548원</strong> · 내륙: <strong>828,960원</strong></div>
-        </div>
+      <div class="overflow-x-auto">
+        <table id="fobCifRefTable" class="w-full min-w-[920px] text-left text-xs tabular-nums">
+          <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <tr>
+              <th class="px-4 py-2.5 font-semibold">비용 항목</th>
+              <th class="px-3 py-2.5 font-semibold text-center">부담 주체</th>
+              <th class="px-3 py-2.5 font-semibold text-right bg-amber-50/50 text-amber-900">FOB 부산 (실제정산)</th>
+              <th class="px-3 py-2.5 font-semibold text-right bg-emerald-50/50 text-emerald-900">CIF 부산 (실제정산)</th>
+              <th class="px-3 py-2.5 font-semibold text-right">FOB 인천 (견적 40FT)</th>
+              <th class="px-3 py-2.5 font-semibold text-right">CIF 인천 (견적 40FT)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-700">
+            <tr>
+              <td class="px-4 py-2 font-medium text-slate-900">Ocean Freight (해상운임)</td>
+              <td class="px-3 py-2 text-center"><span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">FOB만 별도</span></td>
+              <td class="px-3 py-2 text-right font-semibold">$600</td>
+              <td class="px-3 py-2 text-right text-emerald-700">수출자 포함 ($0)</td>
+              <td class="px-3 py-2 text-right font-semibold">$1,200</td>
+              <td class="px-3 py-2 text-right text-emerald-700">수출자 포함 ($0)</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-2 font-medium text-slate-900">LSS (저유황할증료 · 수출자 협의)</td>
+              <td class="px-3 py-2 text-center"><span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">FOB만 별도</span></td>
+              <td class="px-3 py-2 text-right font-semibold">$400</td>
+              <td class="px-3 py-2 text-right text-emerald-700">수출자 포함 ($0)</td>
+              <td class="px-3 py-2 text-right font-semibold">$400</td>
+              <td class="px-3 py-2 text-right text-emerald-700">수출자 포함 ($0)</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-2 font-medium text-slate-900">적하보험료 (INSURANCE)</td>
+              <td class="px-3 py-2 text-center"><span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">FOB만 별도</span></td>
+              <td class="px-3 py-2 text-right font-semibold">3,720원</td>
+              <td class="px-3 py-2 text-right text-emerald-700">수출자 포함 (0원)</td>
+              <td class="px-3 py-2 text-right font-semibold">3,720원</td>
+              <td class="px-3 py-2 text-right text-emerald-700">수출자 포함 (0원)</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-2 font-medium text-slate-900">Handling Charge + BAF + CAF + CRS <span class="text-[10px] text-slate-400">(Handling VAT포함)</span></td>
+              <td class="px-3 py-2 text-center"><span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">공통 부담</span></td>
+              <td class="px-3 py-2 text-right">$575 <span class="text-[10px] text-slate-400">($55+$380+$60+$80)</span></td>
+              <td class="px-3 py-2 text-right">$575 <span class="text-[10px] text-slate-400">($55+$380+$60+$80)</span></td>
+              <td class="px-3 py-2 text-right">$575</td>
+              <td class="px-3 py-2 text-right">$575</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-2 font-medium text-slate-900">국내항 부대비 (THC·Cleaning·Security·Safety·Wharf·DOC+VAT)</td>
+              <td class="px-3 py-2 text-center"><span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">공통 부담</span></td>
+              <td class="px-3 py-2 text-right">313,666원</td>
+              <td class="px-3 py-2 text-right">313,090원</td>
+              <td class="px-3 py-2 text-right">313,090원</td>
+              <td class="px-3 py-2 text-right">313,090원</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-2 font-medium text-slate-900">내륙운송료 (항구 → 화성)</td>
+              <td class="px-3 py-2 text-center"><span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">공통 부담</span></td>
+              <td class="px-3 py-2 text-right">1,106,710원</td>
+              <td class="px-3 py-2 text-right">1,188,990원</td>
+              <td class="px-3 py-2 text-right">504,130원</td>
+              <td class="px-3 py-2 text-right">504,130원</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-2 font-medium text-slate-900">통관수수료 (관세사)</td>
+              <td class="px-3 py-2 text-center"><span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">공통 부담</span></td>
+              <td class="px-3 py-2 text-right">113,608원</td>
+              <td class="px-3 py-2 text-right">110,688원</td>
+              <td class="px-3 py-2 text-right">113,608원</td>
+              <td class="px-3 py-2 text-right">113,608원</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-2 font-medium text-slate-900">은행수수료 (송금·해외은행·전신)</td>
+              <td class="px-3 py-2 text-center"><span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">송금 회차별</span></td>
+              <td class="px-3 py-2 text-right">28,000원 <span class="text-[10px] text-slate-400">(1회)</span></td>
+              <td class="px-3 py-2 text-right">103,715원 <span class="text-[10px] text-slate-400">(2회 T/T 30/70)</span></td>
+              <td class="px-3 py-2 text-right">28,000원</td>
+              <td class="px-3 py-2 text-right">28,000원</td>
+            </tr>
+            <tr class="bg-slate-50 font-semibold text-slate-900">
+              <td class="px-4 py-2.5">관세 과세표준 (4% 기준)</td>
+              <td class="px-3 py-2.5 text-center"><span class="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-800">세관 기준</span></td>
+              <td class="px-3 py-2.5 text-right text-amber-800">원사대 + USD운임($1,570)</td>
+              <td class="px-3 py-2.5 text-right text-emerald-800">원사대만 적용 ($0 가산)</td>
+              <td class="px-3 py-2.5 text-right text-amber-800">원사대 + USD운임($2,170)</td>
+              <td class="px-3 py-2.5 text-right text-emerald-800">원사대만 적용 ($0 가산)</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
   
@@ -381,15 +448,16 @@
           <p class="text-xs text-slate-500">원사대 제외 금액입니다. 수입부가세 포함 현금 지출과 부가세를 뺀 순부대원가를 함께 비교합니다.</p>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full min-w-[1420px] text-left text-xs tabular-nums">
+          <table class="w-full min-w-[1520px] text-left text-xs tabular-nums">
             <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
               <tr>
                 <th class="px-4 py-3 font-semibold">업체 / 조건</th>
                 <th class="px-3 py-3 font-semibold text-right">적용환율</th>
                 <th class="px-3 py-3 font-semibold text-right">해상·USD부대 ($ / 원)</th>
-                <th class="px-3 py-3 font-semibold text-right">국내항 부대 (원)</th>
+                <th class="px-3 py-3 font-semibold text-right">국내항·보험 (원)</th>
                 <th class="px-3 py-3 font-semibold text-right">내륙운송료 (원)</th>
                 <th class="px-3 py-3 font-semibold text-right">통관수수료 (원)</th>
+                <th class="px-3 py-3 font-semibold text-right">은행수수료·차손 (원)</th>
                 <th class="px-3 py-3 font-semibold text-right">관세 (원)</th>
                 <th class="px-3 py-3 font-semibold text-right">수입부가세 (원)</th>
                 <th class="px-3 py-3 font-semibold text-right">VAT 제외 순부대원가</th>
@@ -877,6 +945,107 @@
   </div>
 
 
+  <!-- Quote Detailed Cost Breakdown Modal (13-item FOB / CIF) -->
+  <div id="quoteCostModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 p-3 sm:p-4 backdrop-blur-sm">
+    <div class="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3.5">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 id="qcmTitle" class="text-base font-bold text-slate-900">견적 상세비용 (13개 항목 · FOB/CIF)</h3>
+            <span id="qcmTermBadge" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">FOB</span>
+          </div>
+          <p class="mt-0.5 text-xs text-slate-500">포함 체크·단가·통화(USD/KRW)·은행수수료를 수정하면 견적 카드의 해상·국내항 부대비가 자동 계산됩니다.</p>
+        </div>
+        <button id="closeQuoteCostModal" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto px-5 py-4 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-slate-700">무역조건 전환:</span>
+            <div class="inline-flex rounded-lg border border-slate-300 bg-white p-0.5">
+              <button type="button" id="qcmSetFobBtn" class="rounded-md px-2.5 py-1 text-[11px] font-bold transition">FOB (운임·LSS·보험 별도)</button>
+              <button type="button" id="qcmSetCifBtn" class="rounded-md px-2.5 py-1 text-[11px] font-bold transition">CIF (운임·LSS·보험 포함)</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-slate-500">실정산/견적 프리셋:</span>
+            <button type="button" data-qcm-preset="fob_busan_actual" class="rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-100">FOB 부산(실제)</button>
+            <button type="button" data-qcm-preset="cif_busan_actual" class="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100">CIF 부산(실제)</button>
+            <button type="button" data-qcm-preset="fob_incheon" class="rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">FOB 인천(견적)</button>
+            <button type="button" data-qcm-preset="cif_incheon" class="rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">CIF 인천(견적)</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+            <input id="qcmIncludeVat" type="checkbox" checked class="h-3.5 w-3.5 rounded text-blue-600" />
+            <span>과세 항목(Handling Charge · DOC fee) VAT 10% 포함 계산</span>
+          </label>
+          <span id="qcmFxInfo" class="text-[11px] font-semibold text-slate-500 tabular-nums">적용 환율: -</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full min-w-[740px] text-left text-[11px] tabular-nums">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-2.5 py-2 text-center w-10">포함</th>
+                <th class="px-2.5 py-2">항목명</th>
+                <th class="px-2.5 py-2 text-center w-20">구분</th>
+                <th class="px-2.5 py-2 text-right w-16">수량</th>
+                <th class="px-2.5 py-2 text-center w-20">통화</th>
+                <th class="px-2.5 py-2 text-right w-24">단가</th>
+                <th class="px-2.5 py-2 text-center w-16">VAT10%</th>
+                <th class="px-2.5 py-2 text-right w-28">원화 환산</th>
+                <th class="px-2.5 py-2">비고</th>
+              </tr>
+            </thead>
+            <tbody id="qcmTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:grid-cols-5">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-600">내륙운송료 (원)</label>
+            <input id="qcmInland" type="number" step="any" min="0" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-right font-bold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-600">통관수수료 (원)</label>
+            <input id="qcmClearance" type="number" step="any" min="0" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-right font-bold tabular-nums" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between">
+              <label class="text-[10px] font-semibold text-amber-800">은행수수료 (원)</label>
+              <div class="flex gap-1">
+                <button type="button" data-qcm-bank="28000" class="rounded bg-amber-100 px-1 text-[9px] font-bold text-amber-900 hover:bg-amber-200">1회</button>
+                <button type="button" data-qcm-bank="103715" class="rounded bg-amber-100 px-1 text-[9px] font-bold text-amber-900 hover:bg-amber-200">2회</button>
+              </div>
+            </div>
+            <input id="qcmBankFee" type="number" step="any" min="0" class="mt-1 w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-right font-bold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-rose-700">예상 외환차손 (원)</label>
+            <input id="qcmFxLoss" type="number" step="any" class="mt-1 w-full rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-right font-bold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-600">관세율 (%)</label>
+            <input id="qcmDutyRate" type="number" step="0.1" min="0" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-right font-bold tabular-nums" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3.5 text-xs tabular-nums">
+        <div id="qcmSummaryStrip" class="flex flex-wrap items-center gap-3 text-slate-700">-</div>
+        <div class="flex items-center gap-2">
+          <button id="cancelQuoteCostModalBtn" type="button" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">닫기</button>
+          <button id="applyQuoteCostModalBtn" type="button" class="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">견적 카드에 적용</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Supabase Cloud DB Config Modal -->
   <div id="cloudModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
@@ -920,77 +1089,218 @@
       anonKey: "sb_publishable_JicPcm9v4pEx6Qad75_VNQ_vC7XS--d"
     };
 
+    const QUOTE_COST_ITEMS_40 = [
+      { key: 'of',        name: 'Ocean Freight (해상운임)',     qty: 1, curr: 'USD', rate: 1200,   vat: false, include: true,  scope: 'fob_only', remark: 'FOB 수입자 부담 · CIF 포함' },
+      { key: 'lss',       name: 'LSS (저유황할증료)',           qty: 1, curr: 'USD', rate: 400,    vat: false, include: true,  scope: 'fob_only', remark: 'FOB 수출자 협의 · CIF 포함' },
+      { key: 'hc',        name: 'Handling Charge',            qty: 1, curr: 'USD', rate: 50,     vat: true,  include: true,  scope: 'both',     remark: 'VAT 10% 포함 시 $55' },
+      { key: 'baf',       name: 'B.A.F.',                     qty: 1, curr: 'USD', rate: 380,    vat: false, include: true,  scope: 'both',     remark: 'per Container' },
+      { key: 'caf',       name: 'C.A.F.',                     qty: 1, curr: 'USD', rate: 60,     vat: false, include: true,  scope: 'both',     remark: 'per Container' },
+      { key: 'crs',       name: 'C.R.S.',                     qty: 1, curr: 'USD', rate: 80,     vat: false, include: true,  scope: 'both',     remark: 'per Container' },
+      { key: 'thc',       name: 'Terminal Handling Charge',   qty: 1, curr: 'KRW', rate: 210000, vat: false, include: true,  scope: 'both',     remark: 'per Container' },
+      { key: 'cleaning',  name: 'Container Cleaning Charge',  qty: 1, curr: 'KRW', rate: 50000,  vat: false, include: true,  scope: 'both',     remark: 'per Container' },
+      { key: 'sec',       name: 'Port Security Charge',       qty: 1, curr: 'KRW', rate: 172,    vat: false, include: true,  scope: 'both',     remark: '부산 실제 290원' },
+      { key: 'safety',    name: 'Port Safety Maintenance',    qty: 1, curr: 'KRW', rate: 518,    vat: false, include: true,  scope: 'both',     remark: 'per Container' },
+      { key: 'wharf',     name: 'Wharfage',                   qty: 1, curr: 'KRW', rate: 8400,   vat: false, include: true,  scope: 'both',     remark: '부산 실제 8,858원' },
+      { key: 'doc',       name: 'DOC fee',                    qty: 1, curr: 'KRW', rate: 40000,  vat: true,  include: true,  scope: 'both',     remark: 'VAT 10% 포함 시 44,000원' },
+      { key: 'insurance', name: '적하보험료 (INSURANCE)',     qty: 1, curr: 'KRW', rate: 3720,   vat: false, include: true,  scope: 'fob_only', remark: 'FOB 수입자 가입 · CIF 포함' }
+    ];
+
+    function buildQuoteCostDetail(presetKey = 'fob_incheon') {
+      const key = String(presetKey || 'fob_incheon');
+      const isFob = !key.startsWith('cif');
+      const isBusanFob = key === 'fob_busan_actual' || key === 'fob_busan';
+      const items = QUOTE_COST_ITEMS_40.map(base => {
+        const it = { ...base };
+        if (it.scope === 'fob_only') {
+          it.include = isFob;
+          if (!isFob) it.rate = 0;
+        }
+        if (isFob && isBusanFob) {
+          if (it.key === 'of') it.rate = 600;
+          if (it.key === 'sec') it.rate = 290;
+          if (it.key === 'wharf') it.rate = 8858;
+        }
+        return it;
+      });
+      return { includeVat: true, items };
+    }
+
+    function calcQuoteCostDetail(cd) {
+      if (!cd || !Array.isArray(cd.items)) return null;
+      const inclVat = cd.includeVat !== false;
+      let usdSupply = 0, usdVat = 0, oceanFreightUsd = 0, surchargeUsd = 0;
+      let krwSupply = 0, krwVat = 0, insuranceKrw = 0;
+      cd.items.forEach(item => {
+        if (item.include === false) return;
+        const base = (Number(item.qty) || 0) * (Number(item.rate) || 0);
+        const v = (item.vat && inclVat) ? base * 0.1 : 0;
+        if (item.curr === 'USD') {
+          usdSupply += base;
+          usdVat += v;
+          if (item.key === 'of' || item.key === 'lss') oceanFreightUsd += base + v;
+          else surchargeUsd += base + v;
+        } else {
+          krwSupply += base;
+          krwVat += v;
+          if (item.key === 'insurance') insuranceKrw += base + v;
+        }
+      });
+      return {
+        usdSupply,
+        usdVat,
+        usdTotal: usdSupply + usdVat,
+        oceanFreightUsd,
+        surchargeUsd,
+        krwSupply: Math.round(krwSupply),
+        krwVat: Math.round(krwVat),
+        krwTotal: Math.round(krwSupply + krwVat),
+        insuranceKrw: Math.round(insuranceKrw)
+      };
+    }
+
+    function syncQuoteFromCostDetail(q) {
+      const calc = calcQuoteCostDetail(q.costDetail);
+      if (!calc) return q;
+      q.usdFreight = Number(calc.usdTotal.toFixed(2));
+      q.krwPort = calc.krwTotal;
+      return q;
+    }
+
+    function cloneCostDetail(cd, fallbackPreset = 'fob_incheon') {
+      if (!cd || !Array.isArray(cd.items)) return buildQuoteCostDetail(fallbackPreset);
+      return {
+        includeVat: cd.includeVat !== false,
+        items: cd.items.map(x => ({ ...x }))
+      };
+    }
+
     const PORT_PRESETS = {
-      fob_busan_actual: { label: 'FOB 부산 (실제정산)', usdFreight: 1570, krwPort: 324134, inland: 1106710 },
-      fob_busan:   { label: 'FOB 부산 (견적)', usdFreight: 1570, krwPort: 309548, inland: 828960 },
-      fob_incheon: { label: 'FOB 인천 (견적)', usdFreight: 2170, krwPort: 309090, inland: 504130 },
-      cif_busan:   { label: 'CIF 부산 (견적)', usdFreight: 570,  krwPort: 309548, inland: 828960 },
-      cif_incheon: { label: 'CIF 인천 (견적)', usdFreight: 570,  krwPort: 309090, inland: 504130 },
-      custom:      { label: '직접 입력', usdFreight: 1500, krwPort: 310000, inland: 600000 }
+      fob_busan_actual: { label: 'FOB 부산 (실제정산)', incoterm: 'FOB', usdFreight: 1575, krwPort: 317386, inland: 1106710, clearanceFee: 113608, bankFee: 28000 },
+      cif_busan_actual: { label: 'CIF 부산 (실제정산)', incoterm: 'CIF', usdFreight: 575,  krwPort: 313090, inland: 1188990, clearanceFee: 110688, bankFee: 103715 },
+      fob_busan:        { label: 'FOB 부산 (견적)',     incoterm: 'FOB', usdFreight: 1575, krwPort: 317386, inland: 1106710, clearanceFee: 113608, bankFee: 28000 },
+      fob_incheon:      { label: 'FOB 인천 (견적)',     incoterm: 'FOB', usdFreight: 2175, krwPort: 316810, inland: 504130,  clearanceFee: 113608, bankFee: 28000 },
+      cif_busan:        { label: 'CIF 부산 (견적)',     incoterm: 'CIF', usdFreight: 575,  krwPort: 313090, inland: 1188990, clearanceFee: 110688, bankFee: 28000 },
+      cif_incheon:      { label: 'CIF 인천 (견적)',     incoterm: 'CIF', usdFreight: 575,  krwPort: 313090, inland: 504130,  clearanceFee: 113608, bankFee: 28000 },
+      custom:           { label: '직접 입력',           incoterm: 'FOB', usdFreight: 1575, krwPort: 316810, inland: 600000,  clearanceFee: 113608, bankFee: 28000 }
     };
 
     const INITIAL_QUOTES = [
       {
         id: 'q1',
-        name: 'Unifull (실제정산)',
+        name: 'Unifull (FOB 부산 실제정산)',
         spec: '4400dtex/768f · B/L PPSE2611650',
         preset: 'fob_busan_actual',
+        incoterm: 'FOB',
         yarnUsd: 1.60,
-        usdFreight: 1570,
-        krwPort: 324134,
+        usdFreight: 1575,
+        krwPort: 317386,
         inland: 1106710,
         clearanceFee: 113608,
+        bankFee: 28000,
+        fxLoss: 0,
         dutyRate: 4.0,
         useCustomFx: true,
         customFx: 1349.7,
-        showFreightDetail: true
+        showFreightDetail: true,
+        costDetail: buildQuoteCostDetail('fob_busan_actual')
       },
       {
         id: 'q2',
-        name: 'Guxiandao (Aimee)',
-        spec: 'G4011H3 / G5002H',
-        preset: 'cif_busan',
+        name: 'Guxiandao (CIF 부산 실제정산)',
+        spec: 'G4011H3 · B/L CKCONGB0038553',
+        preset: 'cif_busan_actual',
+        incoterm: 'CIF',
         yarnUsd: 1.62,
-        usdFreight: 570,
-        krwPort: 309548,
-        inland: 828960,
-        clearanceFee: 113608,
+        usdFreight: 575,
+        krwPort: 313090,
+        inland: 1188990,
+        clearanceFee: 110688,
+        bankFee: 103715,
+        fxLoss: 0,
         dutyRate: 4.0,
         useCustomFx: false,
         customFx: 1329.4,
-        showFreightDetail: false
+        showFreightDetail: false,
+        costDetail: buildQuoteCostDetail('cif_busan_actual')
       },
       {
         id: 'q3',
-        name: 'Unifull (Feya)',
+        name: 'Unifull (FOB 인천 견적)',
         spec: 'HT4000D / HT5000D',
         preset: 'fob_incheon',
+        incoterm: 'FOB',
         yarnUsd: 1.60,
-        usdFreight: 2170,
-        krwPort: 309090,
+        usdFreight: 2175,
+        krwPort: 316810,
         inland: 504130,
         clearanceFee: 113608,
+        bankFee: 28000,
+        fxLoss: 0,
         dutyRate: 4.0,
         useCustomFx: false,
         customFx: 1329.4,
-        showFreightDetail: false
+        showFreightDetail: false,
+        costDetail: buildQuoteCostDetail('fob_incheon')
       },
       {
         id: 'q4',
-        name: 'Guxiandao (Aimee)',
+        name: 'Guxiandao (CIF 인천 견적)',
         spec: 'G4011H3 / G5002H',
         preset: 'cif_incheon',
+        incoterm: 'CIF',
         yarnUsd: 1.71,
-        usdFreight: 570,
-        krwPort: 309090,
+        usdFreight: 575,
+        krwPort: 313090,
         inland: 504130,
         clearanceFee: 113608,
+        bankFee: 28000,
+        fxLoss: 0,
         dutyRate: 4.0,
         useCustomFx: false,
         customFx: 1329.4,
-        showFreightDetail: false
+        showFreightDetail: false,
+        costDetail: buildQuoteCostDetail('cif_incheon')
       }
     ];
+
+    function normalizeQuote(q) {
+      const out = { ...q };
+      const pInfo = PORT_PRESETS[out.preset];
+      if (!out.incoterm) {
+        out.incoterm = pInfo?.incoterm || (String(out.preset || '').startsWith('cif') ? 'CIF' : 'FOB');
+      }
+      if (!out.costDetail || !Array.isArray(out.costDetail.items)) {
+        // Legacy upgrade for saved quotes missing 13-item detail
+        if (out.id === 'q1' && out.preset === 'fob_busan_actual') {
+          out.name = 'Unifull (FOB 부산 실제정산)';
+          out.inland = 1106710;
+          out.clearanceFee = 113608;
+          out.bankFee = out.bankFee ?? 28000;
+          out.costDetail = buildQuoteCostDetail('fob_busan_actual');
+          syncQuoteFromCostDetail(out);
+        } else if (out.id === 'q2' && out.preset === 'cif_busan' && Number(out.inland) === 828960) {
+          out.name = 'Guxiandao (CIF 부산 실제정산)';
+          out.spec = 'G4011H3 · B/L CKCONGB0038553';
+          out.preset = 'cif_busan_actual';
+          out.incoterm = 'CIF';
+          out.inland = 1188990;
+          out.clearanceFee = 110688;
+          out.bankFee = out.bankFee ?? 103715;
+          out.costDetail = buildQuoteCostDetail('cif_busan_actual');
+          syncQuoteFromCostDetail(out);
+        } else {
+          const fallbackPreset = out.preset && out.preset !== 'custom'
+            ? out.preset
+            : (out.incoterm === 'CIF' ? 'cif_incheon' : 'fob_incheon');
+          out.costDetail = buildQuoteCostDetail(fallbackPreset);
+          syncQuoteFromCostDetail(out);
+        }
+      }
+      if (out.clearanceFee === 0 && ['q2', 'q4'].includes(out.id)) out.clearanceFee = 113608;
+      if (out.bankFee === undefined) out.bankFee = pInfo?.bankFee ?? (out.incoterm === 'CIF' && out.preset === 'cif_busan_actual' ? 103715 : 28000);
+      if (out.fxLoss === undefined) out.fxLoss = 0;
+      return out;
+    }
 
     const state = {
       liveFx: 1329.4,
@@ -1002,7 +1312,7 @@
       cntrCount: 1,
       matrixQuoteId: 'q1',
       activeOrderId: null,
-      quotes: INITIAL_QUOTES.map(q => ({ ...q }))
+      quotes: INITIAL_QUOTES.map(q => normalizeQuote(q))
     };
 
     const COMPARISON_STORAGE_KEY = 'raon_yarn_comparison_v2';
@@ -1013,11 +1323,7 @@
           if (saved[key] !== undefined) state[key] = saved[key];
         });
         if (Array.isArray(saved.quotes) && saved.quotes.length) {
-          state.quotes = saved.quotes.map(q => ({
-            ...q,
-            // Apply the actual 40HQ customs fee to older saved comparison rows that had no fee set.
-            clearanceFee: q.clearanceFee === 0 && ['q2', 'q4'].includes(q.id) ? 113608 : q.clearanceFee
-          }));
+          state.quotes = saved.quotes.map(q => normalizeQuote(q));
         }
       }
     } catch (e) {}
@@ -1117,7 +1423,7 @@
               if (s[key] !== undefined) state[key] = s[key];
             });
             if (Array.isArray(s.quotes) && s.quotes.length) {
-              state.quotes = s.quotes.map(q => ({ ...q }));
+              state.quotes = s.quotes.map(q => normalizeQuote(q));
             }
             const loadedStr = JSON.stringify(buildComparisonPayload());
             lastCloudSimHash = loadedStr;
@@ -1164,13 +1470,21 @@
       const yPrice = yarnUsdOverride !== null ? yarnUsdOverride : q.yarnUsd;
 
       const yarnUsdTotal = yPrice * totalKg;
+      const cdCalc = q.costDetail ? calcQuoteCostDetail(q.costDetail) : null;
       const freightUsdTotal = q.usdFreight * state.cntrCount;
       const totalUsd = yarnUsdTotal + freightUsdTotal;
 
-      const krwLogisticsTotal = (q.krwPort + q.inland + q.clearanceFee) * state.cntrCount;
-      // 실제 수입신고필증 기준: 과세가격(CIF) = 원사대 + 과세운임(FOB의 경우 해상운임 포함)
-      const isFob = (q.preset || '').startsWith('fob');
-      const dutyBaseUsd = isFob ? (yarnUsdTotal + freightUsdTotal) : yarnUsdTotal;
+      const isFob = (q.incoterm || (String(q.preset || '').startsWith('cif') ? 'CIF' : 'FOB')) === 'FOB';
+      const oceanFreightUsdTotal = cdCalc ? (cdCalc.oceanFreightUsd * state.cntrCount) : (isFob ? Math.max(0, freightUsdTotal - 570 * state.cntrCount) : 0);
+      const surchargeUsdTotal = cdCalc ? (cdCalc.surchargeUsd * state.cntrCount) : Math.max(0, freightUsdTotal - oceanFreightUsdTotal);
+
+      const bankFeeTotal = (Number(q.bankFee) || 0) * state.cntrCount;
+      const fxLossTotal = (Number(q.fxLoss) || 0) * state.cntrCount;
+      const krwLogisticsTotal = (q.krwPort + q.inland + q.clearanceFee) * state.cntrCount + bankFeeTotal + fxLossTotal;
+
+      // 실제 수입신고필증 기준: FOB는 원사대 + 과세운임(공급가 기준), CIF는 원사대만 과세표준 적용
+      const taxableFreightUsd = isFob ? ((cdCalc ? cdCalc.usdSupply : q.usdFreight) * state.cntrCount) : 0;
+      const dutyBaseUsd = yarnUsdTotal + taxableFreightUsd;
       const dutyKrw = Math.floor((dutyBaseUsd * cFx * (q.dutyRate / 100)) / 10) * 10;
       const totalKrw = totalUsd * fx + krwLogisticsTotal + dutyKrw;
       const unitKrw = totalKg > 0 ? totalKrw / totalKg : 0;
@@ -1187,11 +1501,18 @@
       return {
         fx,
         cFx,
+        isFob,
+        cdCalc,
         totalKg,
         yarnUsdTotal,
         freightUsdTotal,
+        oceanFreightUsdTotal,
+        surchargeUsdTotal,
         totalUsd,
+        bankFeeTotal,
+        fxLossTotal,
         krwLogisticsTotal,
+        dutyBaseUsd,
         dutyKrw,
         totalKrw,
         unitKrw,
@@ -1206,7 +1527,7 @@
       const q = best.quote;
       const r = best.res;
 
-      document.getElementById('winnerTitle').textContent = `${q.name} (${PORT_PRESETS[q.preset]?.label || '직접입력'}) · $${q.yarnUsd.toFixed(2)}/kg`;
+      document.getElementById('winnerTitle').textContent = `${q.name} (${r.isFob ? 'FOB' : 'CIF'} · ${PORT_PRESETS[q.preset]?.label || '직접입력'}) · $${q.yarnUsd.toFixed(2)}/kg`;
       document.getElementById('winnerUnit').textContent = `${fmt(r.unitKrw, 1)}원/kg`;
       const diffEl = document.getElementById('winnerDiff');
       if (r.diffPerKg <= 0) {
@@ -1225,16 +1546,43 @@
       document.getElementById('comparisonTableHead').innerHTML = `
         <tr>
           <th class="sticky left-0 bg-slate-50 px-4 py-3 text-left font-semibold">비용 항목</th>
-          ${quotes.map(({ quote: q, estimate: e }) => `<th class="min-w-40 px-4 py-3 font-semibold"><div class="text-slate-900">${q.name}</div><div class="mt-0.5 font-normal text-slate-500">${PORT_PRESETS[q.preset]?.label || '직접 입력'} · ${fmt(e.r.fx, 1)}원/USD</div></th>`).join('')}
+          ${quotes.map(({ quote: q, estimate: e }) => `
+            <th class="min-w-44 px-4 py-3 font-semibold">
+              <div class="flex items-center justify-end gap-1.5">
+                <span class="rounded px-1.5 py-0.5 text-[10px] font-bold ${e.isFob ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${e.isFob ? 'FOB' : 'CIF'}</span>
+                <span class="text-slate-900">${q.name}</span>
+              </div>
+              <div class="mt-0.5 font-normal text-slate-500">${PORT_PRESETS[q.preset]?.label || '직접 입력'} · ${fmt(e.r.fx, 1)}원/USD</div>
+            </th>`).join('')}
         </tr>`;
 
       const rows = [
         { label: '원사 대금', values: e => e.yarnKrw },
-        { label: '해상운임·USD 부대비', values: e => e.r.freightUsdTotal * e.r.fx },
-        { label: '국내항 부대비', values: e => e.q.krwPort * state.cntrCount },
+        {
+          label: '해상운임 · LSS (FOB 별도 / CIF 원사대 포함)',
+          renderCell: e => e.isFob
+            ? `${fmt(e.oceanFreightKrw)}원 <span class="text-[10px] text-slate-400">($${fmt(e.r.oceanFreightUsdTotal, 0)})</span>`
+            : `<span class="text-emerald-700 font-semibold">0원 (CIF 포함)</span>`
+        },
+        {
+          label: '선사 USD 부대비 (Handling·BAF·CAF·CRS)',
+          renderCell: e => `${fmt(e.surchargeUsdKrw)}원 <span class="text-[10px] text-slate-400">($${fmt(e.r.surchargeUsdTotal, 0)})</span>`
+        },
+        {
+          label: '국내항 부대비 · 적하보험 (THC·Cleaning·DOC 등)',
+          renderCell: e => {
+            const ins = e.r.cdCalc ? e.r.cdCalc.insuranceKrw * state.cntrCount : 0;
+            return `${fmt(e.q.krwPort * state.cntrCount)}원${e.isFob && ins > 0 ? ` <span class="text-[10px] text-amber-700">(보험 ${fmt(ins)}원 포함)</span>` : ''}`;
+          }
+        },
         { label: '내륙운송료', values: e => e.inlandCost },
         { label: '통관수수료', values: e => e.clearanceCost },
-        { label: '관세 (견적별 적용률)', values: e => e.duty },
+        { label: '은행수수료 (송금·해외은행·전신)', values: e => e.bankFeeCost },
+        { label: '예상 외환차손(익)', values: e => e.fxLossCost },
+        {
+          label: '관세 (FOB: 원사+해상운임 / CIF: 원사대 기준)',
+          renderCell: e => `${fmt(e.duty)}원 <span class="text-[10px] text-slate-400">(${e.isFob ? '과세운임 포함' : '원사대만'})</span>`
+        },
         { label: '수입 부가세 (현금 납부 · 공제대상)', values: e => e.importVat },
         { label: '총 현금 지출 (부가세 포함)', values: e => e.grandTotalCash, total: true },
         { label: '부가세 제외 순원가', values: e => e.netCostExclImportVat, total: true },
@@ -1243,7 +1591,12 @@
       document.getElementById('comparisonBreakdownBody').innerHTML = rows.map(row => `
         <tr class="${row.total ? 'bg-slate-50 font-bold text-slate-900' : 'text-slate-700'}">
           <th class="sticky left-0 ${row.total ? 'bg-slate-50' : 'bg-white'} px-4 py-3 text-left font-semibold">${row.label}</th>
-          ${quotes.map(({ estimate: e }) => `<td class="px-4 py-3 ${row.unit ? 'text-blue-700' : ''}">${fmt(row.values(e), row.unit ? 1 : 0)}${row.unit ? '원/kg' : '원'}</td>`).join('')}
+          ${quotes.map(({ estimate: e }) => {
+            const content = row.renderCell
+              ? row.renderCell(e)
+              : `${fmt(row.values(e), row.unit ? 1 : 0)}${row.unit ? '원/kg' : '원'}`;
+            return `<td class="px-4 py-3 ${row.unit ? 'text-blue-700' : ''}">${content}</td>`;
+          }).join('')}
         </tr>`).join('');
     }
 
@@ -1259,6 +1612,13 @@
       grid.innerHTML = results.map(({ quote: q, res: r }) => {
         const isBest = r.unitKrw === minUnit;
         const isCheaper = r.diffPerKg <= 0;
+        const cdCalc = r.cdCalc;
+        const itemCount = q.costDetail?.items ? q.costDetail.items.filter(x => x.include !== false).length : 0;
+        const summaryChip = cdCalc
+          ? (r.isFob
+              ? `해상·LSS $${fmt(cdCalc.oceanFreightUsd, 0)} · 부대 $${fmt(cdCalc.surchargeUsd, 0)} · 보험 ${fmt(cdCalc.insuranceKrw)}원`
+              : `CIF(O/F·LSS·보험 제외) · 부대 $${fmt(cdCalc.surchargeUsd, 0)} · 국내항 ${fmt(cdCalc.krwTotal)}원`)
+          : (r.isFob ? 'FOB 조건 적용' : 'CIF 조건 적용');
 
         return `
           <div data-card-id="${q.id}" class="flex flex-col justify-between rounded-2xl border ${isBest ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-200'} bg-white p-4 shadow-sm transition">
@@ -1280,11 +1640,18 @@
                 </div>
               </div>
 
-              <!-- Port / Incoterm Preset -->
-              <div class="mt-2.5">
+              <!-- Port / Incoterm Preset & FOB/CIF Toggle -->
+              <div class="mt-2.5 space-y-1.5">
                 <select data-field="preset" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none">
                   ${Object.entries(PORT_PRESETS).map(([k, v]) => `<option value="${k}" ${q.preset === k ? 'selected' : ''}>${v.label}</option>`).join('')}
                 </select>
+                <div class="flex items-center justify-between gap-1.5 rounded-lg border border-slate-200 bg-slate-50/70 px-2 py-1 text-[11px]">
+                  <div class="inline-flex rounded-md bg-slate-200/70 p-0.5">
+                    <button type="button" data-action="setIncoterm" data-term="FOB" class="rounded px-2 py-0.5 text-[10px] font-bold transition ${r.isFob ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">FOB</button>
+                    <button type="button" data-action="setIncoterm" data-term="CIF" class="rounded px-2 py-0.5 text-[10px] font-bold transition ${!r.isFob ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">CIF</button>
+                  </div>
+                  <span class="truncate text-[10px] font-medium ${r.isFob ? 'text-amber-800' : 'text-emerald-800'}">${r.isFob ? '운임·LSS·보험 별도' : '운임·LSS·보험 포함'}</span>
+                </div>
               </div>
 
               <!-- Key Variable 1: Yarn Unit Price -->
@@ -1303,37 +1670,49 @@
                 </div>
               </div>
 
-              <!-- Key Variable 2: Freight & Inland (Always Editable) -->
+              <!-- Key Variable 2: Freight & Inland (Always Editable + 13-item Detail Modal) -->
               <div class="mt-2.5 space-y-2 rounded-xl border border-slate-200 bg-slate-50/60 p-2.5 text-xs">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-1">
                   <span class="font-semibold text-slate-700">운반 · 부대비 (40HQ당)</span>
-                  <button type="button" data-action="toggleFreight" class="text-[11px] font-semibold text-blue-600 hover:underline">
-                    ${q.showFreightDetail ? '접기' : '세부 수정'}
-                  </button>
+                  <div class="flex items-center gap-2">
+                    <button type="button" data-action="openCostDetail" class="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800 hover:bg-indigo-200 transition">상세 ${itemCount || 13}항목</button>
+                    <button type="button" data-action="toggleFreight" class="text-[11px] font-semibold text-blue-600 hover:underline">
+                      ${q.showFreightDetail ? '접기' : '세부 수정'}
+                    </button>
+                  </div>
                 </div>
+                <div class="rounded-md bg-white/80 px-2 py-1 text-[10px] text-slate-600 border border-slate-200/70 truncate" title="${summaryChip}">${summaryChip}</div>
                 <div class="grid grid-cols-2 gap-2">
                   <div>
                     <label class="block text-[10px] text-slate-500">해상·USD부대 ($)</label>
-                    <input type="number" step="any" data-field="usdFreight" value="${q.usdFreight}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
+                    <input type="number" step="any" min="0" data-field="usdFreight" value="${q.usdFreight}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
                   </div>
                   <div>
                     <label class="block text-[10px] text-slate-500">내륙운송료 (원)</label>
-                    <input type="number" step="any" data-field="inland" value="${q.inland}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
+                    <input type="number" step="any" min="0" data-field="inland" value="${q.inland}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
                   </div>
                 </div>
                 ${q.showFreightDetail ? `
                   <div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-200">
                     <div>
-                      <label class="block text-[10px] text-slate-500">국내항 부대비 (원)</label>
-                      <input type="number" step="any" data-field="krwPort" value="${q.krwPort}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
+                      <label class="block text-[10px] text-slate-500">국내항·보험 (원)</label>
+                      <input type="number" step="any" min="0" data-field="krwPort" value="${q.krwPort}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
                     </div>
                     <div>
-                      <label class="block text-[10px] text-slate-500">통관수수료 등 (원)</label>
-                      <input type="number" step="any" data-field="clearanceFee" value="${q.clearanceFee}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
+                      <label class="block text-[10px] text-slate-500">통관수수료 (원)</label>
+                      <input type="number" step="any" min="0" data-field="clearanceFee" value="${q.clearanceFee}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-amber-800 font-medium">은행수수료 (원)</label>
+                      <input type="number" step="any" min="0" data-field="bankFee" value="${q.bankFee ?? 0}" class="mt-0.5 w-full rounded-md border border-amber-200 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] text-rose-700 font-medium">예상 외환차손 (원)</label>
+                      <input type="number" step="any" data-field="fxLoss" value="${q.fxLoss ?? 0}" class="mt-0.5 w-full rounded-md border border-rose-200 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
                     </div>
                     <div>
                       <label class="block text-[10px] text-slate-500">관세율 (%)</label>
-                      <input type="number" step="any" data-field="dutyRate" value="${q.dutyRate}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
+                      <input type="number" step="any" min="0" data-field="dutyRate" value="${q.dutyRate}" class="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums" />
                     </div>
                   </div>
                 ` : ''}
@@ -1401,9 +1780,12 @@
               q.preset = e.target.value;
               const p = PORT_PRESETS[q.preset];
               if (p && q.preset !== 'custom') {
-                q.usdFreight = p.usdFreight;
-                q.krwPort = p.krwPort;
+                q.incoterm = p.incoterm || (q.preset.startsWith('cif') ? 'CIF' : 'FOB');
+                q.costDetail = buildQuoteCostDetail(q.preset);
+                syncQuoteFromCostDetail(q);
                 q.inland = p.inland;
+                q.clearanceFee = p.clearanceFee;
+                q.bankFee = p.bankFee;
               }
               renderCards();
               return;
@@ -1414,7 +1796,7 @@
               return;
             }
             const num = parseFloat(e.target.value);
-            if (!isNaN(num) && num >= 0) {
+            if (!isNaN(num) && (field === 'fxLoss' || num >= 0)) {
               q[field] = num;
               if (['usdFreight', 'krwPort', 'inland'].includes(field)) {
                 q.preset = 'custom';
@@ -1435,11 +1817,38 @@
         card.querySelectorAll('[data-action]').forEach(btn => {
           btn.addEventListener('click', () => {
             const act = btn.dataset.action;
-            if (act === 'toggleFreight') {
+            if (act === 'setIncoterm') {
+              const newTerm = btn.dataset.term === 'CIF' ? 'CIF' : 'FOB';
+              if (q.incoterm !== newTerm) {
+                q.incoterm = newTerm;
+                q.costDetail = cloneCostDetail(q.costDetail, q.preset);
+                const defIsBusan = String(q.preset || '').includes('busan');
+                q.costDetail.items.forEach(item => {
+                  if (item.scope === 'fob_only') {
+                    item.include = newTerm === 'FOB';
+                    if (newTerm === 'FOB' && (!item.rate || item.rate === 0)) {
+                      if (item.key === 'of') item.rate = defIsBusan ? 600 : 1200;
+                      else if (item.key === 'lss') item.rate = 400;
+                      else if (item.key === 'insurance') item.rate = 3720;
+                    }
+                  }
+                });
+                syncQuoteFromCostDetail(q);
+                if (newTerm === 'CIF' && String(q.preset || '').startsWith('fob')) {
+                  q.preset = String(q.preset).includes('busan') ? 'cif_busan_actual' : 'cif_incheon';
+                } else if (newTerm === 'FOB' && String(q.preset || '').startsWith('cif')) {
+                  q.preset = String(q.preset).includes('busan') ? 'fob_busan_actual' : 'fob_incheon';
+                }
+                renderCards();
+                showToast(`${newTerm} 조건으로 전환되어 해상운임·LSS·적하보험 및 관세 기준이 자동 반영되었습니다.`);
+              }
+            } else if (act === 'openCostDetail') {
+              openQuoteCostModal(id);
+            } else if (act === 'toggleFreight') {
               q.showFreightDetail = !q.showFreightDetail;
               renderCards();
             } else if (act === 'duplicate') {
-              const copy = { ...q, id: 'q' + Date.now(), name: q.name + ' (복사)' };
+              const copy = { ...q, id: 'q' + Date.now(), name: q.name + ' (복사)', costDetail: cloneCostDetail(q.costDetail, q.preset) };
               state.quotes.push(copy);
               renderCards();
               showToast('견적 카드가 복제되었습니다.');
@@ -1588,7 +1997,7 @@
       document.getElementById('orderModalBody').innerHTML = `
         <div class="rounded-xl border border-blue-200 bg-blue-50/50 p-3.5 flex items-center justify-between">
           <div>
-            <div class="font-bold text-sm text-slate-900">${q.name} · ${PORT_PRESETS[q.preset]?.label || '직접입력'}</div>
+            <div class="font-bold text-sm text-slate-900"><span class="mr-1 rounded px-1.5 py-0.5 text-[10px] font-bold ${r.isFob ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${r.isFob ? 'FOB' : 'CIF'}</span>${q.name} · ${PORT_PRESETS[q.preset]?.label || '직접입력'}</div>
             <div class="text-slate-500">${q.spec} · ${state.cntrCount}×40HQ (${fmt(r.totalKg)} kg)</div>
           </div>
           <div class="text-right tabular-nums">
@@ -1600,8 +2009,9 @@
           <div class="flex justify-between"><span class="text-slate-500">적용 결제환율 / 관세환율</span><span class="font-semibold">${fmt(r.fx, 1)}원 / ${fmt(r.cFx, 1)}원</span></div>
           <div class="flex justify-between"><span class="text-slate-500">원사대 ($${q.yarnUsd.toFixed(2)}/kg)</span><span>$${fmt(r.yarnUsdTotal, 2)} (${fmt(r.yarnUsdTotal * r.fx)}원)</span></div>
           <div class="flex justify-between"><span class="text-slate-500">해상·USD 부대비</span><span>$${fmt(r.freightUsdTotal, 2)} (${fmt(r.freightUsdTotal * r.fx)}원)</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">국내항 + 내륙 + 통관비</span><span>${fmt(r.krwLogisticsTotal)}원</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">관세 (${q.dutyRate}%)</span><span>${fmt(r.dutyKrw)}원</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">국내항·보험 + 내륙 + 통관비</span><span>${fmt((q.krwPort + q.inland + q.clearanceFee) * state.cntrCount)}원</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">은행수수료 · 예상 외환차손</span><span>${fmt(r.bankFeeTotal)}원 / ${r.fxLossTotal > 0 ? '+' : ''}${fmt(r.fxLossTotal)}원</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">관세 (${q.dutyRate}% · ${r.isFob ? '운임포함 과세' : '원사대만 과세'})</span><span>${fmt(r.dutyKrw)}원</span></div>
           <div class="flex justify-between border-t border-slate-200 pt-2 font-bold text-sm text-slate-900"><span>예상 총액 (VAT 제외)</span><span>${fmt(r.totalKrw)}원</span></div>
         </div>
         <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-amber-950">
@@ -1704,21 +2114,25 @@
     });
 
     document.getElementById('addQuoteBtn').addEventListener('click', () => {
-      state.quotes.push({
+      state.quotes.push(normalizeQuote({
         id: 'q' + Date.now(),
-        name: '신규 견적',
+        name: '신규 견적 (FOB 인천)',
         spec: '4400dtex / 5500dtex',
-        preset: 'fob_busan',
-        yarnUsd: 1.58,
-        usdFreight: 1570,
-        krwPort: 309548,
-        inland: 828960,
+        preset: 'fob_incheon',
+        incoterm: 'FOB',
+        yarnUsd: 1.60,
+        usdFreight: 2175,
+        krwPort: 316810,
+        inland: 504130,
         clearanceFee: 113608,
+        bankFee: 28000,
+        fxLoss: 0,
         dutyRate: 4.0,
         useCustomFx: false,
         customFx: state.globalFx,
-        showFreightDetail: true
-      });
+        showFreightDetail: true,
+        costDetail: buildQuoteCostDetail('fob_incheon')
+      }));
       renderCards();
       showToast('새 견적 카드가 추가되었습니다.');
     });
@@ -1730,7 +2144,7 @@
       state.domesticPrice = 2400;
       state.kgPerCntr = 23040;
       state.cntrCount = 1;
-      state.quotes = INITIAL_QUOTES.map(q => ({ ...q }));
+      state.quotes = INITIAL_QUOTES.map(q => normalizeQuote({ ...q, costDetail: cloneCostDetail(q.costDetail, q.preset) }));
       document.getElementById('globalFxSlider').value = 1329.4;
       document.getElementById('globalFxInput').value = 1329.4;
       document.getElementById('globalFxLabel').textContent = '1,329.4원';
@@ -1743,6 +2157,222 @@
       document.getElementById('totalKgBadge').textContent = '23,040 kg';
       renderCards();
       showToast('초기 상태로 되돌렸습니다.');
+    });
+
+    /* ---------------- Quote 13-item Cost Detail Modal Logic ---------------- */
+    let qcmDraft = null;
+
+    function openQuoteCostModal(quoteId) {
+      const q = state.quotes.find(x => x.id === quoteId);
+      if (!q) return;
+      qcmDraft = {
+        quoteId: q.id,
+        name: q.name,
+        preset: q.preset,
+        incoterm: (q.incoterm || (String(q.preset || '').startsWith('cif') ? 'CIF' : 'FOB')),
+        fx: q.useCustomFx ? q.customFx : state.globalFx,
+        inland: Number(q.inland) || 0,
+        clearanceFee: Number(q.clearanceFee) || 0,
+        bankFee: Number(q.bankFee) || 0,
+        fxLoss: Number(q.fxLoss) || 0,
+        dutyRate: Number(q.dutyRate ?? 4.0),
+        costDetail: cloneCostDetail(q.costDetail, q.preset)
+      };
+      document.getElementById('qcmTitle').textContent = `${q.name} · 상세비용 (13개 항목 · ${qcmDraft.incoterm})`;
+      document.getElementById('qcmFxInfo').textContent = `적용 환율: ${fmt(qcmDraft.fx, 1)}원/USD`;
+      document.getElementById('qcmInland').value = qcmDraft.inland;
+      document.getElementById('qcmClearance').value = qcmDraft.clearanceFee;
+      document.getElementById('qcmBankFee').value = qcmDraft.bankFee;
+      document.getElementById('qcmFxLoss').value = qcmDraft.fxLoss;
+      document.getElementById('qcmDutyRate').value = qcmDraft.dutyRate;
+      document.getElementById('qcmIncludeVat').checked = qcmDraft.costDetail.includeVat !== false;
+      renderQuoteCostModalBody();
+      document.getElementById('quoteCostModal').classList.remove('hidden');
+      document.getElementById('quoteCostModal').classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function renderQuoteCostModalBody() {
+      if (!qcmDraft) return;
+      const isFob = qcmDraft.incoterm === 'FOB';
+      const badgeEl = document.getElementById('qcmTermBadge');
+      const fobBtn = document.getElementById('qcmSetFobBtn');
+      const cifBtn = document.getElementById('qcmSetCifBtn');
+      if (badgeEl) {
+        badgeEl.textContent = isFob ? 'FOB (운임·LSS·보험 별도)' : 'CIF (운임·LSS·보험 원사대 포함)';
+        badgeEl.className = isFob
+          ? 'rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800'
+          : 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800';
+      }
+      if (fobBtn && cifBtn) {
+        fobBtn.className = isFob
+          ? 'rounded-md bg-amber-500 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm'
+          : 'rounded-md px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-100';
+        cifBtn.className = !isFob
+          ? 'rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm'
+          : 'rounded-md px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-100';
+      }
+
+      const fx = qcmDraft.fx || state.globalFx || 1330;
+      const inclVat = qcmDraft.costDetail.includeVat !== false;
+      const tbody = document.getElementById('qcmTableBody');
+      tbody.innerHTML = qcmDraft.costDetail.items.map((item, idx) => {
+        const included = item.include !== false;
+        const baseKrw = (Number(item.qty) || 0) * (Number(item.rate) || 0) * (item.curr === 'USD' ? fx : 1);
+        const vatKrw = (item.vat && inclVat) ? baseKrw * 0.1 : 0;
+        const rowKrw = Math.round(baseKrw + vatKrw);
+        const scopeBadge = item.scope === 'fob_only'
+          ? '<span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">FOB만</span>'
+          : '<span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">공통</span>';
+        return `
+          <tr class="${included ? '' : 'bg-slate-50 text-slate-400'}">
+            <td class="px-2.5 py-1.5 text-center">
+              <input type="checkbox" data-qcm-idx="${idx}" data-qcm-field="include" ${included ? 'checked' : ''} class="h-3.5 w-3.5 rounded text-blue-600" />
+            </td>
+            <td class="px-2.5 py-1.5 font-semibold ${included ? 'text-slate-800' : 'text-slate-400 line-through'}">${item.name}</td>
+            <td class="px-2.5 py-1.5 text-center">${scopeBadge}</td>
+            <td class="px-2.5 py-1.5 text-right">
+              <input type="number" step="any" min="0" data-qcm-idx="${idx}" data-qcm-field="qty" value="${item.qty}" class="w-14 rounded border border-slate-200 px-1.5 py-0.5 text-right tabular-nums" />
+            </td>
+            <td class="px-2.5 py-1.5 text-center">
+              <select data-qcm-idx="${idx}" data-qcm-field="curr" class="rounded border border-slate-200 bg-slate-50 px-1 py-0.5 text-[11px] font-semibold">
+                <option value="USD" ${item.curr === 'USD' ? 'selected' : ''}>USD</option>
+                <option value="KRW" ${item.curr === 'KRW' ? 'selected' : ''}>KRW</option>
+              </select>
+            </td>
+            <td class="px-2.5 py-1.5 text-right">
+              <input type="number" step="any" min="0" data-qcm-idx="${idx}" data-qcm-field="rate" value="${item.rate}" class="w-20 rounded border border-slate-200 px-1.5 py-0.5 text-right font-semibold tabular-nums" />
+            </td>
+            <td class="px-2.5 py-1.5 text-center">
+              <input type="checkbox" data-qcm-idx="${idx}" data-qcm-field="vat" ${item.vat ? 'checked' : ''} class="h-3.5 w-3.5 rounded text-blue-600" />
+            </td>
+            <td class="px-2.5 py-1.5 text-right font-semibold ${included ? 'text-slate-800' : 'text-slate-400'}">${included ? fmt(rowKrw) + '원' : '0원 (제외)'}</td>
+            <td class="px-2.5 py-1.5 text-[10px] text-slate-500">${item.remark || ''}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('[data-qcm-idx]').forEach(el => {
+        const evt = (el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'input';
+        el.addEventListener(evt, e => {
+          const i = Number(e.target.dataset.qcmIdx);
+          const f = e.target.dataset.qcmField;
+          const item = qcmDraft?.costDetail?.items?.[i];
+          if (!item) return;
+          if (f === 'include' || f === 'vat') item[f] = e.target.checked;
+          else if (f === 'curr') item[f] = e.target.value;
+          else item[f] = Math.max(0, parseFloat(e.target.value) || 0);
+          renderQuoteCostModalBody();
+        });
+      });
+
+      updateQuoteCostModalSummary();
+    }
+
+    function updateQuoteCostModalSummary() {
+      if (!qcmDraft) return;
+      const fx = qcmDraft.fx || state.globalFx || 1330;
+      const calc = calcQuoteCostDetail(qcmDraft.costDetail);
+      const isFob = qcmDraft.incoterm === 'FOB';
+      const doKrw = Math.round(calc.usdTotal * fx + calc.krwTotal);
+      const sumStrip = document.getElementById('qcmSummaryStrip');
+      if (sumStrip) {
+        sumStrip.innerHTML = `
+          <span>USD 합계 <strong>$${fmt(calc.usdTotal, 2)}</strong> (${fmt(Math.round(calc.usdTotal * fx))}원)</span>
+          <span class="text-slate-300">+</span>
+          <span>국내항·보험 <strong>${fmt(calc.krwTotal)}원</strong></span>
+          <span class="text-slate-300">=</span>
+          <span class="font-bold text-indigo-800">D/O 합계 ${fmt(doKrw)}원</span>
+          <span class="rounded bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-700">${isFob ? `과세운임 +$${fmt(calc.usdSupply, 0)}` : 'CIF 과세운임 $0'}</span>
+        `;
+      }
+    }
+
+    document.getElementById('qcmIncludeVat').addEventListener('change', e => {
+      if (!qcmDraft) return;
+      qcmDraft.costDetail.includeVat = e.target.checked;
+      renderQuoteCostModalBody();
+    });
+    document.getElementById('qcmSetFobBtn').addEventListener('click', () => {
+      if (!qcmDraft) return;
+      qcmDraft.incoterm = 'FOB';
+      const defIsBusan = String(qcmDraft.preset || '').includes('busan');
+      qcmDraft.costDetail.items.forEach(item => {
+        if (item.scope === 'fob_only') {
+          item.include = true;
+          if (!item.rate || item.rate === 0) {
+            if (item.key === 'of') item.rate = defIsBusan ? 600 : 1200;
+            else if (item.key === 'lss') item.rate = 400;
+            else if (item.key === 'insurance') item.rate = 3720;
+          }
+        }
+      });
+      renderQuoteCostModalBody();
+    });
+    document.getElementById('qcmSetCifBtn').addEventListener('click', () => {
+      if (!qcmDraft) return;
+      qcmDraft.incoterm = 'CIF';
+      qcmDraft.costDetail.items.forEach(item => {
+        if (item.scope === 'fob_only') item.include = false;
+      });
+      renderQuoteCostModalBody();
+    });
+    document.querySelectorAll('[data-qcm-preset]').forEach(btn => btn.addEventListener('click', () => {
+      if (!qcmDraft) return;
+      const key = btn.dataset.qcmPreset;
+      const p = PORT_PRESETS[key];
+      if (!p) return;
+      qcmDraft.preset = key;
+      qcmDraft.incoterm = p.incoterm;
+      qcmDraft.inland = p.inland;
+      qcmDraft.clearanceFee = p.clearanceFee;
+      qcmDraft.bankFee = p.bankFee;
+      qcmDraft.costDetail = buildQuoteCostDetail(key);
+      document.getElementById('qcmInland').value = qcmDraft.inland;
+      document.getElementById('qcmClearance').value = qcmDraft.clearanceFee;
+      document.getElementById('qcmBankFee').value = qcmDraft.bankFee;
+      renderQuoteCostModalBody();
+    }));
+    document.querySelectorAll('[data-qcm-bank]').forEach(btn => btn.addEventListener('click', () => {
+      if (!qcmDraft) return;
+      const v = parseFloat(btn.dataset.qcmBank) || 0;
+      qcmDraft.bankFee = v;
+      document.getElementById('qcmBankFee').value = v;
+    }));
+    ['qcmInland', 'qcmClearance', 'qcmBankFee', 'qcmFxLoss', 'qcmDutyRate'].forEach(id => {
+      document.getElementById(id).addEventListener('input', e => {
+        if (!qcmDraft) return;
+        const v = parseFloat(e.target.value) || 0;
+        if (id === 'qcmInland') qcmDraft.inland = Math.max(0, v);
+        if (id === 'qcmClearance') qcmDraft.clearanceFee = Math.max(0, v);
+        if (id === 'qcmBankFee') qcmDraft.bankFee = Math.max(0, v);
+        if (id === 'qcmFxLoss') qcmDraft.fxLoss = v;
+        if (id === 'qcmDutyRate') qcmDraft.dutyRate = Math.max(0, v);
+      });
+    });
+    const closeQcm = () => {
+      document.getElementById('quoteCostModal').classList.add('hidden');
+      document.getElementById('quoteCostModal').classList.remove('flex');
+      qcmDraft = null;
+    };
+    document.getElementById('closeQuoteCostModal').addEventListener('click', closeQcm);
+    document.getElementById('cancelQuoteCostModalBtn').addEventListener('click', closeQcm);
+    document.getElementById('applyQuoteCostModalBtn').addEventListener('click', () => {
+      if (!qcmDraft) return;
+      const target = state.quotes.find(x => x.id === qcmDraft.quoteId);
+      if (!target) { closeQcm(); return; }
+      target.preset = qcmDraft.preset;
+      target.incoterm = qcmDraft.incoterm;
+      target.inland = qcmDraft.inland;
+      target.clearanceFee = qcmDraft.clearanceFee;
+      target.bankFee = qcmDraft.bankFee;
+      target.fxLoss = qcmDraft.fxLoss;
+      target.dutyRate = qcmDraft.dutyRate;
+      target.costDetail = cloneCostDetail(qcmDraft.costDetail, qcmDraft.preset);
+      syncQuoteFromCostDetail(target);
+      renderCards();
+      closeQcm();
+      showToast('13개 상세비용 및 조건이 견적 카드에 반영되었습니다.');
     });
 
     document.getElementById('fetchLiveRateBtn').addEventListener('click', fetchLiveFx);
@@ -1803,23 +2433,27 @@
 
     function estimateSettlement(q) {
       const r = calcQuote(q);
-      // D/O 비용 = 해상·USD부대(원화환산) + 국내항 부대비(과세/영세 포함)
+      // D/O 비용 = 해상·USD부대(원화환산) + 국내항 부대비·보험
+      const oceanFreightKrw = r.oceanFreightUsdTotal * r.fx;
+      const surchargeUsdKrw = r.surchargeUsdTotal * r.fx;
       const doCost = r.freightUsdTotal * r.fx + q.krwPort * state.cntrCount;
       const inlandCost = q.inland * state.cntrCount;
       const clearanceCost = q.clearanceFee * state.cntrCount;
-      const isFob = (q.preset || '').startsWith('fob');
-      const cifTaxBaseUsd = isFob ? (r.yarnUsdTotal + r.freightUsdTotal) : r.yarnUsdTotal;
+      const bankFeeCost = r.bankFeeTotal;
+      const fxLossCost = r.fxLossTotal;
+      const isFob = r.isFob;
+      const cifTaxBaseUsd = r.dutyBaseUsd;
       const cifTaxBaseKrw = cifTaxBaseUsd * r.cFx;
-      const duty = Math.floor((cifTaxBaseKrw * (q.dutyRate / 100)) / 10) * 10;
+      const duty = r.dutyKrw;
       const importVat = Math.floor(((cifTaxBaseKrw + duty) * 0.10) / 10) * 10;
-      const settlementCash = duty + importVat + doCost + inlandCost + clearanceCost;
+      const settlementCash = duty + importVat + doCost + inlandCost + clearanceCost + bankFeeCost + fxLossCost;
       const yarnKrw = r.yarnUsdTotal * r.fx;
       const grandTotalCash = yarnKrw + settlementCash;
       const netCostExclImportVat = grandTotalCash - importVat;
       const netUnitPerKg = r.totalKg > 0 ? netCostExclImportVat / r.totalKg : 0;
       return {
-        q, r, doCost, inlandCost, clearanceCost, duty, importVat,
-        settlementCash, yarnKrw, grandTotalCash, netCostExclImportVat, netUnitPerKg
+        q, r, isFob, oceanFreightKrw, surchargeUsdKrw, doCost, inlandCost, clearanceCost, bankFeeCost, fxLossCost,
+        duty, importVat, settlementCash, yarnKrw, grandTotalCash, netCostExclImportVat, netUnitPerKg
       };
     }
 
@@ -1935,7 +2569,8 @@
         const krwPortTotal = q.krwPort * state.cntrCount;
         const inlandTotal = q.inland * state.cntrCount;
         const clearanceTotal = q.clearanceFee * state.cntrCount;
-        const netExtrasTotal = freightUsdKrw + krwPortTotal + inlandTotal + clearanceTotal + estimate.duty;
+        const bankFxTotal = r.bankFeeTotal + r.fxLossTotal;
+        const netExtrasTotal = freightUsdKrw + krwPortTotal + inlandTotal + clearanceTotal + bankFxTotal + estimate.duty;
         const cashExtrasTotal = netExtrasTotal + estimate.importVat;
         const netExtrasPerKg = r.totalKg > 0 ? netExtrasTotal / r.totalKg : 0;
         const cashExtrasPerKg = r.totalKg > 0 ? cashExtrasTotal / r.totalKg : 0;
@@ -1946,6 +2581,9 @@
           krwPortTotal,
           inlandTotal,
           clearanceTotal,
+          bankFeeTotal: r.bankFeeTotal,
+          fxLossTotal: r.fxLossTotal,
+          bankFxTotal,
           duty: estimate.duty,
           importVat: estimate.importVat,
           netExtrasTotal,
@@ -1981,14 +2619,18 @@
         return `
           <tr class="${isMin ? 'bg-indigo-50/30' : 'hover:bg-slate-50'}">
             <td class="px-4 py-3">
-              <div class="font-bold text-slate-900">${item.quote.name}</div>
-              <div class="text-[11px] text-slate-500">${PORT_PRESETS[item.quote.preset]?.label || '직접입력'}</div>
+              <div class="flex items-center gap-1.5">
+                <span class="rounded px-1.5 py-0.5 text-[10px] font-bold ${item.res.isFob ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${item.res.isFob ? 'FOB' : 'CIF'}</span>
+                <span class="font-bold text-slate-900">${item.quote.name}</span>
+              </div>
+              <div class="mt-0.5 text-[11px] text-slate-500">${PORT_PRESETS[item.quote.preset]?.label || '직접입력'}</div>
             </td>
             <td class="px-3 py-3 text-right text-slate-600">${fmt(item.res.fx, 1)}원</td>
             <td class="px-3 py-3 text-right text-slate-700">$${fmt(item.res.freightUsdTotal)} / ${fmt(item.freightUsdKrw)}원</td>
             <td class="px-3 py-3 text-right text-slate-700">${fmt(item.krwPortTotal)}원</td>
             <td class="px-3 py-3 text-right text-slate-700">${fmt(item.inlandTotal)}원</td>
             <td class="px-3 py-3 text-right text-slate-700">${fmt(item.clearanceTotal)}원</td>
+            <td class="px-3 py-3 text-right text-amber-800">${fmt(item.bankFxTotal)}원${item.fxLossTotal ? `<br><span class="text-[10px] text-slate-400">수수료 ${fmt(item.bankFeeTotal)} · 차손 ${item.fxLossTotal > 0 ? '+' : ''}${fmt(item.fxLossTotal)}</span>` : ''}</td>
             <td class="px-3 py-3 text-right text-slate-700">${fmt(item.duty)}원</td>
             <td class="px-3 py-3 text-right text-slate-700">${fmt(item.importVat)}원</td>
             <td class="px-3 py-3 text-right font-semibold text-slate-700">${fmt(item.netExtrasTotal)}원</td>
@@ -2004,12 +2646,13 @@
       extrasChart = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: list.map(i => `${i.quote.name.split(' ')[0]} (${PORT_PRESETS[i.quote.preset]?.label || '직접'})`),
+          labels: list.map(i => `${i.quote.name.split(' ')[0]} (${i.res.isFob ? 'FOB' : 'CIF'} · ${PORT_PRESETS[i.quote.preset]?.label || '직접'})`),
           datasets: [
             { label: '해상·USD부대', data: list.map(i => Number((i.freightUsdKrw / i.res.totalKg).toFixed(1))), backgroundColor: '#3b82f6' },
-            { label: '국내항 부대비', data: list.map(i => Number((i.krwPortTotal / i.res.totalKg).toFixed(1))), backgroundColor: '#10b981' },
+            { label: '국내항·보험', data: list.map(i => Number((i.krwPortTotal / i.res.totalKg).toFixed(1))), backgroundColor: '#10b981' },
             { label: '내륙운송료', data: list.map(i => Number((i.inlandTotal / i.res.totalKg).toFixed(1))), backgroundColor: '#14b8a6' },
             { label: '통관수수료', data: list.map(i => Number((i.clearanceTotal / i.res.totalKg).toFixed(1))), backgroundColor: '#8b5cf6' },
+            { label: '은행·외환차손', data: list.map(i => Number((i.bankFxTotal / i.res.totalKg).toFixed(1))), backgroundColor: '#f97316' },
             { label: '관세', data: list.map(i => Number((i.duty / i.res.totalKg).toFixed(1))), backgroundColor: '#f59e0b' },
             { label: '수입부가세', data: list.map(i => Number((i.importVat / i.res.totalKg).toFixed(1))), backgroundColor: '#ec4899' }
           ]
@@ -2052,16 +2695,18 @@
 
     document.getElementById('exportExtrasCsvBtn').addEventListener('click', () => {
       const list = computeExtrasList();
-      const headers = ['업체', '조건', '적용환율', '해상USD부대($)', '해상USD부대(원)', '국내항부대(원)', '내륙운송료(원)', '통관수수료(원)', '관세(원)', '수입부가세(원)', 'VAT제외순부대원가(원)', 'VAT포함현금지출(원)', 'VAT제외원/kg', 'VAT포함원/kg'];
+      const headers = ['업체', '조건', '무역조건', '적용환율', '해상USD부대($)', '해상USD부대(원)', '국내항부대(원)', '내륙운송료(원)', '통관수수료(원)', '은행수수료·차손(원)', '관세(원)', '수입부가세(원)', 'VAT제외순부대원가(원)', 'VAT포함현금지출(원)', 'VAT제외원/kg', 'VAT포함원/kg'];
       const rows = list.map(i => [
         i.quote.name,
         PORT_PRESETS[i.quote.preset]?.label || '직접입력',
+        i.res.isFob ? 'FOB' : 'CIF',
         i.res.fx.toFixed(1),
         i.res.freightUsdTotal.toFixed(0),
         Math.round(i.freightUsdKrw),
         Math.round(i.krwPortTotal),
         Math.round(i.inlandTotal),
         Math.round(i.clearanceTotal),
+        Math.round(i.bankFxTotal),
         Math.round(i.duty),
         Math.round(i.importVat),
         Math.round(i.netExtrasTotal),
@@ -2104,8 +2749,8 @@
         ['③ D/O 비용 (해상+국내항)',actual.doCost,e=>e.doCost],
         ['④ 내륙운송료',actual.inland,e=>e.inlandCost],
         ['⑤ 통관수수료',actual.clearance,e=>e.clearanceCost],
-        ['⑥ 은행수수료 (송금·해외·전신)',actualBankFees,()=>0],
-        ['⑦ 외환차손(익)',actualFxLoss,()=>0],
+        ['⑥ 은행수수료 (송금·해외·전신)',actualBankFees,e=>e.bankFeeCost],
+        ['⑦ 외환차손(익)',actualFxLoss,e=>e.fxLossCost],
         ['통관정산·수수료·환차손 합계 (①~⑦)',actualSettlement,e=>e.settlementCash,true],
         ['총 지출 합계 (원사대+정산서)',actualCash,e=>e.grandTotalCash,true],
         ['수입부가세 제외 순원가',actualCash-actual.vat,e=>e.netCostExclImportVat,true]
@@ -3037,9 +3682,17 @@
       document.getElementById('hDo').value = Math.round(est.doCost);
       document.getElementById('hInland').value = Math.round(est.inlandCost);
       document.getElementById('hClearance').value = Math.round(est.clearanceCost);
-      setFormFxLoss(null, 0);
-      resetHistoryFeeInputs();
-      setFormDoDetail(null, false);
+      setFormFxLoss(null, q.fxLoss || 0);
+      setFormBankFees(null, { remittanceFee: q.bankFee || 0, overseasBankFee: 0, cableFee: 0 });
+      if (q.costDetail && Array.isArray(q.costDetail.items)) {
+        setFormDoDetail({
+          doFx: Number(est.r.fx.toFixed(2)),
+          includeVat: q.costDetail.includeVat !== false,
+          items: q.costDetail.items.map(x => ({ ...x }))
+        }, true);
+      } else {
+        setFormDoDetail(null, false);
+      }
       updateHistoryFormPreview();
       showToast('선택한 견적의 예상 정산값이 입력폼에 채워졌습니다.');
     });
