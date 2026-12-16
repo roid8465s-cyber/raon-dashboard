@@ -1842,7 +1842,7 @@ create policy "Allow write cost_dashboard_state"
         const importMemo = yr ? [
           yr.incoterms ? String(yr.incoterms) : "",
           Number(yr.price_usd) > 0 ? `$${Number(yr.price_usd).toFixed(3)}/kg` : "",
-          Number(yr.pay_fx) > 0 ? `환율 ${fmt(yr.pay_fx, 1)}` : "",
+          Number(yr.pay_fx) > 0 ? `환율 ${Number(yr.pay_fx).toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}` : "",
           yr.memo ? String(yr.memo) : "",
         ].filter(Boolean).join(" · ") : "";
         entry.details.push({
