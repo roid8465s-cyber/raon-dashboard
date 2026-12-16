@@ -761,7 +761,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title">원자재 평균단가 & 단가 변동 시 원가 반영 시뮬레이터</div>
-                <div class="card-subtitle">품목별 입고 가중평균단가 대비 개별 단가를 직접 수정하거나 일괄 변동률(%)을 적용해 최종원가·손익·필요 판가를 시뮬레이션합니다.</div>
+                <div class="card-subtitle">품목별 입고 가중평균단가 대비 개별 단가를 직접 수정하거나 일괄 변동률(%)을 적용해 최종원가·손익·필요 판가를 시뮬레이션합니다. 품목명을 클릭하면 국내 입고 및 해외 수입 상세내역이 펼쳐집니다.</div>
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-emerald" id="simMatResetToAvgBtn">평균단가로 맞추기</button>
@@ -1408,7 +1408,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">품목별 원자재 입고 요약 & 원가단가 반영</div>
-            <div class="card-subtitle">품목별 누적 입고수량 · 가중평균단가 · 최근 입고단가를 집계하고 [단가 반영] 시 원가 시뮬레이터에 즉시 적용됩니다.</div>
+            <div class="card-subtitle">품목명을 클릭하면 해당 품목의 입고 상세내역이 펼쳐집니다. [최근단가 반영] 시 원가 시뮬레이터에 즉시 적용됩니다.</div>
           </div>
         </div>
         <div class="table-wrap"><table id="materialSummaryTable"></table></div>
@@ -1767,6 +1767,7 @@ create policy "Allow write cost_dashboard_state"
           importQty: 0,
           totalQty: 0,
           totalAmt: 0,
+          details: [],
           lastDate: "",
           lastPrice: null,
           minDate: "",
@@ -1802,6 +1803,19 @@ create policy "Allow write cost_dashboard_state"
         entry.count += 1;
         entry.totalQty += normQty;
         entry.totalAmt += amt;
+        entry.details.push({
+          source: "국내입고",
+          date: String(r.date || ""),
+          spec: String(r.spec || ""),
+          supplier: String(r.supplier || ""),
+          qty: normQty,
+          rawQty: qty,
+          rawUnit: r.unit || entry.unit,
+          unit: entry.unit,
+          unitPrice: normPrice,
+          amount: amt,
+          memo: String(r.memo || ""),
+        });
         if (String(r.date || "") >= entry.lastDate) {
           entry.lastDate = String(r.date || "");
           entry.lastPrice = normPrice;
@@ -1812,7 +1826,7 @@ create policy "Allow write cost_dashboard_state"
         }
       });
 
-      const addYarnImportAvg = (key, q, a, tradeDate) => {
+      const addYarnImportAvg = (key, q, a, tradeDate, yr) => {
         const entry = byKey[key];
         if (!entry || !(q > 0) || !(a > 0)) return;
         const uPrice = a / q;
@@ -1822,6 +1836,28 @@ create policy "Allow write cost_dashboard_state"
         entry.totalQty += q;
         entry.totalAmt += a;
         const dStr = String(tradeDate || "");
+        const splitNote = yr && String(yr.denier || "").toUpperCase() === "MIXED"
+          ? `${key === "yarn_5000D" ? "5000D" : "4000D"} (혼합분할)`
+          : String((yr && yr.denier) || "");
+        const importMemo = yr ? [
+          yr.incoterms ? String(yr.incoterms) : "",
+          Number(yr.price_usd) > 0 ? `$${Number(yr.price_usd).toFixed(3)}/kg` : "",
+          Number(yr.pay_fx) > 0 ? `환율 ${fmt(yr.pay_fx, 1)}` : "",
+          yr.memo ? String(yr.memo) : "",
+        ].filter(Boolean).join(" · ") : "";
+        entry.details.push({
+          source: "해외수입",
+          date: dStr,
+          spec: splitNote,
+          supplier: String((yr && yr.supplier) || "해외수입"),
+          qty: q,
+          rawQty: q,
+          rawUnit: "kg",
+          unit: "kg",
+          unitPrice: uPrice,
+          amount: a,
+          memo: importMemo,
+        });
         if (dStr >= entry.lastDate) {
           entry.lastDate = dStr;
           entry.lastPrice = uPrice;
@@ -1844,14 +1880,14 @@ create policy "Allow write cost_dashboard_state"
           if (splitSum > 0) {
             const r4 = k4 / splitSum;
             const r5 = k5 / splitSum;
-            if (r4 > 0) addYarnImportAvg("yarn_4000D", kg * r4, amt * r4, dStr);
-            if (r5 > 0) addYarnImportAvg("yarn_5000D", kg * r5, amt * r5, dStr);
+            if (r4 > 0) addYarnImportAvg("yarn_4000D", kg * r4, amt * r4, dStr, yr);
+            if (r5 > 0) addYarnImportAvg("yarn_5000D", kg * r5, amt * r5, dStr, yr);
             return;
           }
         }
-        if (d === "5000D") addYarnImportAvg("yarn_5000D", kg, amt, dStr);
-        else if (d === "1000D") addYarnImportAvg("yarn_1000D", kg, amt, dStr);
-        else addYarnImportAvg("yarn_4000D", kg, amt, dStr);
+        if (d === "5000D") addYarnImportAvg("yarn_5000D", kg, amt, dStr, yr);
+        else if (d === "1000D") addYarnImportAvg("yarn_1000D", kg, amt, dStr, yr);
+        else addYarnImportAvg("yarn_4000D", kg, amt, dStr, yr);
       });
 
       catalog.forEach((item) => {
@@ -3198,6 +3234,8 @@ create policy "Allow write cost_dashboard_state"
       let actualPeriodFilter = "ALL";
       let actualIncludeYarn = true;
       let expandedMonthlyCompareYm = null;
+      let expandedMaterialSummaryKey = null;
+      let expandedSimMaterialKey = null;
       let monthlyProdCostMode = "final";
       let costShock = { yarn: 0, coating: 0, supplies: 0, overhead: 0, freight: 0, selling: 0 };
       const SB_CFG_KEY = "raon_cost_sb_cfg_v1";
@@ -4943,10 +4981,67 @@ create policy "Allow write cost_dashboard_state"
 
           const stepVal = m.key === "coat_caco3" ? 5 : 10;
           const dec = m.key === "coat_caco3" ? 1 : 0;
+          const hasDetails = Array.isArray(m.details) && m.details.length > 0;
+          const isOpen = hasDetails && expandedSimMaterialKey === m.key;
+          const arrow = isOpen ? "▾" : "▸";
+          const itemCellHtml = hasDetails
+            ? `<td style="text-align:left; font-weight:700; cursor:pointer; color:#1d4ed8;" data-sim-mat-toggle="${m.key}" title="클릭하여 입고 상세내역 보기">${arrow} ${escapeHtml(m.label)} ${m.convertedNote ? `<span class="badge badge-warning" style="font-size:10px;">${m.convertedNote}</span>` : ""}</td>`
+            : `<td style="text-align:left; font-weight:700;">${escapeHtml(m.label)} ${m.convertedNote ? `<span class="badge badge-warning" style="font-size:10px;">${m.convertedNote}</span>` : ""}</td>`;
+
+          const detailRowHtml = isOpen ? (() => {
+            const sortedDetails = [...m.details].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+            const detailBody = sortedDetails.map((d, dIdx) => {
+              const srcBadge = d.source === "해외수입"
+                ? `<span class="badge badge-warning" style="font-size:10.5px;">해외수입</span>`
+                : `<span class="badge badge-info" style="font-size:10.5px;">국내입고</span>`;
+              const qtyLabel = (d.rawUnit && d.rawUnit !== d.unit)
+                ? `${fmt(d.qty, 1)} ${escapeHtml(d.unit)} (${fmt(d.rawQty, 1)} ${escapeHtml(d.rawUnit)})`
+                : `${fmt(d.qty, 1)} ${escapeHtml(d.unit)}`;
+              return `
+                <tr>
+                  <td style="text-align:center;" class="num text-muted">${dIdx + 1}</td>
+                  <td style="text-align:center;">${srcBadge}</td>
+                  <td style="text-align:center;">${escapeHtml(d.date)}</td>
+                  <td style="text-align:left;">${escapeHtml(d.spec || "-")}</td>
+                  <td style="text-align:left;">${escapeHtml(d.supplier || "-")}</td>
+                  <td class="num">${qtyLabel}</td>
+                  <td class="num">${fmt(d.unitPrice, dec)}원</td>
+                  <td class="num" style="font-weight:700;">${fmt(Math.round(d.amount))}원</td>
+                  <td style="text-align:left;" class="text-muted">${escapeHtml(d.memo || "")}</td>
+                </tr>`;
+            }).join("");
+            return `
+              <tr class="sim-mat-detail-row" style="background:#f8fafc;">
+                <td colspan="9" style="text-align:left; padding:12px 16px; border-top:1px dashed #cbd5e1; border-bottom:2px solid #cbd5e1;">
+                  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                    <div style="font-size:12px; color:#0f172a;">
+                      <b>${escapeHtml(m.label)}</b> 입고 상세내역 (${m.count}건 · 합계 ${fmt(m.totalQty, 1)} ${escapeHtml(m.unit)} · ${fmt(Math.round(m.totalAmt))}원)
+                    </div>
+                    <button type="button" class="btn" style="padding:2px 8px; font-size:11px;" data-sim-mat-close>닫기</button>
+                  </div>
+                  <div class="table-wrap" style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; margin-top:8px;">
+                    <table style="font-size:12px;">
+                      <thead><tr><th style="width:40px;">No</th><th style="width:76px;">출처</th><th style="width:100px;">입고일</th><th>규격</th><th>거래처</th><th>수량</th><th>단가(원)</th><th>금액(원)</th><th>비고</th></tr></thead>
+                      <tbody>${detailBody}</tbody>
+                      <tfoot>
+                        <tr>
+                          <td colspan="5">합계 (${m.count}건)</td>
+                          <td class="num">${fmt(m.totalQty, 1)} ${escapeHtml(m.unit)}</td>
+                          <td class="num">평균 ${avgP !== null ? `${fmt(avgP, dec)}원` : "-"}</td>
+                          <td class="num text-pos">${fmt(Math.round(m.totalAmt))}원</td>
+                          <td></td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </td>
+              </tr>`;
+          })() : "";
+
           return `
-            <tr>
+            <tr style="${isOpen ? "background:#eff6ff;" : ""}">
               <td style="text-align:center;"><span class="badge badge-info">${escapeHtml(m.cat)}</span></td>
-              <td style="text-align:left; font-weight:700;">${escapeHtml(m.label)} ${m.convertedNote ? `<span class="badge badge-warning" style="font-size:10px;">${m.convertedNote}</span>` : ""}</td>
+              ${itemCellHtml}
               <td class="num text-muted">${m.count > 0 ? `${m.count}건 · ${fmt(m.totalQty, 0)}${m.unit}` : "미입고"}</td>
               <td class="num" style="font-weight:700;">${avgP !== null ? `${fmt(avgP, dec)}원` : '<span class="text-muted">-</span>'}</td>
               <td class="num text-pos" style="font-weight:700;" title="${m.minDate ? `최저 입고일: ${m.minDate}` : ""}">${m.minPrice !== null ? `${fmt(m.minPrice, dec)}원` : '<span class="text-muted">-</span>'}</td>
@@ -4954,7 +5049,7 @@ create policy "Allow write cost_dashboard_state"
               <td><input type="number" class="excel-cell-input excel-cell-num" data-mat-sim-key="${m.key}" value="${Number(simP.toFixed(1))}" step="${stepVal}" min="0" /></td>
               <td class="num ${diffPct > 0.1 ? "text-neg" : diffPct < -0.1 ? "text-pos" : "text-muted"}">${avgP !== null ? `${diffPct >= 0 ? "+" : ""}${fmt(diffPct, 1)}%` : "-"}</td>
               <td class="num">${impactLabel}</td>
-            </tr>`;
+            </tr>${detailRowHtml}`;
         }).join("");
 
         const statusEl = document.getElementById("simMatSyncStatus");
@@ -4965,7 +5060,16 @@ create policy "Allow write cost_dashboard_state"
         }
 
         const tbl = document.getElementById("simMaterialAvgTable");
-        tbl.innerHTML = `<thead><tr><th style="width:74px;">구분</th><th>품목명</th><th>입고실적 (건·수량)</th><th>가중평균단가</th><th>최저단가</th><th>최근단가</th><th style="width:118px;">시뮬레이션 단가</th><th>평균 대비</th><th>㎡당 영향</th></tr></thead><tbody>${rowsHtml}</tbody>`;
+        tbl.innerHTML = `<thead><tr><th style="width:74px;">구분</th><th>품목명 (클릭)</th><th>입고실적 (건·수량)</th><th>가중평균단가</th><th>최저단가</th><th>최근단가</th><th style="width:118px;">시뮬레이션 단가</th><th>평균 대비</th><th>㎡당 영향</th></tr></thead><tbody>${rowsHtml}</tbody>`;
+        tbl.querySelectorAll("[data-sim-mat-toggle]").forEach((cell) => cell.addEventListener("click", () => {
+          const key = cell.dataset.simMatToggle;
+          expandedSimMaterialKey = expandedSimMaterialKey === key ? null : key;
+          renderMaterialAvgTable(actualModel, simModel);
+        }));
+        tbl.querySelectorAll("[data-sim-mat-close]").forEach((btn) => btn.addEventListener("click", () => {
+          expandedSimMaterialKey = null;
+          renderMaterialAvgTable(actualModel, simModel);
+        }));
         tbl.querySelectorAll("[data-mat-sim-key]").forEach((inp) => inp.addEventListener("change", () => {
           const avgsNow = getMaterialReceiptAverages(state);
           const item = avgsNow.byKey[inp.dataset.matSimKey];
@@ -6448,25 +6552,90 @@ create policy "Allow write cost_dashboard_state"
         list.forEach((r) => {
           const key = `${r.category || "기타"}||${r.itemName}`;
           const qty = Number(r.qty) || 0;
-          const amt = qty * (Number(r.unitPrice) || 0);
-          if (!sumMap[key]) sumMap[key] = { category: r.category || "기타", itemName: r.itemName, unit: r.unit || "kg", totalQty: 0, totalAmt: 0, count: 0, lastDate: "", lastPrice: 0 };
+          const unitPrice = Number(r.unitPrice) || 0;
+          const amt = qty * unitPrice;
+          if (!sumMap[key]) sumMap[key] = { key, category: r.category || "기타", itemName: r.itemName, unit: r.unit || "kg", totalQty: 0, totalAmt: 0, count: 0, lastDate: "", lastPrice: 0, items: [] };
           sumMap[key].totalQty += qty;
           sumMap[key].totalAmt += amt;
           sumMap[key].count += 1;
+          sumMap[key].items.push({
+            date: r.date || "",
+            spec: r.spec || "",
+            supplier: r.supplier || "",
+            qty,
+            unit: r.unit || "kg",
+            unitPrice,
+            amount: amt,
+            memo: r.memo || "",
+          });
           if (String(r.date || "") >= sumMap[key].lastDate) {
             sumMap[key].lastDate = r.date || "";
-            sumMap[key].lastPrice = Number(r.unitPrice) || 0;
+            sumMap[key].lastPrice = unitPrice;
           }
         });
         const sumRows = Object.values(sumMap);
         const sumTbl = document.getElementById("materialSummaryTable");
         sumTbl.innerHTML = sumRows.length === 0
           ? `<tbody><tr><td style="text-align:center; padding:18px;" class="text-muted">등록된 원자재 입고 내역이 없습니다. 위 입력창에서 입고 내역을 등록해 주세요.</td></tr></tbody>`
-          : `<thead><tr><th>구분</th><th>품목명</th><th>입고건수</th><th>누적 입고량</th><th>가중평균단가</th><th>최근 입고단가</th><th>누적 입고금액</th><th>시뮬레이터 적용</th></tr></thead><tbody>
+          : `<thead><tr><th>구분</th><th>품목명 (클릭)</th><th>입고건수</th><th>누적 입고량</th><th>가중평균단가</th><th>최근 입고단가</th><th>누적 입고금액</th><th>시뮬레이터 적용</th></tr></thead><tbody>
             ${sumRows.map((s, idx) => {
               const avgP = s.totalQty > 0 ? s.totalAmt / s.totalQty : s.lastPrice;
-              return `<tr><td>${escapeHtml(s.category)}</td><td style="text-align:left;">${escapeHtml(s.itemName)}</td><td class="num">${s.count}건</td><td class="num">${fmt(s.totalQty, 1)} ${escapeHtml(s.unit)}</td><td class="num">${fmt(Math.round(avgP))}원</td><td class="num" style="font-weight:700;">${fmt(Math.round(s.lastPrice))}원</td><td class="num">${fmt(Math.round(s.totalAmt))}원</td><td style="text-align:center;"><button type="button" class="btn" style="padding:3px 9px; font-size:11.5px;" data-mat-apply="${idx}">최근단가 반영</button></td></tr>`;
+              const isOpen = expandedMaterialSummaryKey === s.key;
+              const arrow = isOpen ? "▾" : "▸";
+              const detailRowHtml = isOpen ? (() => {
+                const sortedItems = [...s.items].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+                const detailBody = sortedItems.map((it, iIdx) => `
+                  <tr>
+                    <td style="text-align:center;" class="num text-muted">${iIdx + 1}</td>
+                    <td style="text-align:center;">${escapeHtml(it.date)}</td>
+                    <td style="text-align:left;">${escapeHtml(it.spec || "-")}</td>
+                    <td style="text-align:left;">${escapeHtml(it.supplier || "-")}</td>
+                    <td class="num">${fmt(it.qty, 1)}</td>
+                    <td style="text-align:center;">${escapeHtml(it.unit)}</td>
+                    <td class="num">${fmt(Math.round(it.unitPrice))}원</td>
+                    <td class="num" style="font-weight:700;">${fmt(Math.round(it.amount))}원</td>
+                    <td style="text-align:left;" class="text-muted">${escapeHtml(it.memo || "")}</td>
+                  </tr>`).join("");
+                return `
+                  <tr class="mat-summary-detail-row" style="background:#f8fafc;">
+                    <td colspan="8" style="text-align:left; padding:12px 16px; border-top:1px dashed #cbd5e1; border-bottom:2px solid #cbd5e1;">
+                      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                        <div style="font-size:12px; color:#0f172a;">
+                          <b>${escapeHtml(s.itemName)}</b> 입고 상세내역 (${s.count}건 · 합계 ${fmt(s.totalQty, 1)} ${escapeHtml(s.unit)} · ${fmt(Math.round(s.totalAmt))}원)
+                        </div>
+                        <button type="button" class="btn" style="padding:2px 8px; font-size:11px;" data-mat-summary-close>닫기</button>
+                      </div>
+                      <div class="table-wrap" style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; margin-top:8px;">
+                        <table style="font-size:12px;">
+                          <thead><tr><th style="width:40px;">No</th><th style="width:105px;">입고일</th><th>규격</th><th>거래처</th><th>수량</th><th style="width:60px;">단위</th><th>단가(원)</th><th>금액(원)</th><th>비고</th></tr></thead>
+                          <tbody>${detailBody}</tbody>
+                          <tfoot>
+                            <tr>
+                              <td colspan="4">합계 (${s.count}건)</td>
+                              <td class="num">${fmt(s.totalQty, 1)}</td>
+                              <td style="text-align:center;">${escapeHtml(s.unit)}</td>
+                              <td class="num">평균 ${fmt(Math.round(avgP))}원</td>
+                              <td class="num text-pos">${fmt(Math.round(s.totalAmt))}원</td>
+                              <td></td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                    </td>
+                  </tr>`;
+              })() : "";
+              return `<tr style="${isOpen ? "background:#eff6ff;" : ""}"><td>${escapeHtml(s.category)}</td><td style="text-align:left; cursor:pointer; font-weight:700; color:#1d4ed8;" data-mat-summary-toggle="${idx}" title="클릭하여 입고 상세내역 보기">${arrow} ${escapeHtml(s.itemName)}</td><td class="num">${s.count}건</td><td class="num">${fmt(s.totalQty, 1)} ${escapeHtml(s.unit)}</td><td class="num">${fmt(Math.round(avgP))}원</td><td class="num" style="font-weight:700;">${fmt(Math.round(s.lastPrice))}원</td><td class="num">${fmt(Math.round(s.totalAmt))}원</td><td style="text-align:center;"><button type="button" class="btn" style="padding:3px 9px; font-size:11.5px;" data-mat-apply="${idx}">최근단가 반영</button></td></tr>${detailRowHtml}`;
             }).join("")}</tbody>`;
+        sumTbl.querySelectorAll("[data-mat-summary-toggle]").forEach((cell) => cell.addEventListener("click", () => {
+          const s = sumRows[Number(cell.dataset.matSummaryToggle)];
+          if (!s) return;
+          expandedMaterialSummaryKey = expandedMaterialSummaryKey === s.key ? null : s.key;
+          renderMaterials();
+        }));
+        sumTbl.querySelectorAll("[data-mat-summary-close]").forEach((btn) => btn.addEventListener("click", () => {
+          expandedMaterialSummaryKey = null;
+          renderMaterials();
+        }));
         sumTbl.querySelectorAll("[data-mat-apply]").forEach((btn) => btn.addEventListener("click", () => {
           const s = sumRows[Number(btn.dataset.matApply)];
           const applied = applyMaterialPriceToCost(s.itemName, s.lastPrice);
