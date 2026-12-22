@@ -2579,7 +2579,6 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
     '.ledger-sheet .ld-empty { text-align: center; color: #64748b; padding: 18px 8px; }',
   ].join('\n')
 
-  function loadCustMeta(name, fallbackTerms) {
   const CUST_CORP_RE = /주식회사|유한회사|유한책임회사|합자회사|사단법인|재단법인|\(주\)|（주）|㈜|\(유\)|（유）|\(사\)|\(재\)|\(합\)|주\)|[\s\u3000·.\-_(),\[\]/]+/g
   const CUST_EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/
   const normCustName = (s) => String(s ?? '').trim().replace(CUST_CORP_RE, '').toLowerCase()
