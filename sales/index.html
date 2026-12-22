@@ -1805,6 +1805,13 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
       </div>
 
       <div class="card">
+        <h3>거래처 정보(CSV / 엑셀) DB 일괄 저장 <span class="hint">사업자번호·대표자·연락처·주소·적요를 모든 연도 DB에 저장</span></h3>
+        <p class="note">이카운트 거래처 목록(.csv / .xlsx / .xls) 또는 정리된 CSV 파일을 선택하면 기존 거래처와 자동 매칭해 클라우드 DB(<code>ledger_years.customer_list</code>)에 저장합니다. 13자리 주민등록번호는 개인정보 보호를 위해 사업자등록번호에서 자동 제외됩니다.</p>
+        <input type="file" id="upCustFile" accept=".csv,.xlsx,.xls">
+        <div id="upCustPreview"></div>
+      </div>
+
+      <div class="card">
         <h3>엑셀에 옮길 줄 <span class="hint">대시보드에서 새로 입력한 줄</span></h3>
         <div class="btn-row">
           <button class="btn-sm" id="copySales">판매현황 형식으로 복사</button>
@@ -2573,19 +2580,64 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
   ].join('\n')
 
   function loadCustMeta(name, fallbackTerms) {
-    let all = {}
-    try { all = JSON.parse(localStorage.getItem(CUST_META_KEY) || '{}') || {} } catch {}
-    const saved = all[name] || {}
+  const CUST_CORP_RE = /주식회사|유한회사|유한책임회사|합자회사|사단법인|재단법인|\(주\)|（주）|㈜|\(유\)|（유）|\(사\)|\(재\)|\(합\)|주\)|[\s\u3000·.\-_(),\[\]/]+/g
+  const CUST_EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/
+  const normCustName = (s) => String(s ?? '').trim().replace(CUST_CORP_RE, '').toLowerCase()
+  const splitCustTokens = (s) => String(s ?? '').split(/[\-(),/]+/).map(normCustName).filter((t) => t.length >= 2)
+  function formatBizNo(raw) {
+    const d = String(raw ?? '').replace(/\D/g, '')
+    if (d.length === 10) return { val: `${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}`, status: 'ok' }
+    if (d.length === 13) return { val: '', status: 'rrn' }
+    return { val: '', status: 'other' }
+  }
+  function extractFirstEmail(...vals) {
+    for (const v of vals) {
+      const m = String(v ?? '').match(CUST_EMAIL_RE)
+      if (m) return m[0]
+    }
+    return ''
+  }
+  function hasAnyCustMeta(r) {
+    return !!(r && (r.officialName || r.bizNo || r.ceo || r.phone || r.email || r.fax || r.address || r.note || r.manager))
+  }
+  function findCustRecordInList(list, name) {
+    if (!Array.isArray(list) || !name) return null
+    const exact = list.find((c) => c && (c.name === name || c.officialName === name))
+    if (exact) return exact
+    const nn = normCustName(name)
+    if (nn) {
+      const byNorm = list.find((c) => c && (normCustName(c.name) === nn || normCustName(c.officialName) === nn))
+      if (byNorm) return byNorm
+    }
+    const toks = nn ? [nn, ...splitCustTokens(name).filter((t) => t !== nn)] : splitCustTokens(name)
+    for (const t of toks) {
+      const hit = list.find((c) => c && (normCustName(c.name) === t || normCustName(c.officialName) === t))
+      if (hit) return hit
+    }
+    for (const t of toks) {
+      const hit = list.find((c) => c && splitCustTokens(c.aliases).includes(t))
+      if (hit) return hit
+    }
+    return null
+  }
+  function loadCustMeta(name, fallbackTerms) {
+    const dbRec = findCustRecordInList(S.data?.customerList || [], name)
+    let saved = {}
+    if (!hasAnyCustMeta(dbRec)) {
+      try { saved = (JSON.parse(localStorage.getItem(CUST_META_KEY) || '{}') || {})[name] || {} } catch {}
+    }
+    const src = hasAnyCustMeta(dbRec) ? dbRec : saved
     return {
-      manager: saved.manager ?? '',
-      bizNo: saved.bizNo ?? '',
-      ceo: saved.ceo ?? '',
-      creditLimit: saved.creditLimit ?? '0',
-      phone: saved.phone ?? '',
-      email: saved.email ?? '',
-      fax: saved.fax ?? '',
-      address: saved.address ?? '',
-      note: saved.note ?? (fallbackTerms || ''),
+      officialName: src.officialName || name,
+      manager: src.manager ?? '',
+      bizNo: src.bizNo ?? '',
+      ceo: src.ceo ?? '',
+      creditLimit: src.creditLimit ?? '0',
+      phone: src.phone ?? '',
+      email: src.email ?? '',
+      fax: src.fax ?? '',
+      address: src.address ?? '',
+      note: (src.note ?? '') || (fallbackTerms || ''),
     }
   }
   function saveCustMeta(name, meta) {
@@ -2594,6 +2646,216 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
       all[name] = meta
       localStorage.setItem(CUST_META_KEY, JSON.stringify(all))
     } catch {}
+  }
+  async function saveCustomerInfoToAllYears(name, meta) {
+    const { data: yrs, error: yErr } = await sb.from('ledger_years').select('year, customer_list').order('year', { ascending: false })
+    if (yErr) throw new Error(yErr.message)
+    const patch = {
+      officialName: String(meta.officialName || name).trim(),
+      manager: String(meta.manager || '').trim(),
+      bizNo: (() => {
+        const raw = String(meta.bizNo || '').trim()
+        if (!raw) return ''
+        const f = formatBizNo(raw)
+        if (f.status === 'rrn') throw new Error('13자리 주민등록번호는 보안상 저장할 수 없습니다.')
+        return f.status === 'ok' ? f.val : raw
+      })(),
+      ceo: String(meta.ceo || '').trim(),
+      creditLimit: String(meta.creditLimit || '0').trim() || '0',
+      phone: String(meta.phone || '').trim(),
+      email: String(meta.email || '').trim(),
+      fax: String(meta.fax || '').trim(),
+      address: String(meta.address || '').trim(),
+      note: String(meta.note || '').trim(),
+    }
+    const nowIso = new Date().toISOString()
+    for (const yr of yrs || []) {
+      const list = Array.isArray(yr.customer_list) ? yr.customer_list.map((x) => ({ ...x })) : []
+      const hit = findCustRecordInList(list, name)
+      if (hit) {
+        Object.assign(hit, patch)
+      } else {
+        list.push({ code: '', name, ...patch })
+      }
+      const { error: uErr } = await sb.from('ledger_years').update({ customer_list: list, updated_at: nowIso }).eq('year', yr.year)
+      if (uErr) throw new Error(`${yr.year}년 저장 오류: ` + uErr.message)
+      if (Number(yr.year) === Number(S.year) && S.data) S.data.customerList = list
+    }
+    await logAction(S.year, 'customer.meta', { customer: name, officialName: patch.officialName, bizNo: patch.bizNo })
+    saveCustMeta(name, patch)
+    return patch
+  }
+  function parseCsvRows(text) {
+    const clean = String(text || '').replace(/^\uFEFF/, '')
+    const rows = []
+    let row = [], cell = '', inQ = false
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i]
+      if (inQ) {
+        if (ch === '"') {
+          if (clean[i + 1] === '"') { cell += '"'; i++ }
+          else inQ = false
+        } else {
+          cell += ch
+        }
+      } else if (ch === '"') {
+        inQ = true
+      } else if (ch === ',') {
+        row.push(cell); cell = ''
+      } else if (ch === '\r') {
+        if (clean[i + 1] === '\n') i++
+        row.push(cell); rows.push(row); row = []; cell = ''
+      } else if (ch === '\n') {
+        row.push(cell); rows.push(row); row = []; cell = ''
+      } else {
+        cell += ch
+      }
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row) }
+    return rows
+  }
+  function parseCustImportRows(rawRows) {
+    let hdrIdx = -1, mode = ''
+    for (let i = 0; i < Math.min(rawRows.length, 10); i++) {
+      const cols = (rawRows[i] || []).map((c) => String(c ?? '').trim())
+      if (cols.includes('거래처코드') && cols.includes('거래처명')) { hdrIdx = i; mode = 'ecount'; break }
+      if (cols.includes('거래처명') && (cols.includes('사업자등록번호') || cols.includes('대표자'))) { hdrIdx = i; mode = 'clean'; break }
+    }
+    if (hdrIdx < 0) throw new Error('거래처 목록 머리글(거래처명, 사업자등록번호 또는 거래처코드)을 찾지 못했습니다.')
+    const hdr = rawRows[hdrIdx].map((c) => String(c ?? '').trim())
+    const col = (name) => hdr.indexOf(name)
+    const records = []
+    let rrnExcluded = 0, validBiz = 0
+    for (let i = hdrIdx + 1; i < rawRows.length; i++) {
+      const r = rawRows[i] || []
+      const g = (k) => { const idx = col(k); return idx >= 0 ? String(r[idx] ?? '').trim() : '' }
+      const first = String(r[0] ?? '').trim()
+      if (!r.length || r.every((c) => !String(c ?? '').trim())) continue
+      if (/^\d{4}\/\d{2}\/\d{2}\s+(오전|오후)/.test(first)) continue
+      const name = g('거래처명')
+      if (!name || name === '..') continue
+
+      if (mode === 'ecount') {
+        const b = formatBizNo(g('거래처코드'))
+        if (b.status === 'rrn') rrnExcluded++
+        else if (b.status === 'ok') validBiz++
+        const tel = g('전화번호'), mob = g('핸드폰번호')
+        const phone = tel && mob && tel.replace(/\D/g, '') !== mob.replace(/\D/g, '') ? `${tel} (모바일 : ${mob})` : (tel || mob)
+        const addr = g('주소1'), kw = g('검색창내용'), note = g('적요')
+        records.push({
+          officialName: name, bizNo: b.val, ceo: g('대표자명'), creditLimit: '0',
+          phone, fax: g('Fax'), email: extractFirstEmail(kw, note, addr),
+          address: addr, note, manager: '', aliases: kw,
+        })
+      } else {
+        const b = formatBizNo(g('사업자등록번호'))
+        if (b.status === 'rrn') rrnExcluded++
+        else if (b.status === 'ok') validBiz++
+        records.push({
+          officialName: name, bizNo: b.val, ceo: g('대표자'),
+          creditLimit: g('여신한도') || '0', phone: g('전화'), fax: g('Fax'),
+          email: g('Email'), address: g('주소'), note: g('적요'),
+          manager: g('담당자'), aliases: g('검색키워드'),
+        })
+      }
+    }
+    return { records, rrnExcluded, validBiz, mode }
+  }
+  function mergeCustomerRecords(existingList, incomingRecords) {
+    const byExact = new Map(), byNorm = new Map(), byAlias = new Map()
+    const push = (map, k, v) => { if (!k) return; if (!map.has(k)) map.set(k, []); map.get(k).push(v) }
+    for (const r of incomingRecords) {
+      push(byExact, r.officialName, r)
+      push(byNorm, normCustName(r.officialName), r)
+      for (const t of splitCustTokens(r.aliases)) push(byAlias, t, r)
+    }
+    const score = (r) => (r.bizNo ? 3 : 0) + (r.phone ? 2 : 0) + (r.address ? 2 : 0) + (r.ceo ? 1 : 0) + (r.fax ? 1 : 0) + (r.note ? 1 : 0) + (r.email ? 1 : 0)
+    const best = (arr) => arr.reduce((a, b) => (score(b) > score(a) ? b : a))
+    const findMatch = (custName) => {
+      if (byExact.has(custName)) return best(byExact.get(custName))
+      const nn = normCustName(custName)
+      if (nn && byNorm.has(nn)) return best(byNorm.get(nn))
+      const toks = nn ? [nn, ...splitCustTokens(custName).filter((t) => t !== nn)] : splitCustTokens(custName)
+      for (const t of toks) if (byNorm.has(t)) return best(byNorm.get(t))
+      for (const t of toks) if (byAlias.has(t)) return best(byAlias.get(t))
+      return null
+    }
+    let matched = 0, added = 0
+    const used = new Set()
+    const merged = (existingList || []).map((item) => {
+      const out = { ...item }
+      const m = findMatch(item.name || '')
+      if (m) {
+        matched++
+        used.add(m.officialName)
+        for (const k of ['officialName', 'bizNo', 'ceo', 'creditLimit', 'phone', 'fax', 'email', 'address', 'note', 'manager', 'aliases']) {
+          if (m[k] || !(k in out)) out[k] = m[k]
+        }
+      }
+      return out
+    })
+    for (const r of incomingRecords) {
+      if (used.has(r.officialName)) continue
+      if (!(r.bizNo || r.ceo || r.phone || r.fax || r.address || r.note || r.email)) continue
+      merged.push({ code: '', name: r.officialName, ...r })
+      added++
+    }
+    return { merged, matched, added }
+  }
+  async function handleCustFileUpload(e) {
+    const file = e.target.files?.[0]; if (!file) return
+    const pv = $('upCustPreview')
+    pv.innerHTML = '<div class="preview">파일을 읽는 중…</div>'
+    try {
+      let rawRows = []
+      if (/\.csv$/i.test(file.name)) {
+        const buf = await file.arrayBuffer()
+        let txt = new TextDecoder('utf-8').decode(buf)
+        if (!txt.includes('거래처명')) {
+          try { txt = new TextDecoder('euc-kr').decode(buf) } catch {}
+        }
+        rawRows = parseCsvRows(txt)
+      } else {
+        const buf = await file.arrayBuffer()
+        const wb = XLSX.read(buf, { type: 'array' })
+        const ws = wb.Sheets[wb.SheetNames[0]]
+        rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' })
+      }
+      const { records, rrnExcluded, validBiz, mode } = parseCustImportRows(rawRows)
+      const existing = S.data?.customerList || []
+      const { merged, matched, added } = mergeCustomerRecords(existing, records)
+      pv.innerHTML = `<div class="preview">
+        <b>${esc(file.name)}</b> (${mode === 'ecount' ? '이카운트 원본' : '정리된 CSV'} 형식)<br>
+        · 읽은 거래처: <b>${fmt(records.length)}</b>건 (유효 10자리 사업자번호 <b>${fmt(validBiz)}</b>건 / 주민등록번호 자동 제외 <b>${fmt(rrnExcluded)}</b>건)<br>
+        · 기존 거래처 매칭: <b>${fmt(matched)}</b>곳 / 신규 추가: <b>${fmt(added)}</b>곳 → 저장 후 총 <b>${fmt(merged.length)}</b>곳
+        <div class="btn-row" style="margin-top:8px"><button type="button" class="btn-sm primary" id="upCustGo">클라우드 DB에 일괄 저장 (전체 연도)</button><span id="upCustStat" class="hint"></span></div>
+      </div>`
+      $('upCustGo').onclick = async () => {
+        const btn = $('upCustGo'), stat = $('upCustStat')
+        btn.disabled = true; stat.textContent = '저장 중…'
+        try {
+          const { data: yrs, error: yErr } = await sb.from('ledger_years').select('year, customer_list').order('year', { ascending: false })
+          if (yErr) throw new Error(yErr.message)
+          const nowIso = new Date().toISOString()
+          for (const yr of yrs || []) {
+            const { merged: yrMerged } = mergeCustomerRecords(yr.customer_list || [], records)
+            const { error: uErr } = await sb.from('ledger_years').update({ customer_list: yrMerged, updated_at: nowIso }).eq('year', yr.year)
+            if (uErr) throw new Error(`${yr.year}년 저장 오류: ` + uErr.message)
+            if (Number(yr.year) === Number(S.year) && S.data) S.data.customerList = yrMerged
+          }
+          await logAction(S.year, 'customer.bulk_import', { file: file.name, total: records.length, matched, added, rrnExcluded })
+          pv.innerHTML = `<div class="preview">✔ 모든 연도 클라우드 DB에 거래처 정보(<b>${fmt(merged.length)}</b>곳)를 저장했습니다! 이제 어느 PC에서나 관리대장에 자동 반영됩니다.</div>`
+          $('upCustFile').value = ''
+          toast('거래처 정보 DB 일괄 저장 완료')
+        } catch (err) {
+          btn.disabled = false
+          stat.innerHTML = `<span class="warn">${esc(err.message)}</span>`
+          toast(err.message, 1)
+        }
+      }
+    } catch (err) {
+      pv.innerHTML = `<div class="preview warn">${esc(err.message)}</div>`
+    }
   }
   function fmtLedgerItem(r) {
     const raw = (r.item_name || itemLabel(r.item_code) || '').trim()
@@ -2685,7 +2947,7 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
       </table>` : ''
 
     return `<div class="ledger-sheet">
-      <div class="ld-title-wrap"><span class="ld-title">${esc(name)} 관리대장<small>(거래명세서별)</small></span></div>
+      <div class="ld-title-wrap"><span class="ld-title">${esc(meta.officialName || name)} 관리대장<small>(거래명세서별)</small></span></div>
       <div class="ld-meta">
         <span>회사명 : 주식회사 라온이앤지 / 담당 : ${esc(meta.manager)}</span>
         <span>${esc(periodFrom)} ~ ${esc(periodTo)}</span>
@@ -2762,17 +3024,23 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
           <button type="button" class="btn-sm" id="ldToggleInfo">업체 정보 입력/수정</button>
         </div>
         <div class="ld-info-form" id="ldInfoForm" hidden>
+          <label class="span2">표시 업체명 (공식 상호)<input type="text" data-meta="officialName" value="${esc(meta.officialName)}" placeholder="${esc(name)}"></label>
           <label>담당자<input type="text" data-meta="manager" value="${esc(meta.manager)}" placeholder="예: 홍길동"></label>
-          <label>사업자등록번호<input type="text" data-meta="bizNo" value="${esc(meta.bizNo)}" placeholder="예: 000-00-00000"></label>
-          <label>대표자<input type="text" data-meta="ceo" value="${esc(meta.ceo)}"></label>
           <label>여신한도<input type="text" data-meta="creditLimit" value="${esc(meta.creditLimit)}" placeholder="0"></label>
-          <label>전화<input type="text" data-meta="phone" value="${esc(meta.phone)}"></label>
+          <label class="span2">사업자등록번호<input type="text" data-meta="bizNo" value="${esc(meta.bizNo)}" placeholder="예: 000-00-00000"></label>
+          <label class="span2">대표자<input type="text" data-meta="ceo" value="${esc(meta.ceo)}"></label>
+          <label class="span2">전화<input type="text" data-meta="phone" value="${esc(meta.phone)}"></label>
           <label>Email<input type="text" data-meta="email" value="${esc(meta.email)}"></label>
-          <label class="span2">Fax<input type="text" data-meta="fax" value="${esc(meta.fax)}"></label>
+          <label>Fax<input type="text" data-meta="fax" value="${esc(meta.fax)}"></label>
           <label class="span4">주 소<input type="text" data-meta="address" value="${esc(meta.address)}"></label>
           <label class="span4">적요<textarea data-meta="note" placeholder="결제조건, 연락처 등 참고 사항">${esc(meta.note)}</textarea></label>
+          <div class="span4" style="display:flex;align-items:center;gap:8px;margin-top:2px;flex-wrap:wrap">
+            ${S.isAdmin
+              ? '<button type="button" class="btn-sm primary" id="ldSaveDb">💾 DB에 저장 (모든 PC 공유)</button><span class="hint" id="ldSaveStat">저장하면 모든 연도 DB에 반영되어 다른 PC에서도 자동 표시됩니다.</span>'
+              : '<span class="hint">읽기 전용 모드입니다. 관리자 로그인 후 DB에 저장하면 모든 PC에서 공유됩니다.</span>'}
+          </div>
         </div>
-        <p class="ld-hint">인쇄 창에서 대상을 「PDF로 저장」으로 선택하면 PDF 파일로 저장됩니다. 업체 정보는 브라우저에 업체별로 자동 저장됩니다.</p>
+        <p class="ld-hint">인쇄 창에서 대상을 「PDF로 저장」으로 선택하면 PDF 파일로 저장됩니다. DB에 저장된 업체 정보는 자동으로 불러옵니다.</p>
       </div>
       <div class="ld-paper" id="ldPaper"></div>`)
 
@@ -2817,6 +3085,22 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
         saveCustMeta(name, meta)
         renderPreview()
       })
+    })
+    $('ldSaveDb')?.addEventListener('click', async () => {
+      const btn = $('ldSaveDb'), stat = $('ldSaveStat')
+      btn.disabled = true; stat.textContent = 'DB 저장 중…'
+      try {
+        const saved = await saveCustomerInfoToAllYears(name, meta)
+        Object.assign(meta, saved)
+        renderPreview()
+        stat.textContent = '✔ DB에 저장되었습니다.'
+        toast(`${meta.officialName || name} 정보를 DB에 저장했습니다`)
+      } catch (e) {
+        stat.textContent = e.message
+        toast(e.message, 1)
+      } finally {
+        btn.disabled = false
+      }
     })
     $('ldPrintBtn').onclick = () => {
       const f = ($('ldFrom').value || defFrom).replace(/-/g, '')
@@ -3935,6 +4219,7 @@ body.offline #txExport, body.offline .page-header > a, body.offline a[href*="/ap
 
     // 자료·백업
     $('upSeedFile').addEventListener('change', onSeedUpload)
+    $('upCustFile').addEventListener('change', handleCustFileUpload)
     $('exGo').addEventListener('click', () => {
       const a = $('exFrom').value, b = $('exTo').value
       if (!a && !b) return toast('기간을 고르세요', 1)
