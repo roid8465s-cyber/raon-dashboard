@@ -1446,6 +1446,7 @@
             <option value="기타">기타</option>
           </select>
           <input type="text" class="search-input" id="matSearchInput" placeholder="품목명, 규격, 거래처, 비고 검색..." />
+          <button type="button" class="btn" id="matFilterResetBtn" style="white-space:nowrap;">필터 초기화</button>
         </div>
         <div class="table-wrap">
           <table class="excel-table" id="materialReceiptsTable"></table>
@@ -3225,7 +3226,8 @@ create policy "Allow write cost_dashboard_state"
             bom: saved.bom ? { ...def.bom, ...saved.bom } : def.bom,
             monthlyLedgers: saved.monthlyLedgers || def.monthlyLedgers,
             freightLedgers: saved.freightLedgers || def.freightLedgers,
-            freightFilter: saved.freightFilter || def.freightFilter,
+            freightFilter: { search: "" },
+            materialFilter: { month: "ALL", category: "ALL", search: "" },
             yearlyProductBeginQty: saved.yearlyProductBeginQty || def.yearlyProductBeginQty,
             yearlyProductProdOverride: saved.yearlyProductProdOverride || {},
             yearlyProductSalesOverride: saved.yearlyProductSalesOverride || {},
@@ -4586,6 +4588,20 @@ create policy "Allow write cost_dashboard_state"
           editingMaterialIdx = null;
           renderMaterials();
         });
+        const matResetBtn = document.getElementById("matFilterResetBtn");
+        if (matResetBtn) {
+          matResetBtn.addEventListener("click", () => {
+            state.materialFilter = { month: "ALL", category: "ALL", search: "" };
+            const mEl = document.getElementById("matMonthFilter");
+            const cEl = document.getElementById("matCategoryFilter");
+            const sEl = document.getElementById("matSearchInput");
+            if (mEl) mEl.value = "ALL";
+            if (cEl) cEl.value = "ALL";
+            if (sEl) sEl.value = "";
+            editingMaterialIdx = null;
+            renderMaterials();
+          });
+        }
         document.getElementById("exportMatCsvBtn").addEventListener("click", () => {
           const list = getCombinedMaterialReceipts();
           const headers = ["입고일", "출처", "구분", "품목명", "규격", "거래처", "수량", "단위", "단가", "금액", "비고"];
@@ -6782,13 +6798,21 @@ create policy "Allow write cost_dashboard_state"
 
       function renderMaterials() {
         renderMaterialInventorySection();
+        if (!state.materialFilter || typeof state.materialFilter !== "object") {
+          state.materialFilter = { month: "ALL", category: "ALL", search: "" };
+        }
         const list = getCombinedMaterialReceipts();
         const months = [...new Set(list.map((r) => String(r.date || "").slice(0, 7)).filter((m) => /^\d{4}-\d{2}$/.test(m)))].sort();
         const mFilterEl = document.getElementById("matMonthFilter");
         if (mFilterEl) {
           if (state.materialFilter.month !== "ALL" && !months.includes(state.materialFilter.month)) state.materialFilter.month = "ALL";
           mFilterEl.innerHTML = `<option value="ALL">전체 월</option>` + months.map((m) => `<option value="${m}" ${m === state.materialFilter.month ? "selected" : ""}>${m}</option>`).join("");
+          mFilterEl.value = state.materialFilter.month || "ALL";
         }
+        const cFilterEl = document.getElementById("matCategoryFilter");
+        if (cFilterEl) cFilterEl.value = state.materialFilter.category || "ALL";
+        const sFilterEl = document.getElementById("matSearchInput");
+        if (sFilterEl && document.activeElement !== sFilterEl) sFilterEl.value = state.materialFilter.search || "";
 
         const totalAmt = list.reduce((s, r) => s + (Number(r.amount) || 0), 0);
         const curYm = state.activeMonth;
@@ -6891,7 +6915,7 @@ create policy "Allow write cost_dashboard_state"
         const matTbl = document.getElementById("materialReceiptsTable");
         matTbl.innerHTML = `<thead><tr><th style="width:42px;">No</th><th style="width:110px;">입고일</th><th style="width:110px;">구분</th><th>품목명</th><th>규격</th><th>거래처</th><th style="width:88px;">수량</th><th style="width:68px;">단위</th><th style="width:96px;">단가(원)</th><th style="width:115px;">금액(원)</th><th>비고</th><th style="width:116px;">수정 / 삭제</th></tr></thead>
           <tbody>
-            ${indexed.length === 0 ? `<tr><td colspan="12" style="text-align:center; padding:18px;" class="text-muted">조회된 원자재 입고 내역이 없습니다.</td></tr>` : indexed.map((r, rowNo) => {
+            ${indexed.length === 0 ? `<tr><td colspan="12" style="text-align:center; padding:18px;" class="text-muted">${list.length > 0 ? `현재 필터 조건에 맞는 입고 내역이 없습니다.<button type="button" class="btn" style="margin-left:8px; padding:3px 9px; font-size:11.5px;" data-mat-reset-filter>전체 내역 보기</button>` : "조회된 원자재 입고 내역이 없습니다."}</td></tr>` : indexed.map((r, rowNo) => {
               const total = Math.round(Number(r.amount) || 0);
               if (!r.isImport && editingMaterialIdx === r._idx) {
                 return `
@@ -6962,6 +6986,11 @@ create policy "Allow write cost_dashboard_state"
             </tr>
           </tfoot>`;
 
+        matTbl.querySelectorAll("[data-mat-reset-filter]").forEach((btn) => btn.addEventListener("click", () => {
+          state.materialFilter = { month: "ALL", category: "ALL", search: "" };
+          editingMaterialIdx = null;
+          renderMaterials();
+        }));
         matTbl.querySelectorAll("[data-mat-edit]").forEach((btn) => btn.addEventListener("click", () => {
           editingMaterialIdx = Number(btn.dataset.matEdit);
           renderMaterials();
