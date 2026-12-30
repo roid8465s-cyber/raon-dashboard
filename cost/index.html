@@ -4746,8 +4746,27 @@ create policy "Allow write cost_dashboard_state"
               </div>` : ""}
           </div>`;
 
+        const periodProdById = {};
+        (summary.rows || []).forEach((r) => {
+          const mp = salesProdByMonthProduct[r.ym] || {};
+          Object.keys(mp).forEach((pid) => {
+            const q = Number(mp[pid]) || 0;
+            if (q > 0) periodProdById[pid] = (periodProdById[pid] || 0) + q;
+          });
+        });
+        const periodProdTotal = model.productResults.reduce((s, p) => s + (periodProdById[p.id] || 0), 0);
+        const annualProdTotal = model.productResults.reduce((s, p) => s + (Number(p.prodQty) || 0), 0);
         const totalSalesQty = Math.max(1, model.summary.totalSalesQty);
-        const bomVar = model.productResults.reduce((s, p) => s + (p.fabricCost + p.coatingCost + p.suppliesCost) * p.salesQty, 0) / totalSalesQty;
+        let bomVar = 0;
+        let bomWeightLabel = "생산량 가중평균";
+        if (periodProdTotal > 0) {
+          bomVar = model.productResults.reduce((s, p) => s + (p.fabricCost + p.coatingCost + p.suppliesCost) * (periodProdById[p.id] || 0), 0) / periodProdTotal;
+        } else if (annualProdTotal > 0) {
+          bomVar = model.productResults.reduce((s, p) => s + (p.fabricCost + p.coatingCost + p.suppliesCost) * (Number(p.prodQty) || 0), 0) / annualProdTotal;
+        } else {
+          bomWeightLabel = "판매량 가중평균";
+          bomVar = model.productResults.reduce((s, p) => s + (p.fabricCost + p.coatingCost + p.suppliesCost) * (Number(p.salesQty) || 0), 0) / totalSalesQty;
+        }
         const bomOh = model.overheadPerM2;
         const bomFr = model.freightPerM2;
         const bomFinal = bomVar + bomOh + bomFr;
@@ -4759,7 +4778,7 @@ create policy "Allow write cost_dashboard_state"
         document.getElementById("bomVsActualBox").innerHTML = `
           <div class="compare-box">
             <div class="compare-col">
-              <div style="font-weight:800; color:#1e40af; margin-bottom:6px;">BOM 표준원가 (가중평균)</div>
+              <div style="font-weight:800; color:#1e40af; margin-bottom:6px;">BOM 표준원가 (${bomWeightLabel})</div>
               <div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span>원단·코팅·부자재</span><strong class="num">${fmt(bomVar, 1)}원</strong></div>
               <div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span>관리비 기준</span><strong class="num">${fmt(bomOh, 1)}원</strong></div>
               <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>판매운반비</span><strong class="num">${fmt(bomFr, 1)}원</strong></div>
